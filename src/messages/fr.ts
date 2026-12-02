@@ -15,6 +15,11 @@ export const messages = {
     provisional: "Plateforme en construction. Les inscriptions ouvriront bientôt.",
     logoAlt: "Logo de Sporting 241",
   },
+  notFound: {
+    title: "Page introuvable",
+    lead: "Cette page n’existe pas, ou vous n’y avez pas accès.",
+    home: "Retour à l’accueil",
+  },
   errors: {
     VALIDATION: "Certaines informations sont incorrectes. Vérifie les champs signalés.",
     NON_AUTHENTIFIE: "Connecte-toi pour continuer.",
