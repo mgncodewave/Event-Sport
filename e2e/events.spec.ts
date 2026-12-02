@@ -111,7 +111,7 @@ test.describe("P03 parcours avec Supabase @supabase", () => {
     await expectNoHorizontalScroll(page);
     await page.getByLabel(new RegExp(`^${t.info.venue}`)).fill("Exemple : stade de démonstration, Libreville");
     await page.getByRole("button", { name: t.info.addSession }).click();
-    const session = page.getByRole("group", { name: `${t.info.sessionsTitle} 1` });
+    const session = page.getByRole("group", { name: t.info.sessionLegend(1) });
     await session.getByLabel(new RegExp(`^${t.info.sessionName}`)).fill("Samedi");
     await session.getByLabel(new RegExp(`^${t.info.sessionStart}`)).fill(`${librevilleDay(60)}T08:00`);
     await session.getByLabel(new RegExp(`^${t.info.sessionEnd}`)).fill(`${librevilleDay(60)}T18:00`);
@@ -121,7 +121,7 @@ test.describe("P03 parcours avec Supabase @supabase", () => {
     await page.reload();
     await expect(page.getByLabel(new RegExp(`^${t.info.venue}`))).toHaveValue(/stade de démonstration/);
     await expect(
-      page.getByRole("group", { name: `${t.info.sessionsTitle} 1` }).getByLabel(new RegExp(`^${t.info.sessionName}`)),
+      page.getByRole("group", { name: t.info.sessionLegend(1) }).getByLabel(new RegExp(`^${t.info.sessionName}`)),
     ).toHaveValue("Samedi");
     await shoot(page, "04-s20-etape1");
 
