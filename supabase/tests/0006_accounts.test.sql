@@ -14,6 +14,11 @@ insert into public.organizations (id, name, slug) values ('aaaaaaaa-0000-0000-00
 insert into public.members (organization_id, profile_id, role) values
   ('aaaaaaaa-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', 'platform_admin'),
   ('aaaaaaaa-0000-0000-0000-000000000001', '44444444-4444-4444-4444-444444444444', 'event_manager');
+-- An event whose last session ends in 3 days: door agent grants are capped at 7 days and at the end + 4 h (P03).
+insert into public.events (id, organization_id, name, slug, sport)
+  values ('eeeeeeee-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'Exemple événement', 'exemple-evenement', 'Football');
+insert into public.event_sessions (event_id, name, starts_at, ends_at)
+  values ('eeeeeeee-0000-0000-0000-000000000001', 'Exemple', now() + interval '2 days', now() + interval '3 days');
 
 select is((select phone from public.profiles where id = '11111111-1111-1111-1111-111111111111'), '+24162000001',
   'a profile is created for each auth user, phone in E.164');
