@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/app/site-header";
+import Link from "next/link";
 import { Card, TricolorRule } from "@/components/ui/layout";
 import { SignOutButtons } from "@/features/auth/profile-forms";
 import { AppError } from "@/lib/errors";
@@ -30,6 +31,14 @@ export default async function StaffHomePage() {
           <TricolorRule />
           <p className="text-muted">{t.homeLead}</p>
         </div>
+        <Card>
+          <h2 className="h-sub mb-1">
+            <Link href="/staff/evenements" className="text-royal underline">
+              {messages.events.homeCard}
+            </Link>
+          </h2>
+          <p className="text-muted">{messages.events.homeCardHint}</p>
+        </Card>
         <Card>
           <h2 className="h-sub mb-3">{t.rolesTitle}</h2>
           <ul className="flex flex-col gap-1">

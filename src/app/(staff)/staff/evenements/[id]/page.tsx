@@ -1,0 +1,164 @@
+import type { Metadata } from "next";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { StaffShell } from "@/components/app/staff-shell";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/layout";
+import { EventStatusBadge, RegistrationBadge } from "@/features/events/event-badges";
+import { EventActions } from "@/features/events/event-actions";
+import { formatAgeRange } from "@/features/events/categories";
+import { blockerStep, isPublishBlocker } from "@/features/events/status";
+import { formatDay, formatDayTime } from "@/lib/dates";
+import { formatFcfa } from "@/lib/money";
+import { loadEvent } from "@/server/events/queries";
+import { canCreateEvents, canManageEvent, guardStaffPage, READ_ROLES } from "@/server/events/page-guard";
+import { messages } from "@/messages/fr";
+
+const t = messages.events;
+export const metadata: Metadata = { title: t.title, robots: { index: false } };
+export const instant = false;
+
+function Item({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="font-medium">{children}</dd>
+    </div>
+  );
+}
+
+/** One event: checklist, summary and life-cycle actions. */
+export default async function EventDetailPage({ params }: PageProps<"/staff/evenements/[id]">) {
+  const { id } = await params;
+  const context = await guardStaffPage(READ_ROLES, { eventId: id });
+  const detail = await loadEvent(context.supabase, id);
+  if (!detail) notFound();
+
+  const { event, sessions, categories, rules, blockers, registration } = detail;
+  const canManage = canManageEvent(context, id);
+  const prices = categories.map((c) => c.price_fcfa);
+  const showChecklist = event.status === "draft" || event.status === "private" || event.status === "closed";
+
+  return (
+    <StaffShell
+      title={event.name}
+      back={{ href: "/staff/evenements", label: t.back }}
+      badges={
+        <>
+          <EventStatusBadge status={event.status} />
+          {event.status !== "draft" && <RegistrationBadge state={registration} />}
+        </>
+      }
+    >
+      {event.status === "cancelled" && event.cancelled_at && (
+        <p role="note" className="rounded-[14px] bg-danger-bg px-4 py-3 font-medium text-danger">
+          {t.detail.cancelled} {t.detail.cancelledAt} {formatDay(new Date(event.cancelled_at))}.
+        </p>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {showChecklist && (
+          <Card>
+            <h2 className="h-sub mb-3">{t.detail.checklistTitle}</h2>
+            {blockers.length === 0 ? (
+              <p className="flex items-center gap-2 font-medium text-green-ink">
+                <CheckCircle2 aria-hidden className="size-5 shrink-0" />
+                {t.detail.checklistReady}
+              </p>
+            ) : (
+              <>
+                <p className="mb-3 text-muted">{t.detail.checklistBlocked}</p>
+                <ul className="flex flex-col gap-2">
+                  {blockers.map((blocker) => (
+                    <li key={blocker} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <AlertTriangle aria-hidden className="size-5 shrink-0 text-warning" />
+                      <span>{t.detail.blockers[blocker as keyof typeof t.detail.blockers] ?? blocker}</span>
+                      {canManage && isPublishBlocker(blocker.replace("rules_placeholders", "no_rules")) && (
+                        <Link
+                          href={`/staff/evenements/${id}/modifier?etape=${blockerStep[blocker.replace("rules_placeholders", "no_rules") as keyof typeof blockerStep]}`}
+                          className="text-royal underline"
+                        >
+                          {t.detail.fix}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </Card>
+        )}
+
+        <Card>
+          <h2 className="h-sub mb-3">{t.detail.actionsTitle}</h2>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap gap-3">
+              {canManage && event.status !== "cancelled" && (
+                <Button asChild variant="secondary">
+                  <Link href={`/staff/evenements/${id}/modifier`}>{t.detail.edit}</Link>
+                </Button>
+              )}
+              <Button asChild variant="secondary">
+                <Link href={`/staff/evenements/${id}/apercu`}>{t.detail.preview}</Link>
+              </Button>
+              {canManage && (
+                <Button asChild variant="secondary">
+                  <Link href={`/staff/evenements/${id}/equipe`}>{t.detail.team}</Link>
+                </Button>
+              )}
+            </div>
+            <EventActions
+              eventId={id}
+              name={event.name}
+              status={event.status}
+              blockers={blockers}
+              canManage={canManage}
+              canCreate={canCreateEvents(context)}
+            />
+          </div>
+        </Card>
+      </div>
+
+      <Card>
+        <h2 className="h-sub mb-4">{t.detail.summaryTitle}</h2>
+        <dl className="grid gap-4 sm:grid-cols-2">
+          <Item label={t.detail.publicLink}>
+            <span className="font-mono break-all">/e/{event.slug}</span>
+          </Item>
+          <Item label={t.info.sport}>{event.sport}</Item>
+          <Item label={t.detail.venueLabel}>{event.venue || t.detail.notSet}</Item>
+          <Item label={t.detail.datesLabel}>
+            {sessions.length === 0 ? (
+              t.detail.notSet
+            ) : (
+              <ul>
+                {sessions.map((s) => (
+                  <li key={s.id}>
+                    {s.name} : {formatDayTime(new Date(s.starts_at))}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Item>
+          <Item label={t.detail.categoriesLabel}>
+            {categories.length === 0 ? (
+              t.detail.notSet
+            ) : (
+              <ul>
+                {categories.map((c) => (
+                  <li key={c.id}>
+                    {c.label} ({formatAgeRange(c.age_min, c.age_max)}) :{" "}
+                    {c.price_fcfa === 0 ? t.preview.free : formatFcfa(c.price_fcfa)}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {prices.length > 1 && <span className="sr-only">{prices.length}</span>}
+          </Item>
+          <Item label={t.detail.rulesLabel}>{rules ? t.detail.rulesVersion(rules.version) : t.detail.notSet}</Item>
+        </dl>
+      </Card>
+    </StaffShell>
+  );
+}

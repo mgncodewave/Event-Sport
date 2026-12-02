@@ -31,7 +31,8 @@ describe("parseFcfa", () => {
   ])("parses %s", (input, expected) => {
     expect(parseFcfa(input)).toBe(expected);
   });
-  it.each(["5000,50", "-5", "abc", ""])("rejects %s", (input) => {
+  // "5000.50" must never become 500 050 FCFA (a dot only groups digits by three).
+  it.each(["5000,50", "5000.50", "1.25", "12.34.567", "5.00", "-5", "abc", ""])("rejects %s", (input) => {
     expect(parseFcfa(input)).toBeNull();
   });
 });

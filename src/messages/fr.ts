@@ -153,7 +153,8 @@ export const messages = {
       acces: "Ce compte n’a pas accès à l’espace du personnel.",
     },
     homeTitle: "Espace du personnel",
-    homeLead: "Les outils de gestion arrivent dans les prochaines étapes (événements, vérification, finances).",
+    homeLead:
+      "Gérez vos événements. La vérification des documents et les finances arrivent dans les prochaines étapes.",
     rolesTitle: "Vos rôles",
     roles: {
       participant: "Participant",
@@ -195,6 +196,7 @@ export const messages = {
     homeCard: "Gérer les événements",
     homeCardHint: "Créer, publier, clôturer, équipe organisatrice.",
     back: "Retour aux événements",
+    common: { remove: "Retirer" },
     status: {
       draft: "Brouillon",
       public: "Publié",
@@ -284,19 +286,29 @@ export const messages = {
       opensAt: "Ouverture des inscriptions",
       opensAtHint: "Vide : ouvertes dès la publication.",
       closesAt: "Clôture des inscriptions",
-      closesAtHint: "Vide : closes au début de la première session. La clôture ne peut pas dépasser la fin de l’événement.",
+      closesAtHint:
+        "Vide : closes au début de la première session. La clôture ne peut pas dépasser la fin de l’événement.",
     },
     categories: {
       ageTitle: "Règle d’âge",
       referenceMode: "Date de référence de l’âge",
       referenceModes: {
-        first_match: { label: "Premier jour de l’événement", description: "L’âge est calculé à la date du premier match." },
-        jan_1: { label: "1er janvier de l’année", description: "L’âge est calculé au 1er janvier de l’année de l’événement." },
+        first_match: {
+          label: "Premier jour de l’événement",
+          description: "L’âge est calculé à la date du premier match.",
+        },
+        jan_1: {
+          label: "1er janvier de l’année",
+          description: "L’âge est calculé au 1er janvier de l’année de l’événement.",
+        },
       },
       calculation: "Définition de l’âge",
       calculations: {
         completed_years: { label: "Années révolues", description: "L’âge compte les anniversaires déjà passés." },
-        birth_year: { label: "Année de naissance", description: "L’âge est l’année de référence moins l’année de naissance." },
+        birth_year: {
+          label: "Année de naissance",
+          description: "L’âge est l’année de référence moins l’année de naissance.",
+        },
       },
       title: "Catégories et tarifs",
       lead: "Grille proposée par le cahier des charges (annexe B), à valider par la Direction des opérations. Chaque borne est modifiable.",
@@ -350,7 +362,8 @@ export const messages = {
       title: "Règlement",
       lead: "Le règlement est versionné : une fois l’événement publié, chaque modification crée une nouvelle version et l’ancienne est conservée.",
       body: "Texte du règlement",
-      bodyHint: "Reprend les points de l’annexe C du cahier des charges. Faites relire le texte par un juriste avant publication.",
+      bodyHint:
+        "Reprend les points de l’annexe C du cahier des charges. Faites relire le texte par un juriste avant publication.",
       useTemplate: "Insérer le plan type",
       placeholders: "Il reste des passages « À compléter » à remplacer avant de publier.",
       versionSaved: (v: number) => `Version ${v} du règlement enregistrée`,
@@ -454,7 +467,8 @@ export const messages = {
       identifierHint: "8 chiffres pour un numéro du Gabon, ou l’adresse e-mail du compte.",
       role: "Rôle",
       expires: "Valable jusqu’au",
-      expiresHint: (limit: string) => `Au plus tard le ${limit}.`,
+      expiresHint:
+        "Agent d’accueil : 7 jours au plus, et jamais plus de 4 h après la fin de l’événement. Autres rôles : jusqu’à 30 jours après la fin de l’événement.",
       submit: "Attribuer le rôle",
       granted: "Rôle attribué. La personne est prévenue.",
       revoked: "Rôle retiré.",
@@ -482,7 +496,7 @@ export const messages = {
       nameMissing: "Nom à renseigner",
       categoriesTitle: "Catégories",
       categoriesMissing: "Aucune catégorie pour l’instant.",
-      places: (n: number) => (n === 0 ? "Complet" : n === 1 ? "1 place" : `${n} places`),
+      places: (n: number) => (n === 0 ? "Aucune place" : n === 1 ? "1 place" : `${n} places`),
       free: "Gratuit",
       documentsTitle: "Documents à fournir",
       documentsNone: "Aucun document requis.",
