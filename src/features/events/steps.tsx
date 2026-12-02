@@ -130,7 +130,7 @@ export function StepInfo({ values, onChange, errors, locked }: StepProps<InfoVal
           </p>
         )}
         {values.sessions.map((session, index) => (
-          <Row key={session.key} label={`${t.info.sessionsTitle} ${index + 1}`}>
+          <Row key={session.key} label={t.info.sessionLegend(index + 1)}>
             <FormField label={t.info.sessionName} error={errors[`sessions.${index}.name`]} required>
               {(p) => (
                 <Input

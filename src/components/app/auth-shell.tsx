@@ -43,7 +43,7 @@ export function AuthShell({
             aria-hidden
             className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-night via-night/75 to-transparent"
           />
-          <div className="relative z-10 flex flex-1 flex-col justify-between gap-6 px-5 pt-5 pb-14 sm:px-8 sm:pt-7 lg:px-12 lg:py-10">
+          <div className="relative z-10 flex flex-1 flex-col justify-between gap-6 px-5 pt-5 pb-14 sm:px-8 sm:pt-7 lg:px-12 lg:py-8">
             <Link href="/" className="flex min-h-11 items-center gap-3 self-start">
               <Image src="/logo-sporting241.png" alt="" width={40} height={40} className="size-9 md:size-10" />
               <span className="font-display text-[1.65rem] leading-none font-extrabold tracking-wide uppercase md:text-3xl">
@@ -51,10 +51,11 @@ export function AuthShell({
               </span>
             </Link>
             <div className="flex flex-col gap-6 lg:gap-8">
-              <div aria-hidden className="hidden justify-end lg:flex">
+              {/* Height tiers: on a laptop screen the picture must never push the form out of the frame. */}
+              <div aria-hidden className="hidden justify-end lg:[@media(min-height:740px)]:flex">
                 <Bib size="md" />
               </div>
-              <ul aria-hidden className="hidden flex-col gap-3 lg:flex">
+              <ul aria-hidden className="hidden flex-col gap-3 lg:[@media(min-height:920px)]:flex">
                 {[
                   { icon: Wallet, ...cards.payment },
                   { icon: QrCode, ...cards.ticket },
@@ -91,12 +92,12 @@ export function AuthShell({
               {other.link}
             </Link>
           </p>
-          <div className="m-auto flex w-full max-w-form flex-col gap-5 py-6 lg:py-10">
+          <div className="m-auto flex w-full max-w-form flex-col gap-5 py-6 lg:py-6 lg:[@media(min-height:800px)]:py-10">
             {notice}
             <div>
               <span
                 aria-hidden
-                className="mb-5 hidden size-14 place-items-center rounded-full bg-white shadow-soft ring-1 ring-line lg:grid"
+                className="mb-5 hidden size-14 place-items-center rounded-full bg-white shadow-soft ring-1 ring-line lg:[@media(min-height:800px)]:grid"
               >
                 <Image src="/logo-sporting241.png" alt="" width={40} height={40} className="size-10" />
               </span>

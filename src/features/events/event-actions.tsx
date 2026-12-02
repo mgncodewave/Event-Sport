@@ -13,6 +13,9 @@ import { useTask } from "./use-task";
 
 const t = messages.events.detail;
 
+/** Phones: every action is a full-width button, so labels never wrap and the column stays aligned. */
+const mobileFull = "w-full max-sm:px-3 max-sm:text-sm sm:w-auto";
+
 interface Props {
   eventId: string;
   name: string;
@@ -35,7 +38,7 @@ function ExtendDialog({ eventId }: { eventId: string }) {
         if (!next) task.reset();
       }}
       trigger={
-        <Button variant="secondary">
+        <Button variant="secondary" className={mobileFull}>
           <CalendarClock aria-hidden className="size-4" />
           {t.extendTitle}
         </Button>
@@ -87,7 +90,7 @@ function CancelDialog({ eventId }: { eventId: string }) {
         if (!next) task.reset();
       }}
       trigger={
-        <Button variant="secondary">
+        <Button variant="secondary" className={mobileFull}>
           <Ban aria-hidden className="size-4" />
           {t.cancelTitle}
         </Button>
@@ -132,7 +135,7 @@ function DuplicateDialog({ eventId, name }: { eventId: string; name: string }) {
         if (!next) task.reset();
       }}
       trigger={
-        <Button variant="secondary">
+        <Button variant="secondary" className={mobileFull}>
           <Copy aria-hidden className="size-4" />
           {t.duplicateTitle}
         </Button>
@@ -182,15 +185,21 @@ export function EventActions({ eventId, name, status, blockers, canManage, canCr
   return (
     <div className="flex flex-col gap-4">
       {canManage && status !== "cancelled" && (
-        <div className="flex flex-wrap gap-3">
+        <div className="grid gap-3 sm:flex sm:flex-wrap">
           {(status === "draft" || status === "closed") && (
             <>
-              <Button onClick={() => go("public")} disabled={!ready} loading={task.pending && last === "public"}>
+              <Button
+                onClick={() => go("public")}
+                disabled={!ready}
+                loading={task.pending && last === "public"}
+                className={mobileFull}
+              >
                 <Send aria-hidden className="size-4" />
                 {status === "draft" ? t.publish : t.reopen}
               </Button>
               <Button
                 variant="secondary"
+                className={mobileFull}
                 onClick={() => go("private")}
                 disabled={!ready}
                 loading={task.pending && last === "private"}
@@ -203,13 +212,23 @@ export function EventActions({ eventId, name, status, blockers, canManage, canCr
             </>
           )}
           {status === "private" && (
-            <Button onClick={() => go("public")} disabled={!ready} loading={task.pending && last === "public"}>
+            <Button
+              onClick={() => go("public")}
+              disabled={!ready}
+              loading={task.pending && last === "public"}
+              className={mobileFull}
+            >
               <Send aria-hidden className="size-4" />
               {t.publish}
             </Button>
           )}
           {(status === "public" || status === "private") && (
-            <Button variant="secondary" onClick={() => go("closed")} loading={task.pending && last === "closed"}>
+            <Button
+              variant="secondary"
+              className={mobileFull}
+              onClick={() => go("closed")}
+              loading={task.pending && last === "closed"}
+            >
               {t.close}
             </Button>
           )}

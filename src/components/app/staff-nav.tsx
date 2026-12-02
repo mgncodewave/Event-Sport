@@ -31,12 +31,12 @@ export function StaffNav({ variant }: { variant: "side" | "top" }) {
         {links.map(({ href, label, icon: Icon, exact }) => {
           const current = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
           return (
-            <li key={href}>
+            <li key={href} className={cn(!side && "flex-auto sm:flex-none")}>
               <Link
                 href={href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors",
+                  "flex min-h-11 items-center justify-center gap-2.5 rounded-full px-3 text-sm font-semibold whitespace-nowrap transition-colors sm:justify-start sm:gap-3 sm:px-4",
                   current ? "bg-white text-navy shadow-soft-sm" : "text-white/90 hover:bg-white/10",
                 )}
               >

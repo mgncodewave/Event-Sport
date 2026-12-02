@@ -209,7 +209,7 @@ export function EventWizard({
           )}
         </div>
 
-        <div className="sticky bottom-0 -mx-4 flex flex-col gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur">
+        <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-card sm:border sm:shadow-soft-sm">
           <SaveIndicator state={state} failure={failure} />
           <div className="flex gap-3">
             {step > 1 && (

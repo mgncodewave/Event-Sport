@@ -57,7 +57,7 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
         </p>
       )}
 
-      <div className="grid gap-(--space-stack) lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-(--space-stack) lg:grid-cols-2">
         {showChecklist && (
           <Card>
             <h2 className="h-sub mb-3">{t.detail.checklistTitle}</h2>
@@ -93,17 +93,17 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
         <Card className={showChecklist ? undefined : "lg:col-span-2"}>
           <h2 className="h-sub mb-3">{t.detail.actionsTitle}</h2>
           <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap gap-3">
+            <div className="grid gap-3 sm:flex sm:flex-wrap">
               {canManage && event.status !== "cancelled" && (
-                <Button asChild variant="secondary">
+                <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
                   <Link href={`/staff/evenements/${id}/modifier`}>{t.detail.edit}</Link>
                 </Button>
               )}
-              <Button asChild variant="secondary">
+              <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
                 <Link href={`/staff/evenements/${id}/apercu`}>{t.detail.preview}</Link>
               </Button>
               {canManage && (
-                <Button asChild variant="secondary">
+                <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
                   <Link href={`/staff/evenements/${id}/equipe`}>{t.detail.team}</Link>
                 </Button>
               )}

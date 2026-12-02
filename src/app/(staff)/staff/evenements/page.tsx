@@ -82,11 +82,11 @@ export default async function EventsPage({ searchParams }: PageProps<"/staff/eve
           </label>
           <Input id="filter-to" name="au" type="date" defaultValue={to ?? ""} />
         </div>
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="secondary" className="self-end">
           {t.list.apply}
         </Button>
         {filtered && (
-          <Button asChild variant="ghost">
+          <Button asChild variant="ghost" className="self-end">
             <Link href="/staff/evenements">{t.list.reset}</Link>
           </Button>
         )}

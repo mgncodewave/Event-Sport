@@ -32,7 +32,7 @@ export function PageShell({
   const container = widths[width];
   return (
     <>
-      <SiteHeader wide={width === "wide"} />
+      <SiteHeader width={width} />
       <main id="contenu" className="flex min-h-[calc(100dvh-4.25rem)] flex-col">
         <Stadium band>
           <div className={cn(container, "flex flex-col gap-3 py-7 md:py-10 lg:py-12")}>

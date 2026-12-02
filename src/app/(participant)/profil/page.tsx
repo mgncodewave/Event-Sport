@@ -34,74 +34,80 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
   if (!profile) redirect("/connexion?raison=session");
 
   return (
-    <PageShell title={t.title} width="narrow">
+    <PageShell title={t.title} width="page">
       {welcome && (
         <p role="status" className="rounded-field bg-royal-bg px-4 py-3 text-royal">
           {t.welcome}
         </p>
       )}
-      <section aria-labelledby="identite">
-        <h2 id="identite" className="h-sub mb-4">
-          {t.identity}
-        </h2>
-        <Card>
-          <p className="mb-5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
-            <span>
-              {t.phone} :{" "}
-              <strong className="text-navy">
-                {profile.phone && isE164(profile.phone) ? formatGabon(profile.phone) : "—"}
-              </strong>
-            </span>
-            <Link
-              href="/profil/telephone"
-              className="inline-flex min-h-11 items-center font-medium text-royal underline"
-            >
-              {t.changePhone}
-            </Link>
-          </p>
-          <ProfileForm values={profile} />
-        </Card>
-      </section>
+      <div className="grid grid-cols-1 gap-(--space-stack) lg:grid-cols-2 lg:items-start lg:gap-10">
+        <section aria-labelledby="identite">
+          <h2 id="identite" className="h-sub mb-4">
+            {t.identity}
+          </h2>
+          <Card>
+            <p className="mb-5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+              <span>
+                {t.phone} :{" "}
+                <strong className="text-navy">
+                  {profile.phone && isE164(profile.phone) ? formatGabon(profile.phone) : "—"}
+                </strong>
+              </span>
+              <Link
+                href="/profil/telephone"
+                className="inline-flex min-h-11 items-center font-medium text-royal underline"
+              >
+                {t.changePhone}
+              </Link>
+            </p>
+            <ProfileForm values={profile} />
+          </Card>
+        </section>
 
-      <section aria-labelledby="enfants">
-        <h2 id="enfants" className="h-sub mb-1">
-          {t.children}
-        </h2>
-        <p className="mb-4 text-muted">{t.childrenLead}</p>
-        {children && children.length > 0 ? (
-          <ul className="mb-4 flex flex-col gap-3">
-            {children.map((child) => {
-              const status = linkStatus.get(child.id) ?? "pending_verification";
-              return (
-                <li key={child.id}>
-                  <Card className="flex flex-col gap-1">
-                    <strong>
-                      {child.first_name} {child.last_name}
-                    </strong>
-                    <span className="text-sm text-muted">{formatCalendarDate(toCalendarDate(child.birth_date))}</span>
-                    <span className="text-sm font-medium text-warning">{t.linkStatus[status]}</span>
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <div className="mb-4">
-            <EmptyState title={t.noChildren} />
-          </div>
-        )}
-        <Card>
-          <h3 className="mb-4 font-bold">{t.addChild}</h3>
-          <AddChildForm />
-        </Card>
-      </section>
+        <div className="flex flex-col gap-(--space-stack)">
+          <section aria-labelledby="enfants">
+            <h2 id="enfants" className="h-sub mb-1">
+              {t.children}
+            </h2>
+            <p className="mb-4 text-muted">{t.childrenLead}</p>
+            {children && children.length > 0 ? (
+              <ul className="mb-4 flex flex-col gap-3">
+                {children.map((child) => {
+                  const status = linkStatus.get(child.id) ?? "pending_verification";
+                  return (
+                    <li key={child.id}>
+                      <Card className="flex flex-col gap-1">
+                        <strong>
+                          {child.first_name} {child.last_name}
+                        </strong>
+                        <span className="text-sm text-muted">
+                          {formatCalendarDate(toCalendarDate(child.birth_date))}
+                        </span>
+                        <span className="text-sm font-medium text-warning">{t.linkStatus[status]}</span>
+                      </Card>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="mb-4">
+                <EmptyState title={t.noChildren} />
+              </div>
+            )}
+            <Card>
+              <h3 className="mb-4 font-bold">{t.addChild}</h3>
+              <AddChildForm />
+            </Card>
+          </section>
 
-      <section aria-labelledby="securite">
-        <h2 id="securite" className="h-sub mb-4">
-          {t.security}
-        </h2>
-        <SignOutButtons />
-      </section>
+          <section aria-labelledby="securite">
+            <h2 id="securite" className="h-sub mb-4">
+              {t.security}
+            </h2>
+            <SignOutButtons />
+          </section>
+        </div>
+      </div>
     </PageShell>
   );
 }

@@ -105,7 +105,7 @@ export default function HomePage() {
                   >
                     <span
                       aria-hidden
-                      className="num-display absolute -top-2 right-3 text-[7.5rem] text-transparent [-webkit-text-stroke:2px_rgb(252_171_10/0.55)]"
+                      className="num-display absolute top-2 right-4 text-[5rem] leading-none text-transparent [-webkit-text-stroke:2px_rgb(252_171_10/0.55)] md:text-[6.5rem]"
                     >
                       {index + 1}
                     </span>

@@ -30,7 +30,7 @@ export function Donut({
   const sum = slices.reduce((acc, slice) => acc + slice.value, 0);
   let offset = 0;
   return (
-    <div className={cn("flex flex-col items-center gap-5 sm:flex-row sm:gap-8", className)}>
+    <div className={cn("flex flex-col items-center gap-5 sm:flex-row sm:justify-center sm:gap-10", className)}>
       <div className="relative size-36 shrink-0 sm:size-40" aria-hidden>
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-full -rotate-90">
           <circle
@@ -69,7 +69,7 @@ export function Donut({
           <span className="text-xs font-medium text-muted">{totalLabel}</span>
         </div>
       </div>
-      <ul className="grid w-full gap-2 sm:w-auto sm:min-w-44">
+      <ul className="grid w-full gap-2 sm:w-auto sm:min-w-52">
         {slices.map((slice) => (
           <li key={slice.label} className="flex items-center gap-3">
             <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: slice.color }} />

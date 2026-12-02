@@ -1,10 +1,11 @@
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, Phone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { StaffNav } from "@/components/app/staff-nav";
 import { TricolorRule } from "@/components/ui/layout";
 import { Stadium } from "@/components/ui/stadium";
+import { officialContact } from "@/config/contact";
 import { messages } from "@/messages/fr";
 
 function Brand() {
@@ -60,6 +61,16 @@ export function StaffShell({
               <StaffNav variant="side" />
             </div>
             <div className="mt-auto hidden flex-col gap-3 lg:flex">
+              <div className="glass flex flex-col gap-1 p-4">
+                <p className="text-sm font-semibold">{messages.staff.nav.help}</p>
+                <a
+                  href={`tel:${officialContact.phoneE164}`}
+                  className="inline-flex min-h-11 items-center gap-2 text-sm text-white/90 underline underline-offset-4 hover:text-white"
+                >
+                  <Phone aria-hidden className="size-4" />
+                  {officialContact.phoneDisplay}
+                </a>
+              </div>
               <TricolorRule onDark className="my-0" />
               <Link
                 href="/"

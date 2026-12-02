@@ -81,7 +81,10 @@ test.describe("P03 parcours avec Supabase @supabase", () => {
     const startedAt = Date.now();
 
     // 1. Create the draft: two fields.
-    await page.getByRole("link", { name: new RegExp(t.homeCard) }).click();
+    await page
+      .getByRole("navigation", { name: messages.staff.nav.label })
+      .getByRole("link", { name: messages.staff.nav.events })
+      .click();
     await expect(page.getByRole("heading", { level: 1, name: t.title })).toBeVisible();
     await shoot(page, "02-liste-evenements");
     await page.getByRole("link", { name: t.list.create }).first().click();
