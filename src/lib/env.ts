@@ -1,0 +1,94 @@
+import { z } from "zod";
+
+/**
+ * Environment validation (Zod). Two separate schemas:
+ * - `publicEnvSchema`: values that may reach the browser (NEXT_PUBLIC_*). Never a secret.
+ * - `serverEnvSchema`: server-only values. Importing `serverEnv` from a client component is a bug.
+ *
+ * Startup fails explicitly when a required variable is missing (see `instrumentation.ts`).
+ */
+
+const providerMock = z.enum(["mock"]);
+
+export const publicEnvSchema = z.object({
+  NEXT_PUBLIC_APP_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20),
+});
+
+export const serverEnvSchema = z.object({
+  APP_ENV: z.enum(["local", "test", "staging", "production"]),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
+  /** Providers are chosen by configuration only. Only `mock` exists until contracts are signed (D-002). */
+  PAYMENT_PROVIDER: providerMock,
+  SMS_PROVIDER: z.enum(["console", "mock"]),
+  EMAIL_PROVIDER: z.enum(["console", "mock"]),
+  /** Shared secret protecting /api/cron/* routes. */
+  CRON_SECRET: z.string().min(32),
+  /** Comma-separated allowed calling codes, e.g. "241,33". */
+  SMS_ALLOWED_COUNTRY_CODES: z
+    .string()
+    .regex(/^\d{1,3}(,\d{1,3})*$/)
+    .default("241"),
+  SMS_DAILY_BUDGET: z.coerce.number().int().positive().default(500),
+  /** Pepper used to hash rate-limit keys (phone numbers, IPs) so stored keys hold no personal data. */
+  RATE_LIMIT_PEPPER: z.string().min(32),
+});
+
+export type PublicEnv = z.infer<typeof publicEnvSchema>;
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+export class EnvError extends Error {
+  constructor(public readonly issues: string[]) {
+    super(`Invalid environment configuration:\n- ${issues.join("\n- ")}`);
+    this.name = "EnvError";
+  }
+}
+
+function format(error: z.ZodError): string[] {
+  // Only variable names and the reason, never the value (it may be a secret).
+  return error.issues.map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`);
+}
+
+export function parsePublicEnv(source: Record<string, string | undefined>): PublicEnv {
+  const result = publicEnvSchema.safeParse({
+    NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: source.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  });
+  if (!result.success) throw new EnvError(format(result.error));
+  return result.data;
+}
+
+export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
+  const result = serverEnvSchema.safeParse(source);
+  if (!result.success) throw new EnvError(format(result.error));
+  const data = result.data;
+  if (data.APP_ENV === "production" && (data.SMS_PROVIDER === "console" || data.EMAIL_PROVIDER === "console")) {
+    throw new EnvError(["SMS_PROVIDER/EMAIL_PROVIDER: 'console' is forbidden in production"]);
+  }
+  return data;
+}
+
+let cachedServerEnv: ServerEnv | undefined;
+
+/** Lazily validated server env. Throws EnvError on first access if invalid. */
+export function serverEnv(): ServerEnv {
+  if (typeof window !== "undefined") {
+    throw new Error("serverEnv() must never be called in the browser");
+  }
+  cachedServerEnv ??= parseServerEnv(process.env);
+  return cachedServerEnv;
+}
+
+let cachedPublicEnv: PublicEnv | undefined;
+
+export function publicEnv(): PublicEnv {
+  cachedPublicEnv ??= parsePublicEnv({
+    // Literal accesses so that Next.js inlines them in the client bundle.
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  });
+  return cachedPublicEnv;
+}
