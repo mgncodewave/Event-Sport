@@ -410,7 +410,8 @@ export const messages = {
         no_category: "Ajoutez au moins une catégorie.",
         no_rules: "Rédigez le règlement.",
         registration_closes_after_event: "La clôture des inscriptions est après la fin de l’événement.",
-        rules_placeholders: "Le règlement contient encore des passages « À compléter ».",
+        rules_placeholders:
+          "Le règlement contient encore des passages « [À compléter] » : remplacez-les avant de publier.",
       },
       fix: "Corriger",
       summaryTitle: "Résumé",

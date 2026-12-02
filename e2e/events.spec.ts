@@ -146,6 +146,16 @@ test.describe("P03 parcours avec Supabase @supabase", () => {
 
     // 5. Step 3: documents (defaults) and rules.
     await expect(page.getByRole("heading", { name: t.rules.title })).toBeVisible();
+    // The proposed template still holds « [À compléter] » passages: publication stays blocked until they are replaced.
+    await page.getByRole("button", { name: t.rules.useTemplate }).click();
+    await expect(page.getByText(t.rules.placeholders)).toBeVisible();
+    await page.getByRole("button", { name: t.wizard.finish }).click();
+    await expect(page).toHaveURL(new RegExp(`/staff/evenements/${eventId}$`));
+    await expect(page.getByText(t.detail.blockers.rules_placeholders)).toBeVisible();
+    await expect(page.getByRole("button", { name: t.detail.publish, exact: true })).toBeDisabled();
+    await shoot(page, "07b-publication-bloquee-a-completer");
+    await page.getByRole("link", { name: t.detail.fix }).click();
+    await expect(page.getByRole("heading", { name: t.rules.title })).toBeVisible();
     await page
       .getByLabel(new RegExp(`^${t.rules.body}`))
       .fill(

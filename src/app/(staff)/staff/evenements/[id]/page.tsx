@@ -74,9 +74,9 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
                     <li key={blocker} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <AlertTriangle aria-hidden className="size-5 shrink-0 text-warning" />
                       <span>{t.detail.blockers[blocker as keyof typeof t.detail.blockers] ?? blocker}</span>
-                      {canManage && isPublishBlocker(blocker.replace("rules_placeholders", "no_rules")) && (
+                      {canManage && isPublishBlocker(blocker) && (
                         <Link
-                          href={`/staff/evenements/${id}/modifier?etape=${blockerStep[blocker.replace("rules_placeholders", "no_rules") as keyof typeof blockerStep]}`}
+                          href={`/staff/evenements/${id}/modifier?etape=${blockerStep[blocker]}`}
                           className="text-royal underline"
                         >
                           {t.detail.fix}

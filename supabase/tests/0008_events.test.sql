@@ -2,7 +2,7 @@
 -- SEC-04 (a manager only touches their events), SEC-05 (status and prices move on the server), SEC-07 (team), SEC-13 (audit).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(120);
+select plan(123);
 
 insert into auth.users (id, phone) values
   ('11111111-0000-0000-0000-000000000001', '24162100001'), -- u1 manager of the whole organization A
@@ -186,6 +186,12 @@ select lives_ok($$ insert into public.required_documents (event_id, category_id,
           (select id from public.categories where event_id = 'eeeeeeee-0000-0000-0000-0000000000a3' and label = 'Exemple U18'), 'identity', 'all') $$,
   'required document saved');
 select is(public.save_event_rules('eeeeeeee-0000-0000-0000-0000000000a3', 'Exemple règlement'), 1, 'rules saved as version 1');
+select is(public.save_event_rules('eeeeeeee-0000-0000-0000-0000000000a3', E'1. Participation : [À compléter]\n2. Documents : pièce d’identité'), 1,
+  'the draft keeps its single version when the template passages are still there');
+select is(public.event_publish_blockers('eeeeeeee-0000-0000-0000-0000000000a3'), array['rules_placeholders'],
+  'a « [À compléter] » left in the rules is a publication blocker');
+select throws_ok($$ select public.change_event_status('eeeeeeee-0000-0000-0000-0000000000a3', 'public') $$, 'P0001', 'publish_blocked',
+  'publication is refused while the rules still hold « [À compléter] »');
 select is(public.save_event_rules('eeeeeeee-0000-0000-0000-0000000000a3', 'Exemple règlement modifié'), 1, 'a draft edits its single version');
 select lives_ok($$ update public.events set registration_closes_at = now() + interval '20 days' where id = 'eeeeeeee-0000-0000-0000-0000000000a3' $$, 'closing date saved');
 select is(public.event_publish_blockers('eeeeeeee-0000-0000-0000-0000000000a3'), array['registration_closes_after_event'],
