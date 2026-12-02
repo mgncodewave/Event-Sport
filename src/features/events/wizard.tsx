@@ -144,7 +144,7 @@ export function EventWizard({
   );
 
   return (
-    <div className="grid gap-(--space-stack) xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-1 gap-(--space-stack) xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-6">
         <nav aria-label={t.stepLabel(step, 3)} className="flex flex-col gap-2">
           <ol className="grid grid-cols-3 gap-2">
@@ -209,7 +209,7 @@ export function EventWizard({
           )}
         </div>
 
-        <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-card sm:border sm:shadow-soft-sm">
+        <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur sm:bottom-3 sm:mx-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:rounded-[2rem] sm:border sm:px-5 sm:shadow-soft">
           <SaveIndicator state={state} failure={failure} />
           <div className="flex gap-3">
             {step > 1 && (

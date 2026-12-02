@@ -5,21 +5,28 @@ import { HomeNav } from "@/components/app/home-nav";
 import { Button } from "@/components/ui/button";
 import { Bib, TricolorRule } from "@/components/ui/layout";
 import { Stadium } from "@/components/ui/stadium";
+import { TrackScene } from "@/components/ui/track-scene";
 import { officialContact } from "@/config/contact";
 import { messages } from "@/messages/fr";
 
 const t = messages.home;
 const stepIcons = [ClipboardCheck, Smartphone, QrCode] as const;
 
-/** The bib with two floating glass cards: what the platform does, in one picture. Decorative only. */
+/**
+ * The hero picture: the athletics track in its own rounded panel, the bib floating in front and two cards that
+ * overlap the panel edge (what the platform does, in one picture). Drawn in SVG, nothing to download. Decorative.
+ */
 function HeroArt() {
   return (
-    <div
-      aria-hidden
-      className="relative mx-auto w-fit py-8 motion-safe:animate-[float-slow_7s_ease-in-out_infinite_alternate]"
-    >
-      <Bib size="lg" />
-      <div className="absolute top-2 -left-10 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift sm:-left-24">
+    <div aria-hidden className="relative isolate mx-auto w-full max-w-xl lg:max-w-none">
+      <div className="relative min-h-[28rem] overflow-hidden rounded-[1.75rem] border border-white/15 bg-night shadow-lift lg:min-h-[32rem]">
+        <TrackScene />
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-night/85 to-transparent" />
+      </div>
+      <div className="absolute inset-0 grid place-items-center motion-safe:animate-[float-slow_7s_ease-in-out_infinite_alternate]">
+        <Bib size="lg" />
+      </div>
+      <div className="absolute top-8 -left-4 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-left-10">
         <span className="grid size-10 place-items-center rounded-full bg-green">
           <CheckCircle2 className="size-6" />
         </span>
@@ -28,7 +35,7 @@ function HeroArt() {
           <span className="block text-sm text-white/80">{t.cards.payment.text}</span>
         </span>
       </div>
-      <div className="absolute -right-8 -bottom-2 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift sm:-right-16">
+      <div className="absolute -right-4 bottom-16 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-right-6">
         <span className="grid size-10 place-items-center rounded-full bg-cta text-navy">
           <QrCode className="size-6" />
         </span>
@@ -44,7 +51,7 @@ function HeroArt() {
 /** Provisional home page (P01 → P03 visual identity): the stadium hero. Replaced by S01 in P04. */
 export default function HomePage() {
   return (
-    <div className="min-h-dvh bg-white p-2 sm:p-3">
+    <div className="min-h-dvh bg-royal p-2 sm:p-3">
       <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
         <header>
           <div className="page-wide flex min-h-20 items-center justify-between gap-4 pt-2 md:pt-4">
@@ -70,9 +77,9 @@ export default function HomePage() {
           </div>
         </header>
         <main id="contenu" className="flex-1">
-          <div className="page-wide grid items-center gap-10 py-8 md:py-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-6 lg:py-14">
+          <div className="page-wide grid items-center gap-10 py-8 md:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12 lg:py-14">
             <div className="flex flex-col items-start">
-              <h1 className="h-hero text-[clamp(3.25rem,1.1rem+8.2vw,7rem)]">
+              <h1 className="h-hero text-[clamp(3.25rem,1.1rem+8.2vw,7rem)] lg:text-[clamp(3.5rem,0.5rem+5.6vw,5.75rem)]">
                 {t.headline.map((line) => (
                   <span key={line} className="block">
                     {line}

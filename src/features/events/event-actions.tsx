@@ -47,7 +47,7 @@ function ExtendDialog({ eventId }: { eventId: string }) {
       description={t.extendLead}
     >
       <form
-        method="post"
+        method="POST"
         className="flex flex-col gap-4"
         noValidate
         onSubmit={(event) => {
@@ -99,7 +99,7 @@ function CancelDialog({ eventId }: { eventId: string }) {
       description={t.cancelLead}
     >
       <form
-        method="post"
+        method="POST"
         className="flex flex-col gap-4"
         noValidate
         onSubmit={(event) => {
@@ -144,7 +144,7 @@ function DuplicateDialog({ eventId, name }: { eventId: string; name: string }) {
       description={t.duplicateLead}
     >
       <form
-        method="post"
+        method="POST"
         className="flex flex-col gap-4"
         noValidate
         onSubmit={(event) => {

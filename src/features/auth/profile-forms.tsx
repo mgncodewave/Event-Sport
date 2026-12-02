@@ -122,7 +122,7 @@ export function AddChildForm() {
   const f = state.fields ?? {};
   return (
     <form
-      method="post"
+      method="POST"
       action={action}
       className="flex flex-col gap-5"
       noValidate

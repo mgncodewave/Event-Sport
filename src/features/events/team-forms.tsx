@@ -21,7 +21,7 @@ export function GrantRoleForm({ eventId }: { eventId: string }) {
   const fields = task.result && !task.result.ok ? (task.result.fields ?? {}) : {};
   return (
     <form
-      method="post"
+      method="POST"
       key={formKey}
       className="flex flex-col gap-4"
       noValidate
@@ -42,7 +42,7 @@ export function GrantRoleForm({ eventId }: { eventId: string }) {
       <FormField label={t.identifier} hint={t.identifierHint} error={fields.identifier} required>
         {(p) => <Input {...p} name="identifier" autoComplete="off" autoCapitalize="none" spellCheck={false} />}
       </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
         <FormField label={t.role} error={fields.role} required>
           {(p) => <NativeSelect {...p} name="role" options={roleOptions} defaultValue="communication" />}
         </FormField>

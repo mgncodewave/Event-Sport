@@ -142,7 +142,7 @@ export function StepInfo({ values, onChange, errors, locked }: StepProps<InfoVal
                 />
               )}
             </FormField>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField label={t.info.sessionStart} error={errors[`sessions.${index}.startsAt`]} required>
                 {(p) => (
                   <Input
@@ -186,7 +186,7 @@ export function StepInfo({ values, onChange, errors, locked }: StepProps<InfoVal
         <h2 id="window-title" className="h-sub">
           {t.info.registrationTitle}
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField label={t.info.opensAt} hint={t.info.opensAtHint} error={errors.registrationOpensAt}>
             {(p) => (
               <Input
@@ -302,7 +302,7 @@ export function StepCategories({ values, onChange, errors, locked }: StepProps<C
                   />
                 )}
               </FormField>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField label={t.categories.ageMin} error={e("ageMin")} required>
                   {(p) => (
                     <Input
@@ -324,7 +324,7 @@ export function StepCategories({ values, onChange, errors, locked }: StepProps<C
                   )}
                 </FormField>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField label={t.categories.sex} error={e("sex")} required>
                   {(p) => (
                     <NativeSelect
@@ -346,7 +346,7 @@ export function StepCategories({ values, onChange, errors, locked }: StepProps<C
                   )}
                 </FormField>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField label={t.categories.quota} hint={t.categories.quotaHint} error={e("quota")} required>
                   {(p) => (
                     <Input
@@ -427,7 +427,7 @@ export function StepCategories({ values, onChange, errors, locked }: StepProps<C
             />
           )}
         </FormField>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField label={t.categories.refundBefore} error={errors.refundBeforeCutoff} required>
             {(p) => (
               <NativeSelect
@@ -504,7 +504,7 @@ export function StepDocuments({
         {categories.categories.length === 0 && <p className="text-muted">{t.documents.noCategory}</p>}
         {categories.categories.map((category, index) => (
           <Row key={category.key} label={t.documents.for(category.label || t.categories.cardTitle(index + 1))}>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {documentTypes.map((type) => (
                 <FormField key={type} label={t.documents.types[type]} required>
                   {(p) => (
