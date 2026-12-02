@@ -129,6 +129,8 @@ Le conteneur de développement n'a pas Docker. Les tests pgTAP tournent sur un P
 ### D-023 · 02/12/2026 · Envoi des codes SMS par le crochet de Supabase Auth · Prise
 Supabase Auth crée, hache et vérifie les codes de connexion. L'envoi passe par son crochet « Send SMS » (HTTP signé au format Standard Webhooks, vérifié dans la documentation Supabase le 02/12/2026) vers `POST /api/hooks/send-sms`, qui appelle `SmsProvider`. Aucun opérateur n'est codé en dur. La vérification de signature est écrite avec Web Crypto (`src/lib/standard-webhooks.ts`, 40 lignes testées) plutôt qu'avec une dépendance. Le crochet refuse les pays non autorisés et applique le budget SMS quotidien (alerte à 50 %, blocage à 100 %).
 
+En local et en CI, la CLI Supabase 3.5 coupe la connexion par téléphone si aucun fournisseur SMS n'est activé, même quand le crochet l'est. `supabase/config.jsonc` active donc un fournisseur Twilio factice, avec des valeurs volontairement invalides : le crochet a la priorité, et sans lui l'envoi échoue au lieu de partir chez un vrai fournisseur. Ce fichier ne règle pas le projet Supabase hébergé (voir DEPLOIEMENT).
+
 ### D-024 · 02/12/2026 · Types de la base écrits à la main · Provisoire
 `src/lib/supabase/database.types.ts` est écrit à la main au format de `supabase gen types`, faute de Docker dans l'environnement de développement. À régénérer avec `pnpm db:types` et à comparer dès qu'un Supabase local tourne (poste de Richard ou CI).
 
