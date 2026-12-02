@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/*
+ * Event Sport design tokens (doc 03 §3, charte v1.0).
+ * Contrasts: navy 19:1, green 4.6:1, royal 9:1, red 6.5:1 on white; CTA yellow carries navy text (12:1).
+ * Gold is decorative only (never text on white).
+ */
+@theme {
+  --color-navy: #000c30;
+  --color-navy-2: #0a1741;
+  --color-blue-deep: #193fa2;
+  --color-royal: #003a9b;
+  --color-royal-bg: #e7eefb;
+  --color-green: #00873a;
+  --color-green-bg: #e8f5ec;
+  --color-green-ink: #006b2e; /* text on green-bg: 6:1 (green itself is only 4.1:1 there) */
+  --color-gold: #fcab0a;
+  --color-cta: #ffc72c;
+  --color-cta-hover: #ffd152;
+  --color-mist: #f2f5fb;
+  --color-line: #d5dceb;
+  --color-muted: #545c6b;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecec;
+  --color-warning: #8a5a00;
+  --color-warning-bg: #fff6dd;
+  --color-neutral-bg: #eceff5;
+
+  --font-sans: var(--font-poppins), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  --radius-card: 14px;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 8px 24px rgb(0 12 48 / 0.12);
+  --shadow-soft-sm: 0 2px 8px rgb(0 12 48 / 0.08);
+
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-base leading-relaxed text-navy antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+  /* Gold focus ring is invisible on white CTA-yellow buttons: use navy there. */
+  .focus-navy:focus-visible {
+    outline-color: var(--color-navy);
+  }
+}
+
+@layer components {
+  .h-hero {
+    @apply text-[34px] leading-[1.05] font-bold uppercase italic md:text-[64px];
+  }
+  .h-section {
+    @apply text-2xl leading-tight font-bold uppercase italic md:text-4xl;
+  }
+  .h-sub {
+    @apply text-lg leading-snug font-bold md:text-[22px];
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
