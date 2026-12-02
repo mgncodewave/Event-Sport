@@ -460,6 +460,8 @@ export const messages = {
       generic: "Enregistrement impossible. Réessayez dans un instant.",
     },
     detail: {
+      statsLabel: "Chiffres clés de l’événement",
+      stats: { sessions: "Sessions", categories: "Catégories", places: "Places", prices: "Tarifs" },
       checklistTitle: "Liste de contrôle avant publication",
       checklistReady: "Tout est prêt : vous pouvez publier.",
       checklistBlocked: "La publication est bloquée tant que ces points ne sont pas réglés.",

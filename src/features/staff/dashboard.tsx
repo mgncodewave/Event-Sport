@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Donut } from "@/components/ui/donut";
 import { Card } from "@/components/ui/layout";
 import { Stadium } from "@/components/ui/stadium";
+import { StatTile } from "@/components/ui/stat-tile";
 import { EventStatusBadge, RegistrationBadge } from "@/features/events/event-badges";
 import { SignOutButtons } from "@/features/auth/profile-forms";
 import { dayAndMonth, daysUntil, formatDay } from "@/lib/dates";
@@ -112,24 +113,8 @@ export function StaffDashboard({
       </Stadium>
 
       <ul aria-label={t.dashboard.kpiLabel} className="grid grid-cols-2 gap-3 sm:gap-(--space-stack) lg:grid-cols-4">
-        {kpis.map(({ key, value, icon: Icon, color }) => (
-          <li
-            key={key}
-            className="relative overflow-hidden rounded-card border border-line bg-white p-4 pt-5 shadow-soft-sm md:p-5 md:pt-6"
-          >
-            <span aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ background: color }} />
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-sm leading-snug font-semibold text-muted">{t.dashboard.kpi[key]}</p>
-              <span
-                aria-hidden
-                className="grid size-9 shrink-0 place-items-center rounded-full text-navy"
-                style={{ background: `color-mix(in srgb, ${color} 16%, white)` }}
-              >
-                <Icon className="size-[1.1rem]" />
-              </span>
-            </div>
-            <p className="num-display mt-3 text-5xl text-navy md:text-6xl">{value}</p>
-          </li>
+        {kpis.map(({ key, value, icon, color }) => (
+          <StatTile key={key} label={t.dashboard.kpi[key]} value={value} icon={icon} color={color} />
         ))}
       </ul>
 

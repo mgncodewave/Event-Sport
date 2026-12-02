@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CalendarDays, CheckCircle2, Layers, Ticket, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StaffShell } from "@/components/app/staff-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/layout";
+import { StatTile } from "@/components/ui/stat-tile";
 import { EventStatusBadge, RegistrationBadge } from "@/features/events/event-badges";
 import { EventActions } from "@/features/events/event-actions";
 import { formatAgeRange } from "@/features/events/categories";
@@ -38,6 +39,15 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
   const { event, sessions, categories, rules, blockers, registration } = detail;
   const canManage = canManageEvent(context, id);
   const prices = categories.map((c) => c.price_fcfa);
+  const places = categories.reduce((sum, c) => sum + c.quota, 0);
+  const priceRange =
+    prices.length === 0
+      ? "—"
+      : Math.min(...prices) === Math.max(...prices)
+        ? prices[0] === 0
+          ? t.preview.free
+          : formatFcfa(prices[0])
+        : `${Math.min(...prices) === 0 ? t.preview.free : formatFcfa(Math.min(...prices))} – ${formatFcfa(Math.max(...prices))}`;
   const showChecklist = event.status === "draft" || event.status === "private" || event.status === "closed";
 
   return (
@@ -56,6 +66,23 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
           {t.detail.cancelled} {t.detail.cancelledAt} {formatDay(new Date(event.cancelled_at))}.
         </p>
       )}
+
+      <ul aria-label={t.detail.statsLabel} className="grid grid-cols-2 gap-3 sm:gap-(--space-stack) lg:grid-cols-4">
+        <StatTile
+          label={t.detail.stats.sessions}
+          value={sessions.length}
+          icon={CalendarDays}
+          color="var(--color-royal)"
+        />
+        <StatTile
+          label={t.detail.stats.categories}
+          value={categories.length}
+          icon={Layers}
+          color="var(--color-green)"
+        />
+        <StatTile label={t.detail.stats.places} value={places} icon={Users} color="var(--color-gold)" />
+        <StatTile label={t.detail.stats.prices} value={priceRange} icon={Ticket} color="var(--color-navy)" compact />
+      </ul>
 
       <div className="grid grid-cols-1 gap-(--space-stack) lg:grid-cols-2">
         {showChecklist && (
