@@ -43,17 +43,19 @@ export default async function EventTeamPage({ params }: PageProps<"/staff/evenem
 
   return (
     <StaffShell title={t.title} lead={t.lead} back={{ href: `/staff/evenements/${id}`, label: detail.event.name }}>
-      {team.length === 0 ? (
-        <EmptyState title={t.empty} />
-      ) : (
-        <DataTable caption={t.listCaption} columns={columns} rows={team} rowKey={(m) => m.memberId} />
-      )}
-      {detail.event.status !== "cancelled" && (
-        <Card className="max-w-2xl">
-          <h2 className="h-sub mb-4">{t.addTitle}</h2>
-          <GrantRoleForm eventId={id} />
-        </Card>
-      )}
+      <div className="grid grid-cols-1 gap-(--space-stack) min-[1360px]:grid-cols-[minmax(0,1fr)_22rem] min-[1360px]:items-start">
+        {team.length === 0 ? (
+          <EmptyState title={t.empty} />
+        ) : (
+          <DataTable caption={t.listCaption} columns={columns} rows={team} rowKey={(m) => m.memberId} />
+        )}
+        {detail.event.status !== "cancelled" && (
+          <Card className="@container max-w-2xl min-[1360px]:max-w-none">
+            <h2 className="h-sub mb-4">{t.addTitle}</h2>
+            <GrantRoleForm eventId={id} />
+          </Card>
+        )}
+      </div>
     </StaffShell>
   );
 }

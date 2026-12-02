@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SiteHeader } from "@/components/app/site-header";
-import { Card, EmptyState, TricolorRule } from "@/components/ui/layout";
+import { PageShell } from "@/components/app/page-shell";
+import { Card, EmptyState } from "@/components/ui/layout";
 import { AddChildForm, ProfileForm, SignOutButtons } from "@/features/auth/profile-forms";
 import { formatCalendarDate, toCalendarDate } from "@/lib/dates";
 import { formatGabon, isE164 } from "@/lib/phone";
@@ -34,19 +34,13 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
   if (!profile) redirect("/connexion?raison=session");
 
   return (
-    <>
-      <SiteHeader />
-      <main id="contenu" className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-8">
-        <div>
-          <h1 className="h-section">{t.title}</h1>
-          <TricolorRule />
-          {welcome && (
-            <p role="status" className="rounded-[14px] bg-royal-bg px-4 py-3 text-royal">
-              {t.welcome}
-            </p>
-          )}
-        </div>
-
+    <PageShell title={t.title} width="page">
+      {welcome && (
+        <p role="status" className="rounded-field bg-royal-bg px-4 py-3 text-royal">
+          {t.welcome}
+        </p>
+      )}
+      <div className="grid grid-cols-1 gap-(--space-stack) lg:grid-cols-2 lg:items-start lg:gap-10">
         <section aria-labelledby="identite">
           <h2 id="identite" className="h-sub mb-4">
             {t.identity}
@@ -70,46 +64,50 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
           </Card>
         </section>
 
-        <section aria-labelledby="enfants">
-          <h2 id="enfants" className="h-sub mb-1">
-            {t.children}
-          </h2>
-          <p className="mb-4 text-muted">{t.childrenLead}</p>
-          {children && children.length > 0 ? (
-            <ul className="mb-4 flex flex-col gap-3">
-              {children.map((child) => {
-                const status = linkStatus.get(child.id) ?? "pending_verification";
-                return (
-                  <li key={child.id}>
-                    <Card className="flex flex-col gap-1">
-                      <strong>
-                        {child.first_name} {child.last_name}
-                      </strong>
-                      <span className="text-sm text-muted">{formatCalendarDate(toCalendarDate(child.birth_date))}</span>
-                      <span className="text-sm font-medium text-warning">{t.linkStatus[status]}</span>
-                    </Card>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <div className="mb-4">
-              <EmptyState title={t.noChildren} />
-            </div>
-          )}
-          <Card>
-            <h3 className="mb-4 font-bold">{t.addChild}</h3>
-            <AddChildForm />
-          </Card>
-        </section>
+        <div className="flex flex-col gap-(--space-stack)">
+          <section aria-labelledby="enfants">
+            <h2 id="enfants" className="h-sub mb-1">
+              {t.children}
+            </h2>
+            <p className="mb-4 text-muted">{t.childrenLead}</p>
+            {children && children.length > 0 ? (
+              <ul className="mb-4 flex flex-col gap-3">
+                {children.map((child) => {
+                  const status = linkStatus.get(child.id) ?? "pending_verification";
+                  return (
+                    <li key={child.id}>
+                      <Card className="flex flex-col gap-1">
+                        <strong>
+                          {child.first_name} {child.last_name}
+                        </strong>
+                        <span className="text-sm text-muted">
+                          {formatCalendarDate(toCalendarDate(child.birth_date))}
+                        </span>
+                        <span className="text-sm font-medium text-warning">{t.linkStatus[status]}</span>
+                      </Card>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="mb-4">
+                <EmptyState title={t.noChildren} />
+              </div>
+            )}
+            <Card>
+              <h3 className="mb-4 font-bold">{t.addChild}</h3>
+              <AddChildForm />
+            </Card>
+          </section>
 
-        <section aria-labelledby="securite">
-          <h2 id="securite" className="h-sub mb-4">
-            {t.security}
-          </h2>
-          <SignOutButtons />
-        </section>
-      </main>
-    </>
+          <section aria-labelledby="securite">
+            <h2 id="securite" className="h-sub mb-4">
+              {t.security}
+            </h2>
+            <SignOutButtons />
+          </section>
+        </div>
+      </div>
+    </PageShell>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, ChevronDown } from "lucide-react";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { AlertCircle, CheckCircle2, ChevronDown, Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { messages } from "@/messages/fr";
 
@@ -74,17 +74,44 @@ export function FormField({ label, hint, error, success, required, children, cla
   );
 }
 
-export function Input({ className, ...props }: ComponentProps<"input">) {
-  return (
+export function Input({ className, icon: Icon, ...props }: ComponentProps<"input"> & { icon?: LucideIcon }) {
+  const input = (
     <input
       className={cn(
-        "min-h-12 w-full rounded-[14px] border border-line bg-white px-4 text-base text-navy placeholder:text-muted",
+        "min-h-13 w-full rounded-field border border-line bg-white px-4 text-base text-navy placeholder:text-muted",
         "aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
         "disabled:cursor-not-allowed disabled:bg-mist",
+        Icon && "pr-12",
         className,
       )}
       {...props}
     />
+  );
+  if (!Icon) return input;
+  return (
+    <div className="relative">
+      {input}
+      <Icon aria-hidden className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-muted" />
+    </div>
+  );
+}
+
+/** Password field with a "show" button (press state announced). Useful on a phone keyboard, where typos are common. */
+export function PasswordInput({ className, ...props }: Omit<ComponentProps<"input">, "type">) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="relative">
+      <Input {...props} type={shown ? "text" : "password"} className={cn("pr-14", className)} />
+      <button
+        type="button"
+        aria-pressed={shown}
+        aria-label={messages.form.showPassword}
+        onClick={() => setShown((value) => !value)}
+        className="absolute top-1/2 right-1.5 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-mist hover:text-navy"
+      >
+        {shown ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
+      </button>
+    </div>
   );
 }
 
@@ -92,7 +119,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       className={cn(
-        "min-h-32 w-full rounded-[14px] border border-line bg-white px-4 py-3 text-base text-navy placeholder:text-muted",
+        "min-h-32 w-full rounded-field border border-line bg-white px-4 py-3 text-base text-navy placeholder:text-muted",
         "aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
         className,
       )}
@@ -114,7 +141,7 @@ export function NativeSelect({
     <div className="relative">
       <select
         className={cn(
-          "min-h-12 w-full appearance-none rounded-[14px] border border-line bg-white py-0 pr-11 pl-4 text-base text-navy",
+          "min-h-13 w-full appearance-none rounded-field border border-line bg-white py-0 pr-11 pl-4 text-base text-navy",
           "disabled:cursor-not-allowed disabled:bg-mist aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
           className,
         )}

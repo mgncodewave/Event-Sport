@@ -9,7 +9,6 @@ import { log } from "@/lib/log";
 import { parseGabonNational } from "@/lib/phone";
 import { requireRecentAuthentication, requireRole, type AuthContext } from "@/server/auth/guards";
 import { messages } from "@/messages/fr";
-import { hasRulesPlaceholders } from "./defaults";
 import { categoriesPayload, sessionsPayload, toInstant } from "./payloads";
 import {
   categoriesSchema,
@@ -242,25 +241,13 @@ export async function saveRules(eventId: string, input: RulesInput): Promise<Act
 
 const targetStatus = z.enum(["public", "private", "closed"]);
 
-/** Publish (public or private), close, or re-open. Publication re-runs the checklist in the database. */
+/** Publish (public or private), close, or re-open. Publication re-runs the checklist in the database (placeholders included). */
 export async function changeStatus(eventId: string, to: "public" | "private" | "closed"): Promise<ActionResult> {
   const context = await authorize(eventId);
   if (isFailure(context)) return context;
   const target = targetStatus.safeParse(to);
   if (!target.success) return fail("validation", messages.errors.VALIDATION);
 
-  if (target.data !== "closed") {
-    // The database checklist cannot read the text: refuse rules that still hold template placeholders.
-    const { data: rules } = await context.supabase
-      .from("event_rules")
-      .select("body")
-      .eq("event_id", eventId)
-      .eq("is_active", true)
-      .maybeSingle();
-    if (rules && hasRulesPlaceholders(rules.body)) {
-      return fail("blocked", t.detail.checklistBlocked, { blockers: ["rules_placeholders"] });
-    }
-  }
   const { error } = await context.supabase.rpc("change_event_status", { p_event_id: eventId, p_to: target.data });
   if (error) return mapDbError(error);
   refresh(eventId);

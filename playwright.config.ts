@@ -23,6 +23,8 @@ export default defineConfig({
     trace: "off",
     locale: "fr-FR",
     timezoneId: "Africa/Libreville",
+    // Animations (scroll reveal, page transitions) are off: a half-faded element would fool the contrast checks.
+    reducedMotion: "reduce",
   },
   projects: [
     {

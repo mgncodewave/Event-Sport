@@ -116,6 +116,14 @@ export function formatDay(instant: Date): string {
   return dateFormatter.format(instant);
 }
 
+/** Day of the month and short month in Libreville: { day: "5", month: "déc." } (event ticket stub). */
+export function dayAndMonth(instant: Date): { day: string; month: string } {
+  const parts = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: APP_TIME_ZONE })
+    .formatToParts(instant)
+    .reduce<Record<string, string>>((acc, part) => ({ ...acc, [part.type]: part.value }), {});
+  return { day: parts.day ?? "", month: parts.month ?? "" };
+}
+
 /** "samedi 5 décembre à 09:00". */
 export function formatDayTime(instant: Date): string {
   return dateTimeFormatter.format(instant);
@@ -132,4 +140,11 @@ const calendarFormatter = new Intl.DateTimeFormat("fr-FR", {
 export function formatCalendarDate(value: CalendarDate): string {
   const { year, month, day } = splitCalendarDate(value);
   return calendarFormatter.format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+/** Whole calendar days from `from` to `to`, both read as Libreville days (0 = same day, negative = past). */
+export function daysUntil(to: Date, from: Date): number {
+  const a = splitCalendarDate(librevilleDay(from));
+  const b = splitCalendarDate(librevilleDay(to));
+  return Math.round((Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / 86_400_000);
 }

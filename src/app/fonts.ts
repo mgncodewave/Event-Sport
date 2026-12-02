@@ -15,3 +15,14 @@ export const poppins = localFont({
   display: "swap",
   fallback: ["system-ui", "Arial", "sans-serif"],
 });
+
+/**
+ * Big Shoulders Display ExtraBold (SIL OFL), self-hosted, latin subset (covers all French accents).
+ * Display face only: hero and section titles, event dates, ticket numbers. Body text stays Poppins (doc 03).
+ */
+export const bigShoulders = localFont({
+  src: [{ path: "./fonts/BigShouldersDisplay-ExtraBold.woff2", weight: "800", style: "normal" }],
+  variable: "--font-big-shoulders",
+  display: "swap",
+  fallback: ["Arial Narrow", "Impact", "sans-serif"],
+});

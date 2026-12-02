@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { poppins } from "./fonts";
+import { bigShoulders, poppins } from "./fonts";
+import { ElasticRoot } from "@/components/app/elastic-root";
 import { messages } from "@/messages/fr";
 import "./globals.css";
 
@@ -17,7 +18,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={poppins.variable}>
+    <html lang="fr" data-scroll-behavior="smooth" className={`${poppins.variable} ${bigShoulders.variable}`}>
       <body className="min-h-dvh">
         <a
           href="#contenu"
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {messages.app.skipToContent}
         </a>
-        {children}
+        <ElasticRoot>{children}</ElasticRoot>
       </body>
     </html>
   );

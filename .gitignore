@@ -16,3 +16,4 @@ supabase/.temp/
 next-env.d.ts
 .pnpm-debug.log*
 /.pg/
+e2e-screens/

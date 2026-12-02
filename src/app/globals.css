@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 /*
- * Event Sport design tokens (doc 03 §3, charte v1.0).
+ * Event Sport design tokens (doc 03 §3, charte v1.0) and the "piste" visual system (D-052).
  * Contrasts: navy 19:1, green 4.6:1, royal 9:1, red 6.5:1 on white; CTA yellow carries navy text (12:1).
- * Gold is decorative only (never text on white).
+ * Gold is decorative only (never text on white). On the dark stadium surfaces, text is white or white at 80 %.
  */
 @theme {
   --color-navy: #000c30;
   --color-navy-2: #0a1741;
+  --color-night: #00061c;
   --color-blue-deep: #193fa2;
   --color-royal: #003a9b;
   --color-royal-bg: #e7eefb;
@@ -27,25 +28,74 @@
   --color-neutral-bg: #eceff5;
 
   --font-sans: var(--font-poppins), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Display face: stadium signage / race-bib numerals. Condensed, so sizes below are larger than with Poppins. */
+  --font-display: var(--font-big-shoulders), "Arial Narrow", Impact, sans-serif;
 
-  --radius-card: 14px;
+  --radius-card: 1.5rem; /* cards and panels, 24 px */
+  --radius-field: 0.875rem; /* inputs, tiles, notices, 14 px */
   --radius-pill: 999px;
 
   --shadow-soft: 0 8px 24px rgb(0 12 48 / 0.12);
   --shadow-soft-sm: 0 2px 8px rgb(0 12 48 / 0.08);
+  --shadow-lift: 0 22px 44px -18px rgb(0 12 48 / 0.5);
+
+  /* Spring: overshoots a little, then settles. Used on transform only (press, lift, elastic edges). */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --breakpoint-sm: 480px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
+
+  /* Page widths: reading/forms, standard, back-office. */
+  --container-form: 28rem;
+  --container-narrow: 42rem;
+  --container-page: 72rem;
+  --container-wide: 80rem;
+}
+
+/*
+ * Spacing scale per screen size. One gutter and one section rhythm drive every page, so spacing is the same
+ * everywhere and changes in a single place: 16 px phone, 24 px tablet, 32 px laptop, 48 px large screen.
+ */
+:root {
+  --gutter: 1rem;
+  --space-section: 2.5rem;
+  --space-stack: 1.25rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 1.5rem;
+    --space-section: 3.5rem;
+    --space-stack: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 2rem;
+    --space-section: 4.5rem;
+    --space-stack: 2rem;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 3rem;
+    --space-section: 5.5rem;
+  }
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  /* Royal blue is the frame of every page: it is what shows behind the page while it stretches at its edges. */
   body {
-    @apply bg-white font-sans text-base leading-relaxed text-navy antialiased;
+    @apply bg-royal font-sans text-base leading-relaxed text-navy antialiased;
   }
   :focus-visible {
     outline: 3px solid var(--color-gold);
@@ -58,14 +108,609 @@
 }
 
 @layer components {
+  /* Page containers: same gutter on every screen, three maximum widths. */
+  .page {
+    @apply mx-auto w-full max-w-page;
+    padding-inline: var(--gutter);
+  }
+  .page-wide {
+    @apply mx-auto w-full max-w-wide;
+    padding-inline: var(--gutter);
+  }
+  .page-narrow {
+    @apply mx-auto w-full max-w-narrow;
+    padding-inline: var(--gutter);
+  }
+  .page-form {
+    @apply mx-auto w-full max-w-form;
+    padding-inline: var(--gutter);
+  }
+
+  /* Titles. Display face in capitals for page and section titles; Poppins stays for everything you read or tap. */
   .h-hero {
-    @apply text-[34px] leading-[1.05] font-bold uppercase italic md:text-[64px];
+    @apply font-display font-extrabold text-balance uppercase;
+    font-size: clamp(3.5rem, 1.6rem + 9.5vw, 8.5rem);
+    line-height: 0.96;
+    letter-spacing: 0.005em;
   }
   .h-section {
-    @apply text-2xl leading-tight font-bold uppercase italic md:text-4xl;
+    @apply font-display font-extrabold text-balance uppercase;
+    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);
+    line-height: 1.06;
+    letter-spacing: 0.005em;
   }
   .h-sub {
     @apply text-lg leading-snug font-bold md:text-[22px];
+  }
+  /* Big numerals (days, ticket numbers). Tabular so columns of numbers line up. */
+  .num-display {
+    @apply font-display font-extrabold tabular-nums;
+    line-height: 0.85;
+  }
+
+  /*
+   * Stadium: the dark surface with lane lines and light streaks "running" along them. Pure CSS, composited
+   * transforms only (no JavaScript, no filters): cheap on entry-level Android phones. Everything is decorative.
+   */
+  .stadium {
+    position: relative;
+    isolation: isolate;
+    /* "clip" (unlike "hidden") does not make a scroll container, so a sticky menu inside still sticks to the screen. */
+    overflow: hidden;
+    overflow: clip;
+    color: #fff;
+    background:
+      radial-gradient(110% 85% at 90% -20%, rgb(25 63 162 / 0.95), transparent 62%),
+      radial-gradient(75% 60% at -8% 112%, rgb(0 135 58 / 0.42), transparent 62%),
+      linear-gradient(172deg, var(--color-navy-2) 0%, var(--color-navy) 62%, var(--color-night) 100%);
+  }
+  /* Two slow halos drifting in opposite directions: warm gold top right, royal blue bottom left. */
+  .stadium::before,
+  .stadium::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .stadium::before {
+    top: -26vmax;
+    right: -12vmax;
+    width: 60vmax;
+    height: 60vmax;
+    background: radial-gradient(closest-side, rgb(252 171 10 / 0.3), transparent);
+    animation: halo-drift 22s ease-in-out infinite alternate;
+  }
+  .stadium::after {
+    bottom: -30vmax;
+    left: -18vmax;
+    width: 66vmax;
+    height: 66vmax;
+    background: radial-gradient(closest-side, rgb(47 99 224 / 0.42), transparent);
+    animation: halo-drift 28s ease-in-out infinite alternate-reverse;
+  }
+  .stadium-lanes {
+    position: absolute;
+    z-index: -1;
+    inset: -30% -25%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    pointer-events: none;
+    transform: rotate(-11deg);
+  }
+  .stadium-lane {
+    position: relative;
+    height: 1px;
+    transform-origin: left center;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.17) 14%,
+      rgb(255 255 255 / 0.17) 86%,
+      transparent
+    );
+    animation: lane-draw 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 70ms) both;
+  }
+  .stadium-lane::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: var(--streak, 24vw);
+    min-width: 10rem;
+    height: 4px;
+    border-radius: 4px;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--lane-color, #fff));
+    box-shadow: 0 0 22px 3px var(--lane-color, #fff);
+    animation: lane-run var(--lane-time, 10s) cubic-bezier(0.5, 0.05, 0.3, 1) var(--lane-delay, 0s) infinite;
+  }
+  /* Calmer behind a page title: every other streak is dropped and the rest are shorter. */
+  .stadium-band .stadium-lane {
+    --streak: 11vw;
+  }
+  .stadium-band .stadium-lane:nth-child(even)::after {
+    display: none;
+  }
+
+  /* Frosted glass card for use on stadium surfaces. The blur is skipped on phones (battery, old GPUs). */
+  .glass {
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: var(--radius-card);
+    background: rgb(255 255 255 / 0.1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 22px 40px -22px rgb(0 0 0 / 0.65);
+  }
+  @media (min-width: 768px) {
+    .glass {
+      -webkit-backdrop-filter: blur(14px) saturate(1.25);
+      backdrop-filter: blur(14px) saturate(1.25);
+    }
+  }
+
+  /* Event ticket: a punched ticket. The wrapper carries the shadow (a mask would clip it). */
+  .ticket-wrap {
+    --stub: 5.75rem;
+    filter: drop-shadow(0 1px 1px rgb(0 12 48 / 0.08)) drop-shadow(0 8px 14px rgb(0 12 48 / 0.08));
+  }
+  @media (min-width: 480px) {
+    .ticket-wrap {
+      --stub: 7rem;
+    }
+  }
+  .ticket {
+    border: 1px solid var(--color-line);
+    -webkit-mask:
+      radial-gradient(circle 0.6rem at var(--stub) 0, #0000 96%, #000),
+      radial-gradient(circle 0.6rem at var(--stub) 100%, #0000 96%, #000);
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle 0.6rem at var(--stub) 0, #0000 96%, #000),
+      radial-gradient(circle 0.6rem at var(--stub) 100%, #0000 96%, #000);
+    mask-composite: intersect;
+  }
+
+  /* Pressed buttons squash a little and spring back; lifted cards rise on hover. Transform only. */
+  .press {
+    transition:
+      scale 0.4s var(--ease-spring),
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .press:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.95;
+    transition-duration: 0.12s, 0.2s, 0.2s, 0.2s;
+  }
+  .lift {
+    transition:
+      translate 0.45s var(--ease-spring),
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  @media (hover: hover) {
+    .lift:hover {
+      translate: 0 -0.35rem;
+    }
+  }
+
+  /* Work surfaces: pale paper with a faint lane pattern, static. */
+  .paper {
+    background-color: var(--color-mist);
+    background-image:
+      radial-gradient(70% 38rem at 50% -8rem, rgb(0 58 155 / 0.07), transparent),
+      repeating-linear-gradient(180deg, transparent 0 3.9rem, rgb(0 58 155 / 0.035) 3.9rem 4rem);
+  }
+}
+
+/* Page change (client navigation only, see PageEnter): the new page rises in. Not played on the first load, so the
+   first paint is never delayed on a slow connection. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 0.9rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Reveal on scroll, CSS only (Chrome 115+, Safari 26+): elements rise and fade in as they enter the screen. Without
+   support, or with "reduce motion", they are simply there. */
+@keyframes reveal-up {
+  from {
+    opacity: 0.15;
+    translate: 0 1.75rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    /* The round icon of a figure pops (overshoots, then settles) while the tile enters the screen. */
+    .pop-in {
+      animation: pop-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 80%;
+    }
+  }
+}
+@keyframes pop-in {
+  from {
+    scale: 0.4;
+    rotate: -30deg;
+  }
+  70% {
+    scale: 1.18;
+    rotate: 6deg;
+  }
+  to {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+/* Empty state: the round icon hops like a ball (squashes on landing). */
+@media (prefers-reduced-motion: no-preference) {
+  .hop {
+    transform-origin: 50% 100%;
+    animation: hop 2.4s linear infinite;
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1.1 0.9;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  12% {
+    scale: 1 1;
+  }
+  50% {
+    translate: 0 -0.75rem;
+    scale: 1 1;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.4);
+  }
+  88% {
+    scale: 1 1;
+  }
+}
+
+/* Sport scene behind the page (see SportScene): thin-line props, transform and opacity only. */
+.sport-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  /* The props live on the first screen only: on a long page they would end up far below the fold. */
+  height: min(100%, 100dvh);
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+  border-radius: inherit;
+  opacity: 0.5;
+  --sp-line: #fff;
+  --sp-blue: #5b8def;
+  --sp-ball: var(--color-cta);
+  --sp-gold: var(--color-gold);
+}
+/* On pale paper: navy, blue and gold lines, very faint, so that the page stays easy to read. */
+.sport-scene-light {
+  opacity: 0.2;
+  --sp-line: var(--color-navy-2);
+  --sp-blue: var(--color-royal);
+  --sp-ball: var(--color-warning);
+  --sp-gold: var(--color-green);
+}
+.sp-c-line {
+  color: var(--sp-line);
+}
+.sp-c-blue {
+  color: var(--sp-blue);
+}
+.sp-c-ball {
+  color: var(--sp-ball);
+}
+.sp-c-gold {
+  color: var(--sp-gold);
+}
+/* Above a TrackScene (which paints at z-auto) and below the page content (z-10). */
+.sport-scene-over {
+  z-index: 1;
+}
+.sp-goal {
+  opacity: 0.55;
+}
+.sp-spin {
+  animation: sp-spin 8s linear 1.2s infinite;
+}
+.sp-kick-x {
+  animation: sp-kick-x 8s linear 1.2s infinite;
+  opacity: 0;
+}
+.sp-kick-y {
+  animation: sp-kick-y 8s linear 1.2s infinite;
+}
+.sp-racket {
+  transform-origin: 50% 96%;
+  animation: sp-swing 3.6s ease-in-out infinite;
+}
+.sp-rally-x {
+  opacity: 0;
+  animation: sp-rally-x 3.6s linear infinite;
+}
+.sp-rally-y {
+  animation: sp-rally-y 3.6s linear infinite;
+}
+.sp-bounce {
+  transform-origin: 50% 100%;
+  animation: sp-bounce 1.3s linear infinite;
+}
+.sp-shadow {
+  animation: sp-shadow 1.3s linear infinite;
+}
+@keyframes sp-kick-x {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  52% {
+    translate: var(--sp-dx) 0;
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  58%,
+  100% {
+    translate: var(--sp-dx) 0;
+    opacity: 0;
+  }
+}
+@keyframes sp-kick-y {
+  0% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  26% {
+    translate: 0 calc(var(--sp-h) * -1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  52%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes sp-spin {
+  0% {
+    rotate: 0deg;
+  }
+  52%,
+  100% {
+    rotate: 900deg;
+  }
+}
+@keyframes sp-swing {
+  0%,
+  22% {
+    rotate: -55deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4);
+  }
+  34% {
+    rotate: 30deg;
+    animation-timing-function: ease-out;
+  }
+  60%,
+  100% {
+    rotate: -55deg;
+  }
+}
+@keyframes sp-rally-x {
+  0%,
+  33% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  78% {
+    translate: calc(var(--sp-dx) * -1) 0;
+    opacity: 1;
+  }
+  86%,
+  100% {
+    translate: calc(var(--sp-dx) * -1) 0;
+    opacity: 0;
+  }
+}
+@keyframes sp-rally-y {
+  0%,
+  33% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 calc(var(--sp-h) * -1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  78%,
+  100% {
+    translate: 0 1.5rem;
+  }
+}
+@keyframes sp-bounce {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1.14 0.84;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  10% {
+    scale: 1 1;
+  }
+  50% {
+    translate: 0 calc(var(--sp-h) * -1);
+    scale: 1 1;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.4);
+  }
+  92% {
+    scale: 1 1;
+  }
+}
+@keyframes sp-shadow {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 0.9;
+  }
+  50% {
+    scale: 0.55;
+    opacity: 0.35;
+  }
+}
+.sp-pass-x {
+  animation: sp-pass-x 3.2s linear infinite;
+}
+.sp-pass-y {
+  animation: sp-pass-y 3.2s linear infinite;
+}
+.sp-hand {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: sp-sweep 6s steps(60) infinite;
+}
+.sp-pendulum {
+  transform-origin: 50% 0;
+  animation: sp-pendulum 3.4s ease-in-out infinite alternate;
+}
+.sp-roll-x {
+  animation: sp-roll-x 20s linear 2s infinite;
+}
+.sp-roll-spin {
+  animation: sp-roll-spin 20s linear 2s infinite;
+}
+@keyframes sp-pass-x {
+  0% {
+    translate: 0 0;
+  }
+  50% {
+    translate: var(--sp-dx) 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes sp-pass-y {
+  0%,
+  50%,
+  100% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  25%,
+  75% {
+    translate: 0 calc(var(--sp-h) * -1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+}
+@keyframes sp-sweep {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes sp-pendulum {
+  from {
+    rotate: -11deg;
+  }
+  to {
+    rotate: 11deg;
+  }
+}
+@keyframes sp-roll-x {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--sp-dx) 0;
+  }
+}
+@keyframes sp-roll-spin {
+  to {
+    rotate: 3000deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sport-scene {
+    display: none;
+  }
+}
+
+@keyframes lane-draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes lane-run {
+  0% {
+    opacity: 0;
+    transform: translate3d(-35vw, 0, 0);
+  }
+  6% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 1;
+  }
+  64%,
+  100% {
+    opacity: 0;
+    transform: translate3d(135vw, 0, 0);
+  }
+}
+@keyframes halo-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-8vmax, 6vmax, 0);
+  }
+}
+@keyframes float-slow {
+  from {
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    transform: translate3d(0, 8px, 0);
+  }
+}
+@keyframes bib-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -1.25rem, 0) rotate(-9deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(-3deg);
   }
 }
 
@@ -77,5 +722,9 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* Streaks would freeze mid-way: hide them, keep the static lane lines. */
+  .stadium-lane::after {
+    display: none;
   }
 }

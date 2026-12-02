@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -79,7 +79,6 @@ export function EventWizard({
   const [rules, setRules] = useState(initial.rules);
   const [rulesVersion, setRulesVersion] = useState(initial.rulesVersion);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [blocked, setBlocked] = useState(false);
 
   const infoSave = useAutosave({
     value: info,
@@ -119,7 +118,6 @@ export function EventWizard({
 
   const goTo = (next: Step) => {
     setStep(next);
-    setBlocked(false);
     window.history.replaceState(null, "", `?etape=${next}`);
     window.scrollTo({ top: 0 });
   };
@@ -131,7 +129,11 @@ export function EventWizard({
   }
 
   async function next() {
-    if (!(await flushAll())) return setBlocked(true);
+    if (!(await flushAll())) {
+      // Brings the first field to fix into view (the save indicator above says why nothing moved on).
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
     if (step === 3) router.push(`/staff/evenements/${eventId}`);
     else goTo((step + 1) as Step);
   }
@@ -142,9 +144,9 @@ export function EventWizard({
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-1 gap-(--space-stack) xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-6">
-        <nav aria-label={t.stepLabel(step, 3)}>
+        <nav aria-label={t.stepLabel(step, 3)} className="flex flex-col gap-2">
           <ol className="grid grid-cols-3 gap-2">
             {t.steps.map((label, index) => {
               const number = (index + 1) as Step;
@@ -155,51 +157,70 @@ export function EventWizard({
                     type="button"
                     onClick={() => goTo(number)}
                     aria-current={current ? "step" : undefined}
-                    className={`flex min-h-14 w-full flex-col items-start gap-0.5 rounded-[14px] border-2 px-3 py-2 text-left text-sm ${
-                      current ? "border-royal bg-royal-bg font-bold" : "border-line"
+                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-field border-2 px-2 text-[13px] sm:justify-start sm:px-3 ${
+                      current ? "border-navy bg-navy font-bold text-white" : "border-line bg-white"
                     }`}
                   >
-                    <span className="text-xs text-muted">{t.stepLabel(number, 3)}</span>
-                    <span className="leading-tight">{label}</span>
+                    <span
+                      aria-hidden
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                        current ? "bg-gold text-navy" : "bg-mist text-navy"
+                      }`}
+                    >
+                      {number}
+                    </span>
+                    <span className="sr-only text-left leading-tight sm:not-sr-only">{label}</span>
                   </button>
                 </li>
               );
             })}
           </ol>
+          <p aria-hidden className="text-sm sm:hidden">
+            <span className="text-muted">{t.stepLabel(step, 3)} : </span>
+            <span className="font-bold">{t.steps[step - 1]}</span>
+          </p>
         </nav>
 
         {locked && (
-          <p role="note" className="rounded-[14px] bg-warning-bg px-4 py-3 text-sm font-medium text-warning">
+          <p role="note" className="rounded-field bg-warning-bg px-4 py-3 text-sm font-medium text-warning">
             {t.lockedNotice}
           </p>
         )}
 
-        {step === 1 && <StepInfo values={info} onChange={setInfo} errors={infoSave.errors} locked={locked} />}
-        {step === 2 && (
-          <StepCategories values={categories} onChange={setCategories} errors={categoriesSave.errors} locked={locked} />
-        )}
-        {step === 3 && (
-          <StepDocuments
-            categories={categories}
-            rules={rules}
-            onCategories={setCategories}
-            onRules={setRules}
-            errors={{ categories: categoriesSave.errors, rules: rulesSave.errors }}
-            rulesVersion={rulesVersion}
-          />
-        )}
-
-        <div className="sticky bottom-0 -mx-4 flex flex-col gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur">
-          <SaveIndicator state={state} failure={failure} />
-          {blocked && (
-            <p role="alert" className="text-sm font-medium text-danger">
-              {t.saveState.invalid}
-            </p>
+        <div className="rounded-card border border-line bg-white p-4 shadow-soft-sm md:p-6 [&_section]:border-t [&_section]:border-line [&_section]:pt-8 [&_section:first-child]:border-t-0 [&_section:first-child]:pt-0">
+          {step === 1 && <StepInfo values={info} onChange={setInfo} errors={infoSave.errors} locked={locked} />}
+          {step === 2 && (
+            <StepCategories
+              values={categories}
+              onChange={setCategories}
+              errors={categoriesSave.errors}
+              locked={locked}
+            />
           )}
-          <div className="flex flex-wrap gap-3">
+          {step === 3 && (
+            <StepDocuments
+              categories={categories}
+              rules={rules}
+              onCategories={setCategories}
+              onRules={setRules}
+              errors={{ categories: categoriesSave.errors, rules: rulesSave.errors }}
+              rulesVersion={rulesVersion}
+            />
+          )}
+        </div>
+
+        <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur sm:bottom-3 sm:mx-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:rounded-[2rem] sm:border sm:px-5 sm:shadow-soft">
+          <SaveIndicator state={state} failure={failure} />
+          <div className="flex gap-3">
             {step > 1 && (
-              <Button variant="secondary" onClick={() => goTo((step - 1) as Step)}>
-                {t.previous}
+              <Button
+                variant="secondary"
+                aria-label={t.previous}
+                className="w-12 shrink-0 px-0! sm:w-auto sm:px-6!"
+                onClick={() => goTo((step - 1) as Step)}
+              >
+                <ArrowLeft aria-hidden className="size-5" />
+                <span className="hidden sm:inline">{t.previous}</span>
               </Button>
             )}
             <Button onClick={() => void next()} loading={state === "saving"} className="grow sm:grow-0">
@@ -209,8 +230,8 @@ export function EventWizard({
         </div>
       </div>
 
-      <aside aria-label={t.preview} className="min-w-0 lg:sticky lg:top-4 lg:self-start">
-        <div className="lg:hidden">
+      <aside aria-label={t.preview} className="min-w-0 xl:sticky xl:top-4 xl:self-start">
+        <div className="xl:hidden">
           <Button
             variant="secondary"
             size="sm"
@@ -226,7 +247,7 @@ export function EventWizard({
             </div>
           )}
         </div>
-        <div className="hidden lg:block">
+        <div className="hidden xl:block">
           <p className="h-sub mb-2 text-base">{t.preview}</p>
           <EventPreview model={model} idPrefix="preview-desktop" />
         </div>
