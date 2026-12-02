@@ -444,6 +444,68 @@ $$;
 revoke all on function public.otp_send_record(text), public.otp_last_sent(text) from public, anon, authenticated;
 grant execute on function public.otp_send_record(text), public.otp_last_sent(text) to service_role;
 
+-- ---------------------------------------------------------------------
+-- Application one-time codes (phone change: old then new number).
+-- Hashed codes, 10-minute validity, 5 attempts (doc 09 §6.1). Server only.
+-- ---------------------------------------------------------------------
+create table private.app_otps (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references public.profiles (id) on delete cascade,
+  purpose text not null check (purpose in ('phone_change_old', 'phone_change_new')),
+  sent_to text not null check (sent_to ~ '^\+[1-9][0-9]{6,14}$'),
+  target_phone text not null check (target_phone ~ '^\+[1-9][0-9]{6,14}$'),
+  code_hash text not null check (code_hash ~ '^[0-9a-f]{64}$'),
+  attempts integer not null default 0,
+  expires_at timestamptz not null,
+  consumed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table private.app_otps enable row level security;
+create index app_otps_profile_idx on private.app_otps (profile_id, purpose, created_at desc);
+
+create function public.app_otp_create(p_profile_id uuid, p_purpose text, p_sent_to text, p_target_phone text, p_code_hash text)
+returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid;
+begin
+  -- A new code replaces any pending one for the same purpose.
+  update private.app_otps set consumed_at = now()
+  where profile_id = p_profile_id and purpose = p_purpose and consumed_at is null;
+  insert into private.app_otps (profile_id, purpose, sent_to, target_phone, code_hash, expires_at)
+  values (p_profile_id, p_purpose, p_sent_to, p_target_phone, p_code_hash, now() + interval '10 minutes')
+  returning id into v_id;
+  return v_id;
+end $$;
+
+-- Returns the target phone when the code matches; counts attempts; burns the code after 5 failures.
+create function public.app_otp_verify(p_profile_id uuid, p_purpose text, p_code_hash text)
+returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_otp private.app_otps;
+begin
+  select * into v_otp from private.app_otps
+  where profile_id = p_profile_id and purpose = p_purpose and consumed_at is null and expires_at > now()
+  order by created_at desc limit 1
+  for update;
+  if not found then
+    return null;
+  end if;
+  if v_otp.code_hash = p_code_hash then
+    update private.app_otps set consumed_at = now() where id = v_otp.id;
+    return v_otp.target_phone;
+  end if;
+  update private.app_otps
+  set attempts = attempts + 1, consumed_at = case when attempts + 1 >= 5 then now() end
+  where id = v_otp.id;
+  return null;
+end $$;
+revoke all on function public.app_otp_create(uuid, text, text, text, text), public.app_otp_verify(uuid, text, text)
+  from public, anon, authenticated;
+grant execute on function public.app_otp_create(uuid, text, text, text, text), public.app_otp_verify(uuid, text, text)
+  to service_role;
+
 -- Roles of the caller, for the server guards (requireRole). Same rules as the RLS helpers.
 create function public.my_roles() returns table (role public.app_role, organization_id uuid, event_id uuid, expires_at timestamptz)
 language sql stable security definer set search_path = '' as $$
