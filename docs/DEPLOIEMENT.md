@@ -48,9 +48,14 @@ La liste complète et les règles de format sont dans `src/lib/env.ts` ; `.env.e
 
 ## 3 ter. Développement local avec Supabase
 
-1. `pnpm db:start`, avec Docker et la variable `SEND_SMS_HOOK_SECRET` exportée. La valeur factice de `.env.example` convient.
-2. `pnpm dev` sur le port 3000 : le crochet appelle `http://host.docker.internal:3000/api/hooks/send-sms`.
-3. Avec `SMS_PROVIDER=mock`, les codes reçus se lisent sur `http://127.0.0.1:3000/api/dev/sms?phone=62XXXXXX`.
+Guide pas à pas pour Windows : `docs/GUIDE_LOCAL_WINDOWS.md`. En résumé, avec Docker lancé :
+
+1. `pnpm db:start` : écrit `supabase/.env` (secret factice du crochet SMS) et démarre la pile locale allégée (Studio inclus, sans realtime, storage ni imgproxy).
+2. `pnpm db:reset` : migrations et données « Exemple ».
+3. `pnpm dev:env` : écrit `.env.local` (clés locales lues dans `supabase status`, secrets aléatoires).
+4. `pnpm dev` sur le port 3000 : le crochet appelle `http://host.docker.internal:3000/api/hooks/send-sms`.
+5. Avec `SMS_PROVIDER=mock`, les codes reçus se lisent sur `http://127.0.0.1:3000/api/dev/sms?phone=62XXXXXX`.
+6. `pnpm dev:staff` crée un compte du personnel local ; `pnpm dev:totp <clé>` donne le code TOTP sans téléphone.
 
 ## 4. Chaque livraison
 
