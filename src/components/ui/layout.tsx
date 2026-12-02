@@ -48,34 +48,71 @@ export function EmptyState({
   );
 }
 
+const bibSizes = {
+  sm: {
+    box: "w-28 p-2.5 rounded-lg",
+    number: "text-[4.5rem]",
+    brand: "text-sm",
+    qr: "size-5",
+    rule: "w-10 h-1",
+    hole: "size-1.5",
+  },
+  md: {
+    box: "w-64 p-5 rounded-xl lg:w-72",
+    number: "text-[8.5rem] lg:text-[9.5rem]",
+    brand: "text-2xl",
+    qr: "size-9",
+    rule: "w-20 h-1.5",
+    hole: "size-2.5",
+  },
+  lg: {
+    box: "w-72 p-6 rounded-2xl sm:w-80",
+    number: "text-[9.5rem] sm:text-[11rem]",
+    brand: "text-3xl",
+    qr: "size-11",
+    rule: "w-24 h-2",
+    hole: "size-3",
+  },
+} as const;
+
 /**
  * A race bib: the signature object of the brand (241 is Gabon's calling code). Purely decorative, so it is
  * hidden from assistive technology. It drops in once on load and then stays still.
  */
-export function Bib({ number = "241", className }: { number?: string; className?: string }) {
+export function Bib({
+  number = "241",
+  size = "md",
+  className,
+}: {
+  number?: string;
+  size?: keyof typeof bibSizes;
+  className?: string;
+}) {
+  const sizing = bibSizes[size];
   return (
     <div
       aria-hidden
       className={cn(
-        "relative flex aspect-[4/5] w-64 -rotate-3 flex-col justify-between overflow-hidden rounded-xl bg-white p-5 text-navy shadow-lift motion-safe:animate-[bib-in_1s_cubic-bezier(0.2,0.8,0.2,1)_0.35s_both] lg:w-72",
+        "relative flex aspect-[4/5] -rotate-3 flex-col justify-between overflow-hidden bg-white text-navy shadow-lift motion-safe:animate-[bib-in_1s_cubic-bezier(0.2,0.8,0.2,1)_0.35s_both]",
+        sizing.box,
         className,
       )}
     >
-      {["top-3 left-3", "top-3 right-3", "bottom-3 left-3", "bottom-3 right-3"].map((position) => (
+      {["top-2 left-2", "top-2 right-2", "bottom-2 left-2", "bottom-2 right-2"].map((position) => (
         <span
           key={position}
-          className={cn("absolute size-2.5 rounded-full bg-navy/15 ring-2 ring-navy/10", position)}
+          className={cn("absolute rounded-full bg-navy/15 ring-2 ring-navy/10", sizing.hole, position)}
         />
       ))}
-      <span className="mt-3 flex h-1.5 w-20 -skew-x-[24deg] gap-1">
+      <span className={cn("mt-2 flex -skew-x-[24deg] gap-1", sizing.rule)}>
         <span className="flex-1 bg-green" />
         <span className="flex-1 bg-gold" />
         <span className="flex-1 bg-royal" />
       </span>
-      <span className="num-display -ml-1 text-[8.5rem] text-royal lg:text-[9.5rem]">{number}</span>
+      <span className={cn("num-display -ml-1 text-royal", sizing.number)}>{number}</span>
       <span className="flex items-end justify-between">
-        <span className="font-display text-2xl leading-none font-extrabold uppercase">Event Sport</span>
-        <QrCode className="size-9" strokeWidth={1.6} />
+        <span className={cn("font-display leading-none font-extrabold uppercase", sizing.brand)}>Sporting 241</span>
+        <QrCode className={sizing.qr} strokeWidth={1.6} />
       </span>
     </div>
   );

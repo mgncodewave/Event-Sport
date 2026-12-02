@@ -1,8 +1,9 @@
 "use client";
 
+import { ArrowRight, Mail } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { FormField, Input } from "@/components/ui/form-field";
+import { FormField, Input, PasswordInput } from "@/components/ui/form-field";
 import { apiPost, type ApiResult } from "@/lib/api/client";
 import { messages } from "@/messages/fr";
 import { RecoveryCodesPanel } from "./recovery-codes-panel";
@@ -83,13 +84,14 @@ export function StaffLogin({ initialStep, next }: { initialStep: "password" | "v
     return (
       <form method="post" onSubmit={submitPassword} className="flex flex-col gap-5" noValidate>
         <FormField label={t.email} required>
-          {(p) => <Input {...p} name="email" type="email" autoComplete="username" />}
+          {(p) => <Input {...p} name="email" type="email" autoComplete="username" icon={Mail} />}
         </FormField>
         <FormField label={t.password} error={error} required>
-          {(p) => <Input {...p} name="password" type="password" autoComplete="current-password" />}
+          {(p) => <PasswordInput {...p} name="password" autoComplete="current-password" />}
         </FormField>
         <Button type="submit" block loading={pending}>
           {t.signIn}
+          <ArrowRight aria-hidden className="size-5" />
         </Button>
       </form>
     );
@@ -103,6 +105,7 @@ export function StaffLogin({ initialStep, next }: { initialStep: "password" | "v
         </FormField>
         <Button type="submit" block loading={pending}>
           {t.verify}
+          <ArrowRight aria-hidden className="size-5" />
         </Button>
         <Button type="button" variant="ghost" onClick={() => (setError(undefined), setStep("verify"))}>
           {t.backToTotp}
@@ -155,6 +158,7 @@ export function StaffLogin({ initialStep, next }: { initialStep: "password" | "v
       </FormField>
       <Button type="submit" block loading={pending}>
         {t.verify}
+        <ArrowRight aria-hidden className="size-5" />
       </Button>
       {step === "verify" && (
         <Button type="button" variant="ghost" onClick={() => (setError(undefined), setStep("recover"))}>

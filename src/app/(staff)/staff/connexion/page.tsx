@@ -26,6 +26,7 @@ export default async function StaffLoginPage({ searchParams }: PageProps<"/staff
     <AuthShell
       title={t.loginTitle}
       lead={t.loginLead}
+      otherSpace="participant"
       notice={
         reason && (
           <p role="status" className="rounded-field bg-warning-bg px-4 py-3 text-warning">

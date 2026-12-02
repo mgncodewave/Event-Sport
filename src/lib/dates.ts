@@ -141,3 +141,10 @@ export function formatCalendarDate(value: CalendarDate): string {
   const { year, month, day } = splitCalendarDate(value);
   return calendarFormatter.format(new Date(Date.UTC(year, month - 1, day)));
 }
+
+/** Whole calendar days from `from` to `to`, both read as Libreville days (0 = same day, negative = past). */
+export function daysUntil(to: Date, from: Date): number {
+  const a = splitCalendarDate(librevilleDay(from));
+  const b = splitCalendarDate(librevilleDay(to));
+  return Math.round((Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / 86_400_000);
+}

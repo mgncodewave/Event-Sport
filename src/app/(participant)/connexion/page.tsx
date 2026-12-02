@@ -20,6 +20,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/connexion"
     <AuthShell
       title={messages.auth.loginTitle}
       lead={messages.auth.loginLead}
+      otherSpace="staff"
       notice={
         ended && (
           <p role="status" className="rounded-field bg-warning-bg px-4 py-3 text-warning">

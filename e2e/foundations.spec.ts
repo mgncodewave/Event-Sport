@@ -26,7 +26,7 @@ test.describe("P01 foundations", () => {
   test("home page renders in French, without horizontal scroll, and passes axe", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-    await expect(page.getByRole("heading", { level: 1, name: "Event Sport" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Ton événement/ })).toBeVisible();
     await expect(page.getByRole("img", { name: "Logo de Sporting 241" })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
@@ -79,7 +79,7 @@ test.describe("P01 slow network (3G Afrique centrale)", () => {
     });
     const started = Date.now();
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { level: 1, name: "Event Sport" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Ton événement/ })).toBeVisible();
     expect(Date.now() - started).toBeLessThan(8_000);
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -99,7 +100,7 @@ export function LoginForm({ next }: { next: string | null }) {
           {(field) => (
             <div className="flex items-stretch gap-2">
               <span
-                className="flex min-h-12 items-center rounded-field border border-line bg-mist px-3 font-medium"
+                className="flex min-h-13 items-center rounded-field border border-line bg-mist px-3 font-medium"
                 aria-hidden
               >
                 {t.phonePrefix}
@@ -110,6 +111,7 @@ export function LoginForm({ next }: { next: string | null }) {
                 type="tel"
                 inputMode="numeric"
                 autoComplete="tel-national"
+                icon={Smartphone}
                 placeholder="62 12 34 56"
                 maxLength={14}
                 value={phone}
@@ -121,6 +123,7 @@ export function LoginForm({ next }: { next: string | null }) {
         </FormField>
         <Button type="submit" block loading={pending}>
           {t.sendCode}
+          <ArrowRight aria-hidden className="size-5" />
         </Button>
         <p className="text-sm text-muted">{t.terms}</p>
       </form>
@@ -163,6 +166,7 @@ export function LoginForm({ next }: { next: string | null }) {
       </FormField>
       <Button type="submit" block loading={pending}>
         {t.verify}
+        <ArrowRight aria-hidden className="size-5" />
       </Button>
       <p className="text-center text-sm" aria-live="polite">
         {info ? <span className="mb-2 block font-medium text-green-ink">{info}</span> : null}
