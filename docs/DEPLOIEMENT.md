@@ -19,13 +19,21 @@ La liste complète et les règles de format sont dans `src/lib/env.ts` ; `.env.e
 
 - `NEXT_PUBLIC_*` : seules variables envoyées au navigateur. **Aucun secret** dedans.
 - `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `RATE_LIMIT_PEPPER` : à saisir dans Vercel (Settings, Environment Variables), portée « Preview » pour la préproduction et « Production » séparément. Valeurs différentes par environnement, générées avec `openssl rand -base64 48`.
+- `SEND_SMS_HOOK_SECRET` : secret du crochet d'envoi de SMS, au format `v1,whsec_…`. C'est la même valeur dans Supabase (Authentication, Hooks, Send SMS) et dans Vercel. Supabase la génère à la création du crochet.
+- `SESSION_ACTIVITY_SECRET` : signe le cookie d'inactivité du personnel. Chaîne aléatoire de 32 caractères au moins.
+- `SMS_ALLOWED_COUNTRY_CODES` (défaut `241`) et `SMS_DAILY_BUDGET` (défaut 500) : préfixes autorisés et plafond de SMS par jour.
 - `CSP_MODE` : absente = CSP en mode rapport seulement ; `enforce` = CSP appliquée. Passage en `enforce` prévu en P04 (voir D-015).
 
 ## 3. Mise en place de la préproduction (une seule fois)
 
 1. Créer le dépôt GitHub privé et pousser `main`.
 2. **Protéger `main`** (Settings, Branches, Add rule) : pull request obligatoire, 1 approbation, contrôles requis `Typecheck, lint, unit tests, build, e2e`, `Migrations and pgTAP`, `Secret scan (gitleaks)`, `Dependency audit` ; interdire le force-push et la suppression. Non automatisable depuis le code : à faire par Richard.
-3. Créer le projet Supabase « event-sport-staging » (région Paris). Activer l'authentification TOTP. Garder l'inscription publique par SMS désactivée jusqu'à P02.
+3. Créer le projet Supabase « event-sport-staging » (région Paris), puis régler Authentication :
+   - **MFA** : TOTP activé.
+   - **Phone** : provider activé, sans fournisseur.
+   - **Hooks, Send SMS** : type HTTPS, URL `https://<url-preview>/api/hooks/send-sms`, secret généré, à recopier dans `SEND_SMS_HOOK_SECRET`.
+   - **Rate Limits** : SMS 600 par heure (les limites fines sont appliquées par l'application).
+   - **Sessions** : durée du jeton 900 s.
 4. Lier et appliquer les migrations depuis un poste de confiance :
    ```
    pnpm exec supabase link --project-ref <ref-staging>
@@ -33,6 +41,16 @@ La liste complète et les règles de format sont dans `src/lib/env.ts` ; `.env.e
    ```
 5. Créer le projet Vercel depuis le dépôt (framework Next.js, `vercel.json` déjà présent), saisir les variables de la section 2.
 6. Vérifier : `curl -I https://<url-preview>` doit montrer `strict-transport-security`, `content-security-policy-report-only`, `x-content-type-options: nosniff`, et aucun `x-powered-by`. La page `/styleguide` doit être accessible en préproduction et répondre 404 en production.
+
+## 3 bis. Tâches planifiées
+
+`vercel.json` déclare `/api/cron/phone-changes` toutes les heures. Vercel envoie `Authorization: Bearer <CRON_SECRET>`. Sur l'offre gratuite, les tâches ne tournent qu'une fois par jour : le changement de numéro du personnel prend alors jusqu'à 48 h (D-029).
+
+## 3 ter. Développement local avec Supabase
+
+1. `pnpm db:start`, avec Docker et la variable `SEND_SMS_HOOK_SECRET` exportée. La valeur factice de `.env.example` convient.
+2. `pnpm dev` sur le port 3000 : le crochet appelle `http://host.docker.internal:3000/api/hooks/send-sms`.
+3. Avec `SMS_PROVIDER=mock`, les codes reçus se lisent sur `http://127.0.0.1:3000/api/dev/sms?phone=62XXXXXX`.
 
 ## 4. Chaque livraison
 

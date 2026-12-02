@@ -1,15 +1,15 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 2 décembre 2026 (fin de P01).
-Phase en cours : **P01 terminée, en attente de validation de Richard (ARRÊT P01)**. Prochaine phase : P02 Comptes, authentification, rôles.
+Dernière mise à jour : 2 décembre 2026 (fin de P02).
+Phase en cours : **P02 terminée, en attente de validation de Richard (ARRÊT P02)**. Prochaine phase : P03 Événements.
 
 ## Tableau des phases
 
 | Phase | Contenu | Release | Statut | Date | Points ouverts |
 |---|---|---|---|---|---|
 | 00 | Lancement : lecture, plan, décisions | — | Validé | 02/12/2026 | Propositions appliquées (D-014) |
-| P01 | Fondations (projet, design system, base, audit, en-têtes, CI) | R1 | Terminé (ARRÊT) | 02/12/2026 | Dépôt GitHub à créer (Q16) ; CI non encore exécutée sur GitHub |
-| P02 | Comptes, authentification, rôles | R1 | À faire | | Fournisseur SMS (mock en attendant), préfixes diaspora (Q12) |
+| P01 | Fondations (projet, design system, base, audit, en-têtes, CI) | R1 | Validé | 02/12/2026 | Dépôt GitHub mgncodewave/Event-Sport, CI verte |
+| P02 | Comptes, authentification, rôles | R1 | Terminé (ARRÊT) | 02/12/2026 | Fournisseur SMS (Q13), préfixes diaspora (Q12), parcours du personnel à confirmer |
 | P03 | Événements, back-office de création (S20) | R1 | À faire | | Multi-sessions Weekend Cup (Q3) |
 | P04 | Vitrine publique (S01 à S03) | R1 | À faire | | Photos, logos partenaires, textes réels |
 | P05 | Inscription adulte et mineur, réservation | R1 | À faire | | Définition de l'âge (Q1), ordre documents / paiement (Q4) |
@@ -38,19 +38,26 @@ Phase en cours : **P01 terminée, en attente de validation de Richard (ARRÊT P0
 - `docs/DEPLOIEMENT.md` et `vercel.json` (région Paris). Aucun déploiement exécuté.
 - Page d'accueil provisoire avec le logo Sporting 241.
 
+### Phase P02
+- Migration `20261203090000_accounts.sql` : profil complet, création automatique du profil, participants (soi-même ou enfant mineur), liens parent-enfant « à vérifier », notifications de rôle, agents d'accueil, codes de secours, changements de numéro, codes applicatifs. pgTAP : 89 assertions (T09, RG-02, matrice des rôles pour les tables existantes).
+- Connexion par code SMS : crochet d'envoi Supabase signé → `SmsProvider` (`console`, `mock`), gabarit charte, budget quotidien, limites doc 09 §6.1, réponses neutres, validité de 10 min.
+- Écrans S04 (`/connexion`) et S05 (`/profil` : identité, contact d'urgence, enfants, déconnexion d'un appareil ou de tous), changement de numéro (`/profil/telephone`).
+- Personnel : `/staff/connexion` (e-mail + mot de passe, TOTP avec enrôlement, codes de secours), `/staff` protégé par le proxy et `requireRole`, durées de session et inactivité par rôle, réauthentification pour les actions critiques (API).
+- Tests : 93 tests unitaires (T01, T03, T04 côté logique), 15 e2e sans base + 3 parcours complets avec Supabase dans la CI (job `e2e-supabase`).
+
 ## Reste à faire
 
-P02 à P12.
+P03 à P12. Écran de régénération des codes de secours et gestion des agents d'accueil : avec la console (P03, P11).
 
 ## Points bloquants
 
-- Pas de dépôt GitHub : la CI est écrite mais n'a pas encore tourné ; `supabase db reset` (Docker) n'a pas pu être lancé ici, les migrations sont vérifiées par le banc PostgreSQL local (D-022).
+- Pas de Docker dans l'environnement de développement : les parcours avec Supabase sont vérifiés par la CI GitHub (D-022, D-024).
 - Paiement réel bloqué tant que la société n'est pas formalisée et l'agrégateur non choisi : le MVP se construit sur le `MockProvider`.
 - Canaux de contact officiels provisoires (Gmail) à remplacer avant production.
 
 ## Questions pour Richard
 
-Voir `docs/PLAN.md`, section 3. Prochaine question bloquante : Q16 (dépôt GitHub).
+Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P02 : Q13 (fournisseur SMS), Q12 (préfixes de la diaspora), validation du parcours du personnel.
 
 ## Commandes pour reprendre
 
@@ -58,4 +65,4 @@ Voir `docs/PLAN.md`, section 3. Prochaine question bloquante : Q16 (dépôt GitH
 claude
 > Lis docs/prompts/X3_Reprise_de_session.md et exécute-le.
 ```
-Après validation de l'ARRÊT P01 : `> Lis docs/prompts/P02_Comptes_et_roles.md et exécute-le.`
+Après validation de l'ARRÊT P02 : `> Lis docs/prompts/P03_Evenements.md et exécute-le.`
