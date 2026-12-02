@@ -7,10 +7,11 @@ insert into auth.users (id) values
   ('11111111-1111-1111-1111-111111111111'), -- participant A
   ('22222222-2222-2222-2222-222222222222'), -- participant B
   ('33333333-3333-3333-3333-333333333333'); -- platform admin
-insert into public.profiles (id, first_name) values
-  ('11111111-1111-1111-1111-111111111111', 'Exemple A'),
-  ('22222222-2222-2222-2222-222222222222', 'Exemple B'),
-  ('33333333-3333-3333-3333-333333333333', 'Exemple Admin');
+-- profiles are created by the auth trigger (P02)
+update public.profiles set first_name = case id
+  when '11111111-1111-1111-1111-111111111111' then 'Exemple A'
+  when '22222222-2222-2222-2222-222222222222' then 'Exemple B'
+  else 'Exemple Admin' end;
 insert into public.organizations (id, name, slug) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Exemple Org', 'exemple-org');
 insert into public.members (organization_id, profile_id, role)
   values ('aaaaaaaa-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', 'platform_admin');
