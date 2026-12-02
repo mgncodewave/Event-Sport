@@ -57,6 +57,12 @@ export async function staffSignIn(page: Page, account: StaffAccount, next = "/st
   await expect(secretNode).toBeVisible({ timeout: 15_000 });
   const secret = (await secretNode.textContent())?.trim() ?? "";
   expect(secret).not.toBe("");
+  // The QR code must really be drawn (a broken image only shows its alternative text; people scan it with a phone).
+  const qr = page.getByRole("img", { name: /^QR code/ });
+  await expect(qr).toBeVisible();
+  await expect
+    .poll(() => qr.evaluate((img: HTMLImageElement) => img.naturalWidth), { timeout: 10_000 })
+    .toBeGreaterThan(0);
   await page.getByLabel(/^Code à 6 chiffres/).fill(totp(secret));
   await page.getByRole("button", { name: "Valider" }).click();
 
