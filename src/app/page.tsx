@@ -35,7 +35,7 @@ function HeroArt() {
           <span className="block text-sm text-white/80">{t.cards.payment.text}</span>
         </span>
       </div>
-      <div className="absolute -right-4 bottom-16 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-right-6">
+      <div className="absolute -right-4 bottom-2 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-right-6">
         <span className="grid size-10 place-items-center rounded-full bg-cta text-navy">
           <QrCode className="size-6" />
         </span>
@@ -43,6 +43,24 @@ function HeroArt() {
           <span className="block font-bold">{t.cards.ticket.title}</span>
           <span className="block text-sm text-white/80">{t.cards.ticket.text}</span>
         </span>
+      </div>
+    </div>
+  );
+}
+
+/** Phone version of the hero picture: the track panel with the bib, short enough to keep the sign-in button in view. */
+function HeroArtCompact() {
+  return (
+    <div
+      aria-hidden
+      className="relative mt-10 grid h-64 w-full place-items-center overflow-hidden rounded-[1.75rem] border border-white/15 bg-night shadow-lift md:hidden"
+    >
+      <TrackScene />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-night/85 to-transparent" />
+      <div className="relative scale-[0.54]">
+        <div className="motion-safe:animate-[float-slow_7s_ease-in-out_infinite_alternate]">
+          <Bib size="md" />
+        </div>
       </div>
     </div>
   );
@@ -95,6 +113,7 @@ export default function HomePage() {
               <Button asChild className="mt-8 w-full sm:w-auto">
                 <Link href="/connexion">{t.signIn}</Link>
               </Button>
+              <HeroArtCompact />
             </div>
             <div className="hidden md:block">
               <HeroArt />

@@ -50,9 +50,9 @@ export function StaffShell({
                 <Brand />
                 <Link
                   href="/"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm text-white/85 hover:bg-white/10 hover:text-white lg:hidden"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm text-white/85 hover:bg-white/10 hover:text-white lg:hidden"
                 >
-                  {messages.staff.nav.site}
+                  <span className="max-[380px]:sr-only">{messages.staff.nav.site}</span>
                   <ExternalLink aria-hidden className="size-3.5" />
                 </Link>
               </div>

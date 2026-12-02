@@ -187,7 +187,7 @@ export function EventWizard({
           </p>
         )}
 
-        <div className="rounded-card border border-line bg-white p-4 shadow-soft-sm md:p-6">
+        <div className="rounded-card border border-line bg-white p-4 shadow-soft-sm md:p-6 [&_section]:border-t [&_section]:border-line [&_section]:pt-8 [&_section:first-child]:border-t-0 [&_section:first-child]:pt-0">
           {step === 1 && <StepInfo values={info} onChange={setInfo} errors={infoSave.errors} locked={locked} />}
           {step === 2 && (
             <StepCategories

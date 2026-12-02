@@ -40,7 +40,10 @@ export function StaffNav({ variant }: { variant: "side" | "top" }) {
                   current ? "bg-white text-navy shadow-soft-sm" : "text-white/90 hover:bg-white/10",
                 )}
               >
-                <Icon aria-hidden className={cn("size-[1.15rem]", current && "text-royal")} />
+                <Icon
+                  aria-hidden
+                  className={cn("size-[1.15rem]", current && "text-royal", !side && "max-[380px]:hidden")}
+                />
                 {label}
               </Link>
             </li>
