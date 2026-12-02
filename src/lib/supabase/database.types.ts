@@ -80,6 +80,131 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      events: {
+        Row: {
+          id: string;
+          organization_id: string;
+          name: string;
+          slug: string;
+          sport: string;
+          description: string;
+          venue: string;
+          venue_map_url: string | null;
+          cover_image_path: string | null;
+          status: Database["public"]["Enums"]["event_status"];
+          age_reference_mode: Database["public"]["Enums"]["age_reference_mode"];
+          age_calculation: Database["public"]["Enums"]["age_calculation"];
+          refund_cutoff_days: number;
+          refund_before_cutoff: Database["public"]["Enums"]["refund_rule"];
+          refund_after_cutoff: Database["public"]["Enums"]["refund_rule"];
+          refund_medical_exception: boolean;
+          registration_opens_at: Timestamp | null;
+          registration_closes_at: Timestamp | null;
+          registration_override_until: Timestamp | null;
+          timezone: string;
+          cancelled_at: Timestamp | null;
+          created_at: Timestamp;
+          updated_at: Timestamp;
+        };
+        Insert: {
+          organization_id: string;
+          name: string;
+          slug: string;
+          sport: string;
+          description?: string;
+          venue?: string;
+          venue_map_url?: string | null;
+          cover_image_path?: string | null;
+          age_reference_mode?: Database["public"]["Enums"]["age_reference_mode"];
+          age_calculation?: Database["public"]["Enums"]["age_calculation"];
+          refund_cutoff_days?: number;
+          refund_before_cutoff?: Database["public"]["Enums"]["refund_rule"];
+          refund_after_cutoff?: Database["public"]["Enums"]["refund_rule"];
+          refund_medical_exception?: boolean;
+          registration_opens_at?: Timestamp | null;
+          registration_closes_at?: Timestamp | null;
+          timezone?: string;
+        };
+        Update: {
+          name?: string;
+          slug?: string;
+          sport?: string;
+          description?: string;
+          venue?: string;
+          venue_map_url?: string | null;
+          cover_image_path?: string | null;
+          age_reference_mode?: Database["public"]["Enums"]["age_reference_mode"];
+          age_calculation?: Database["public"]["Enums"]["age_calculation"];
+          refund_cutoff_days?: number;
+          refund_before_cutoff?: Database["public"]["Enums"]["refund_rule"];
+          refund_after_cutoff?: Database["public"]["Enums"]["refund_rule"];
+          refund_medical_exception?: boolean;
+          registration_opens_at?: Timestamp | null;
+          registration_closes_at?: Timestamp | null;
+          timezone?: string;
+        };
+        Relationships: [];
+      };
+      event_sessions: {
+        Row: {
+          id: string;
+          event_id: string;
+          name: string;
+          starts_at: Timestamp;
+          ends_at: Timestamp;
+          position: number;
+          created_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      categories: {
+        Row: {
+          id: string;
+          event_id: string;
+          label: string;
+          age_min: number;
+          age_max: number | null;
+          sex: Database["public"]["Enums"]["category_sex"];
+          level: string | null;
+          quota: number;
+          price_fcfa: number;
+          registration_deadline: Timestamp | null;
+          team_price_fcfa: number | null;
+          position: number;
+          created_at: Timestamp;
+          updated_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      required_documents: {
+        Row: {
+          id: string;
+          event_id: string;
+          category_id: string;
+          type: Database["public"]["Enums"]["document_type"];
+          applies_to: Database["public"]["Enums"]["document_applies_to"];
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      event_rules: {
+        Row: {
+          id: string;
+          event_id: string;
+          version: number;
+          body: string;
+          is_active: boolean;
+          created_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       notifications: {
         Row: {
           id: number;
@@ -139,6 +264,44 @@ export interface Database {
         }[];
       };
       has_staff_grant: { Args: Record<never, never>; Returns: boolean };
+      event_publish_blockers: { Args: { p_event_id: string }; Returns: string[] };
+      event_registration_state: { Args: { p_event_id: string }; Returns: string };
+      compute_category: {
+        Args: { p_event_id: string; p_birth_date: string; p_sex?: Database["public"]["Enums"]["sex"] };
+        Returns: { category_id: string; age: number }[];
+      };
+      save_event_rules: { Args: { p_event_id: string; p_body: string }; Returns: number };
+      change_event_status: {
+        Args: { p_event_id: string; p_to: Database["public"]["Enums"]["event_status"] };
+        Returns: undefined;
+      };
+      extend_registration: { Args: { p_event_id: string; p_until: Timestamp; p_reason: string }; Returns: undefined };
+      cancel_event: { Args: { p_event_id: string; p_reason: string }; Returns: undefined };
+      grant_event_role: {
+        Args: {
+          p_event_id: string;
+          p_identifier: string;
+          p_role: Database["public"]["Enums"]["app_role"];
+          p_expires_at: Timestamp;
+        };
+        Returns: string;
+      };
+      revoke_event_role: { Args: { p_member_id: string }; Returns: undefined };
+      event_team: {
+        Args: { p_event_id: string };
+        Returns: {
+          member_id: string;
+          role: Database["public"]["Enums"]["app_role"];
+          first_name: string | null;
+          last_name: string | null;
+          phone_tail: string;
+          expires_at: Timestamp | null;
+          created_at: Timestamp;
+        }[];
+      };
+      duplicate_event: { Args: { p_event_id: string; p_name: string; p_slug: string }; Returns: string };
+      replace_event_sessions: { Args: { p_event_id: string; p_sessions: Json }; Returns: Json };
+      replace_event_categories: { Args: { p_event_id: string; p_categories: Json }; Returns: Json };
       mfa_recovery_codes_replace: { Args: { p_profile_id: string; p_hashes: string[] }; Returns: undefined };
       mfa_recovery_code_consume: { Args: { p_profile_id: string; p_hash: string }; Returns: boolean };
       phone_change_request_create: {
@@ -184,6 +347,13 @@ export interface Database {
         | "platform_admin";
       audit_category:
         "security" | "roles" | "events" | "registrations" | "documents" | "finance" | "checkin" | "exports" | "system";
+      event_status: "draft" | "public" | "private" | "closed" | "cancelled";
+      category_sex: "any" | "female" | "male";
+      refund_rule: "full" | "minus_operator_fees" | "none";
+      document_type: "identity" | "parental_authorization" | "medical_certificate" | "photo";
+      document_applies_to: "all" | "minors";
+      age_calculation: "completed_years" | "birth_year";
+      age_reference_mode: "first_match" | "jan_1";
       sex: "female" | "male";
       guardian_relationship: "mother" | "father" | "legal_guardian" | "other";
       guardian_link_status: "pending_verification" | "verified" | "rejected" | "revoked";

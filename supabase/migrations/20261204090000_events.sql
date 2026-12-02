@@ -812,3 +812,105 @@ begin
 end $$;
 revoke all on function public.duplicate_event(uuid, text, text) from public, anon;
 grant execute on function public.duplicate_event(uuid, text, text) to authenticated;
+
+-- ---------------------------------------------------------------------
+-- Draft saving (S20). The wizard sends the whole list of a step; these
+-- functions replace it in ONE transaction. SECURITY INVOKER: every write goes
+-- through the caller's privileges, RLS, column grants, guards and audit.
+-- ---------------------------------------------------------------------
+create function public.replace_event_sessions(p_event_id uuid, p_sessions jsonb) returns jsonb
+language plpgsql set search_path = '' as $$
+declare
+  v_item jsonb;
+  v_id uuid;
+  v_ids uuid[] := '{}';
+  v_pos integer := 0;
+begin
+  if not private.can_manage_event(p_event_id) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if jsonb_typeof(p_sessions) is distinct from 'array' or jsonb_array_length(p_sessions) > 20 then
+    raise exception 'invalid_payload' using errcode = '22023';
+  end if;
+  select coalesce(array_agg(nullif(i ->> 'id', '')::uuid) filter (where nullif(i ->> 'id', '') is not null), '{}')
+    into v_ids from jsonb_array_elements(p_sessions) i;
+  delete from public.event_sessions where event_id = p_event_id and id <> all (v_ids);
+  for v_item in select * from jsonb_array_elements(p_sessions) loop
+    v_id := nullif(v_item ->> 'id', '')::uuid;
+    if v_id is not null then
+      update public.event_sessions
+         set name = v_item ->> 'name', starts_at = (v_item ->> 'starts_at')::timestamptz,
+             ends_at = (v_item ->> 'ends_at')::timestamptz, position = v_pos
+       where id = v_id and event_id = p_event_id;
+      if not found then
+        raise exception 'session_not_found' using errcode = 'P0002';
+      end if;
+    else
+      insert into public.event_sessions (event_id, name, starts_at, ends_at, position)
+      values (p_event_id, v_item ->> 'name', (v_item ->> 'starts_at')::timestamptz, (v_item ->> 'ends_at')::timestamptz, v_pos);
+    end if;
+    v_pos := v_pos + 1;
+  end loop;
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name) order by s.position), '[]')
+          from public.event_sessions s where s.event_id = p_event_id);
+end $$;
+revoke all on function public.replace_event_sessions(uuid, jsonb) from public, anon;
+grant execute on function public.replace_event_sessions(uuid, jsonb) to authenticated;
+
+-- Categories with their required documents: [{id?, label, age_min, age_max, sex, level, quota, price_fcfa,
+-- registration_deadline, team_price_fcfa, documents: [{type, applies_to}]}]
+create function public.replace_event_categories(p_event_id uuid, p_categories jsonb) returns jsonb
+language plpgsql set search_path = '' as $$
+declare
+  v_item jsonb;
+  v_id uuid;
+  v_ids uuid[] := '{}';
+  v_pos integer := 0;
+begin
+  if not private.can_manage_event(p_event_id) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if jsonb_typeof(p_categories) is distinct from 'array' or jsonb_array_length(p_categories) > 30 then
+    raise exception 'invalid_payload' using errcode = '22023';
+  end if;
+  select coalesce(array_agg(nullif(i ->> 'id', '')::uuid) filter (where nullif(i ->> 'id', '') is not null), '{}')
+    into v_ids from jsonb_array_elements(p_categories) i;
+  -- Removed categories go first so a label can be reused in the same save.
+  delete from public.categories where event_id = p_event_id and id <> all (v_ids);
+  for v_item in select * from jsonb_array_elements(p_categories) loop
+    v_id := nullif(v_item ->> 'id', '')::uuid;
+    if v_id is not null then
+      update public.categories
+         set label = v_item ->> 'label', age_min = (v_item ->> 'age_min')::integer,
+             age_max = (v_item ->> 'age_max')::integer, sex = (v_item ->> 'sex')::public.category_sex,
+             level = nullif(v_item ->> 'level', ''), quota = (v_item ->> 'quota')::integer,
+             price_fcfa = (v_item ->> 'price_fcfa')::integer,
+             registration_deadline = (v_item ->> 'registration_deadline')::timestamptz,
+             team_price_fcfa = (v_item ->> 'team_price_fcfa')::integer, position = v_pos
+       where id = v_id and event_id = p_event_id;
+      if not found then
+        raise exception 'category_not_found' using errcode = 'P0002';
+      end if;
+    else
+      insert into public.categories (event_id, label, age_min, age_max, sex, level, quota, price_fcfa,
+                                     registration_deadline, team_price_fcfa, position)
+      values (p_event_id, v_item ->> 'label', (v_item ->> 'age_min')::integer, (v_item ->> 'age_max')::integer,
+              (v_item ->> 'sex')::public.category_sex, nullif(v_item ->> 'level', ''), (v_item ->> 'quota')::integer,
+              (v_item ->> 'price_fcfa')::integer, (v_item ->> 'registration_deadline')::timestamptz,
+              (v_item ->> 'team_price_fcfa')::integer, v_pos)
+      returning id into v_id;
+    end if;
+    delete from public.required_documents d
+     where d.category_id = v_id
+       and d.type::text <> all (coalesce(array(select x ->> 'type' from jsonb_array_elements(coalesce(v_item -> 'documents', '[]')) x), '{}'));
+    insert into public.required_documents (event_id, category_id, type, applies_to)
+    select p_event_id, v_id, (x ->> 'type')::public.document_type, (x ->> 'applies_to')::public.document_applies_to
+    from jsonb_array_elements(coalesce(v_item -> 'documents', '[]')) x
+    on conflict (category_id, type) do update set applies_to = excluded.applies_to;
+    v_pos := v_pos + 1;
+  end loop;
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'label', c.label) order by c.position), '[]')
+          from public.categories c where c.event_id = p_event_id);
+end $$;
+revoke all on function public.replace_event_categories(uuid, jsonb) from public, anon;
+grant execute on function public.replace_event_categories(uuid, jsonb) to authenticated;
