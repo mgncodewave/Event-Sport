@@ -1,0 +1,11 @@
+docs/
+pnpm-lock.yaml
+supabase/migrations/
+supabase/tests/
+.next/
+coverage/
+playwright-report/
+test-results/
+CLAUDE.md
+AGENTS.md
+supabase/config.jsonc

@@ -11,3 +11,8 @@ test-results/
 *.key
 supabase/.temp/
 .DS_Store
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+.pnpm-debug.log*
+/.pg/
