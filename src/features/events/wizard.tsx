@@ -144,7 +144,7 @@ export function EventWizard({
   );
 
   return (
-    <div className="grid gap-(--space-stack) lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid gap-(--space-stack) xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-6">
         <nav aria-label={t.stepLabel(step, 3)} className="flex flex-col gap-2">
           <ol className="grid grid-cols-3 gap-2">
@@ -157,7 +157,7 @@ export function EventWizard({
                     type="button"
                     onClick={() => goTo(number)}
                     aria-current={current ? "step" : undefined}
-                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-field border-2 px-2 text-sm sm:justify-start sm:px-3 ${
+                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-field border-2 px-2 text-[13px] sm:justify-start sm:px-3 ${
                       current ? "border-navy bg-navy font-bold text-white" : "border-line bg-white"
                     }`}
                   >
@@ -230,8 +230,8 @@ export function EventWizard({
         </div>
       </div>
 
-      <aside aria-label={t.preview} className="min-w-0 lg:sticky lg:top-4 lg:self-start">
-        <div className="lg:hidden">
+      <aside aria-label={t.preview} className="min-w-0 xl:sticky xl:top-4 xl:self-start">
+        <div className="xl:hidden">
           <Button
             variant="secondary"
             size="sm"
@@ -247,7 +247,7 @@ export function EventWizard({
             </div>
           )}
         </div>
-        <div className="hidden lg:block">
+        <div className="hidden xl:block">
           <p className="h-sub mb-2 text-base">{t.preview}</p>
           <EventPreview model={model} idPrefix="preview-desktop" />
         </div>

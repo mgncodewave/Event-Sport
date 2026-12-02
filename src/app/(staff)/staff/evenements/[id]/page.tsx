@@ -90,7 +90,7 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
           </Card>
         )}
 
-        <Card>
+        <Card className={showChecklist ? undefined : "lg:col-span-2"}>
           <h2 className="h-sub mb-3">{t.detail.actionsTitle}</h2>
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-3">
