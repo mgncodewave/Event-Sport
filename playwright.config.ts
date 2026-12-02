@@ -44,6 +44,8 @@ export default defineConfig({
           EMAIL_PROVIDER: "mock",
           CRON_SECRET: "fake-cron-secret-for-e2e-only-0000000",
           RATE_LIMIT_PEPPER: "fake-pepper-for-e2e-only-00000000000",
+          SEND_SMS_HOOK_SECRET: "v1,whsec_ZmFrZS1zZWNyZXQtZm9yLWxvY2FsLWRldi1vbmx5",
+          SESSION_ACTIVITY_SECRET: "fake-activity-secret-for-e2e-only-00",
         },
       },
 });

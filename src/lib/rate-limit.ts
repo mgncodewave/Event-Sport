@@ -29,6 +29,9 @@ export const rateRules = {
   otpSendPerPhone24h: { name: "otp_phone_24h", limit: 10, windowSeconds: 24 * 3600 },
   otpSendPerIpHour: { name: "otp_ip_1h", limit: 20, windowSeconds: 3600 },
   otpResendDelay: { name: "otp_resend_60s", limit: 1, windowSeconds: 60 },
+  /** 5 attempts, then the number is paused until the 15-minute window ends (the code expires in 10 min). */
+  otpVerifyPerPhone: { name: "otp_verify_15m", limit: 5, windowSeconds: 15 * 60 },
+  recoveryCodePerAccount: { name: "mfa_recovery_15m", limit: 5, windowSeconds: 15 * 60 },
   registrationPerAccountHour: { name: "registration_1h", limit: 10, windowSeconds: 3600 },
   paymentPerPayerHour: { name: "payment_payer_1h", limit: 3, windowSeconds: 3600 },
   paymentPerAccountDay: { name: "payment_account_24h", limit: 10, windowSeconds: 24 * 3600 },

@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import { readActivity, signActivity } from "@/lib/activity-cookie";
+import { formatGabon, isAllowedCountry, maskPhone, parseAllowedCodes, parseGabonNational } from "@/lib/phone";
+import { checkSession, isRecentAuthentication, sessionRules, strictestRule } from "@/lib/session-policy";
+import { signWebhook, verifyWebhook } from "@/lib/standard-webhooks";
+import { safeNextPath, isStaffPath } from "@/server/auth/staff-paths";
+import { authenticatedAt } from "@/server/auth/claims";
+
+describe("phone (M01-01)", () => {
+  it.each([
+    ["62 97 86 04", "+24162978604"],
+    ["62978604", "+24162978604"],
+    ["062.97.86.04", "+24162978604"],
+    ["+241 62 97 86 04", "+24162978604"],
+    ["0024162978604", "+24162978604"],
+    ["07 12 34 56", "+24107123456"],
+  ])("parses %s", (input, expected) => expect(parseGabonNational(input)).toBe(expected));
+
+  it.each(["6297860", "629786041", "abcdefgh", "", "+33612345678"])("rejects %s", (input) =>
+    expect(parseGabonNational(input)).toBeNull(),
+  );
+
+  it("allows only configured calling codes", () => {
+    const codes = parseAllowedCodes("241, 33");
+    expect(isAllowedCountry("+24162978604", codes)).toBe(true);
+    expect(isAllowedCountry("+33612345678", codes)).toBe(true);
+    expect(isAllowedCountry("+2348012345678", codes)).toBe(false);
+  });
+
+  it("masks and formats", () => {
+    expect(maskPhone("+24162978604")).toBe("+241 62 •• •• 04");
+    expect(formatGabon("+24162978604")).toBe("+241 62 97 86 04");
+  });
+});
+
+describe("standard webhooks", () => {
+  const secret = "v1,whsec_ZmFrZS1zZWNyZXQtZm9yLWxvY2FsLWRldi1vbmx5";
+  const now = 1_800_000_000;
+  const headersFor = async (body: string, at = now, id = "msg_1") =>
+    new Headers({
+      "webhook-id": id,
+      "webhook-timestamp": String(at),
+      "webhook-signature": await signWebhook(secret, id, at, body),
+    });
+
+  it("accepts a valid signature", async () => {
+    await expect(verifyWebhook(secret, await headersFor("{}"), "{}", () => now * 1000)).resolves.toBeUndefined();
+  });
+  it("rejects a tampered body", async () => {
+    await expect(verifyWebhook(secret, await headersFor("{}"), '{"a":1}', () => now * 1000)).rejects.toThrow(
+      "bad signature",
+    );
+  });
+  it("rejects an old message (replay)", async () => {
+    await expect(verifyWebhook(secret, await headersFor("{}", now - 600), "{}", () => now * 1000)).rejects.toThrow(
+      "out of range",
+    );
+  });
+  it("rejects missing headers and a wrong secret", async () => {
+    await expect(verifyWebhook(secret, new Headers(), "{}", () => now * 1000)).rejects.toThrow("missing headers");
+    const other = "v1,whsec_b3RoZXItZmFrZS1zZWNyZXQtMDAwMDAwMDA=";
+    await expect(verifyWebhook(other, await headersFor("{}"), "{}", () => now * 1000)).rejects.toThrow("bad signature");
+  });
+});
+
+describe("session policy (doc 09 §6.3, T04)", () => {
+  const t0 = 1_800_000_000;
+  it("participant: 30 days, no inactivity limit", () => {
+    const rule = strictestRule([]);
+    expect(checkSession(rule, t0, t0, t0 + 29 * 86400).ok).toBe(true);
+    expect(checkSession(rule, t0, t0, t0 + 31 * 86400)).toEqual({ ok: false, reason: "expired" });
+  });
+  it("finance: 8 h and 15 min of inactivity", () => {
+    const rule = strictestRule(["finance"]);
+    expect(checkSession(rule, t0, t0 + 100, t0 + 100 + 14 * 60).ok).toBe(true);
+    expect(checkSession(rule, t0, t0 + 100, t0 + 100 + 16 * 60)).toEqual({ ok: false, reason: "idle" });
+    expect(checkSession(rule, t0, t0 + 8 * 3600, t0 + 8 * 3600 + 1)).toEqual({ ok: false, reason: "expired" });
+  });
+  it("the strictest role wins", () => {
+    expect(strictestRule(["event_manager", "platform_admin"])).toEqual({
+      maxAgeSeconds: sessionRules.platform_admin.maxAgeSeconds,
+      idleSeconds: 15 * 60,
+      requiresAal2: true,
+    });
+    expect(strictestRule(["door_agent"]).requiresAal2).toBe(false);
+  });
+  it("critical actions need an authentication less than 5 minutes old", () => {
+    expect(isRecentAuthentication(t0, t0 + 299)).toBe(true);
+    expect(isRecentAuthentication(t0, t0 + 301)).toBe(false);
+  });
+  it("authentication time comes from amr timestamps, unknown fails closed", () => {
+    expect(
+      authenticatedAt({
+        sub: "x",
+        amr: [
+          { method: "otp", timestamp: 10 },
+          { method: "totp", timestamp: 20 },
+        ],
+      }),
+    ).toBe(20);
+    expect(authenticatedAt({ sub: "x", amr: ["otp"] })).toBeNull();
+  });
+});
+
+describe("activity cookie", () => {
+  const secret = "fake-activity-secret-for-unit-tests-0000";
+  it("round-trips and rejects forgeries", async () => {
+    const value = await signActivity(secret, 1234);
+    expect(await readActivity(secret, value)).toBe(1234);
+    expect(await readActivity(secret, value.replace("1234", "9999"))).toBeNull();
+    expect(await readActivity("another-secret-of-at-least-32-characters", value)).toBeNull();
+    expect(await readActivity(secret, "garbage")).toBeNull();
+  });
+});
+
+describe("staff paths and redirects", () => {
+  it("gates the console but not its login page", () => {
+    expect(isStaffPath("/staff")).toBe(true);
+    expect(isStaffPath("/staff/evenements")).toBe(true);
+    expect(isStaffPath("/api/staff/roles")).toBe(true);
+    expect(isStaffPath("/staff/connexion")).toBe(false);
+    expect(isStaffPath("/profil")).toBe(false);
+  });
+  it("refuses open redirects", () => {
+    expect(safeNextPath("/staff/evenements")).toBe("/staff/evenements");
+    expect(safeNextPath("https://evil.example")).toBe("/");
+    expect(safeNextPath("//evil.example")).toBe("/");
+    expect(safeNextPath("/\\evil.example")).toBe("/");
+  });
+});

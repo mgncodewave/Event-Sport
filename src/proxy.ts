@@ -1,12 +1,20 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { ACTIVITY_COOKIE, readActivity, signActivity } from "@/lib/activity-cookie";
 import { buildCsp, cspHeaderName, generateNonce, staticSecurityHeaders, type CspMode } from "@/lib/security-headers";
+import { checkSession, strictestRule } from "@/lib/session-policy";
+import type { Database } from "@/lib/supabase/database.types";
+import { authenticatedAt, isAal2, type VerifiedClaims } from "@/server/auth/claims";
+import { isStaffPath, STAFF_LOGIN_PATH } from "@/server/auth/staff-paths";
 
 /**
- * Next.js 16 "proxy" (formerly middleware). Sets security headers on every response.
- * The nonce is passed to rendering through the request CSP header so Next.js applies it to its scripts.
- * Route guards (requireRole, requireAal2) arrive in P02 and also run server-side in each route.
+ * Next.js 16 proxy (runs before every page and API route):
+ * 1. security headers and CSP nonce (P01);
+ * 2. Supabase session refresh (cookies), so server code always sees a valid session;
+ * 3. staff console gate: signed in, TOTP (aal2), session lifetime and inactivity per role (doc 09 §6.3).
+ * Pages and routes re-check with requireRole/requireAal2; the database re-checks with RLS.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const dev = process.env.NODE_ENV === "development";
   const mode: CspMode = process.env.CSP_MODE === "enforce" ? "enforce" : "report-only";
   const nonce = generateNonce();
@@ -14,21 +22,104 @@ export function proxy(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
-  // Next.js reads the nonce from this request header, in both modes.
   requestHeaders.set("Content-Security-Policy", csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
-  response.headers.set(cspHeaderName(mode), csp);
-  for (const [name, value] of Object.entries(staticSecurityHeaders({ dev }))) {
-    response.headers.set(name, value);
+  const pendingCookies: { name: string; value: string; options?: Parameters<NextResponse["cookies"]["set"]>[2] }[] = [];
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  let decision: NextResponse | null = null;
+  let activityCookie: string | null = null;
+
+  if (supabaseUrl && anonKey) {
+    const supabase = createServerClient<Database>(supabaseUrl, anonKey, {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (cookiesToSet) => {
+          for (const cookie of cookiesToSet) {
+            request.cookies.set(cookie.name, cookie.value);
+            pendingCookies.push(cookie);
+          }
+        },
+      },
+    });
+    const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
+    const { data } = hasAuthCookie ? await supabase.auth.getClaims() : { data: null };
+    const claims = (data?.claims ?? null) as VerifiedClaims | null;
+
+    if (isStaffPath(request.nextUrl.pathname)) {
+      const gate = await staffGate(request, supabase, claims);
+      if ("deny" in gate) decision = gate.deny;
+      else activityCookie = gate.activity;
+    }
   }
+
+  const response = decision ?? NextResponse.next({ request: { headers: requestHeaders } });
+  for (const { name, value, options } of pendingCookies) response.cookies.set(name, value, options);
+  if (activityCookie) {
+    response.cookies.set(ACTIVITY_COOKIE, activityCookie, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+    });
+  }
+  if (pendingCookies.length || activityCookie) response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set(cspHeaderName(mode), csp);
+  for (const [name, value] of Object.entries(staticSecurityHeaders({ dev }))) response.headers.set(name, value);
   return response;
+}
+
+type ProxyClient = ReturnType<typeof createServerClient<Database>>;
+
+type GateResult = { deny: NextResponse } | { activity: string };
+
+async function staffGate(
+  request: NextRequest,
+  supabase: ProxyClient,
+  claims: VerifiedClaims | null,
+): Promise<GateResult> {
+  const isApi = request.nextUrl.pathname.startsWith("/api/");
+  const deny = (reason: string, status: 401 | 403 = 401): { deny: NextResponse } => {
+    if (isApi) {
+      return {
+        deny: NextResponse.json(
+          { code: status === 401 ? "NON_AUTHENTIFIE" : "INTERDIT", message: reason, action: "se_connecter" },
+          { status, headers: { "Cache-Control": "no-store" } },
+        ),
+      };
+    }
+    const url = new URL(STAFF_LOGIN_PATH, request.url);
+    url.searchParams.set("raison", reason);
+    url.searchParams.set("suite", request.nextUrl.pathname);
+    return { deny: NextResponse.redirect(url) };
+  };
+
+  if (!claims) return deny("connexion");
+  if (!isAal2(claims)) return deny("second_facteur");
+
+  const at = authenticatedAt(claims);
+  const { data: grants } = await supabase.rpc("my_roles");
+  const roles = (grants ?? []).map((g) => g.role);
+  if (!roles.some((role) => role !== "door_agent")) return deny("acces", 403);
+
+  const secret = process.env.SESSION_ACTIVITY_SECRET;
+  if (!secret || at === null) return deny("expiree");
+  const now = Math.floor(Date.now() / 1000);
+  const lastActivity = await readActivity(secret, request.cookies.get(ACTIVITY_COOKIE)?.value);
+  const verdict = checkSession(strictestRule(roles), at, lastActivity ?? at, now);
+  if (!verdict.ok) {
+    await supabase.auth.signOut({ scope: "local" });
+    const result = deny(verdict.reason === "idle" ? "inactivite" : "expiree");
+    result.deny.cookies.delete(ACTIVITY_COOKIE);
+    return result;
+  }
+  return { activity: await signActivity(secret, now) };
 }
 
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/static|_next/image|favicon.ico|fonts/).*)",
+      source: "/((?!_next/static|_next/image|favicon.ico|fonts/|logo-sporting241.png).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },
