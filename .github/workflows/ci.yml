@@ -20,6 +20,8 @@ env:
   NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
   NEXT_PUBLIC_SUPABASE_ANON_KEY: fake-anon-key-for-ci-only-0000000000
   NEXT_TELEMETRY_DISABLED: "1"
+  # FAKE secret: read by supabase/config.jsonc (send_sms hook) when the local stack starts.
+  SEND_SMS_HOOK_SECRET: v1,whsec_ZmFrZS1zZWNyZXQtZm9yLWxvY2FsLWRldi1vbmx5
 
 jobs:
   quality:
@@ -76,7 +78,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: gitleaks (full history)
-        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --verbose --exit-code 1
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --config /repo/.gitleaks.toml --redact --verbose --exit-code 1
 
   dependencies:
     name: Dependency audit
@@ -88,5 +90,5 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: pnpm
+          # No install in this job: a pnpm cache would fail to save (no store directory).
       - run: pnpm audit --prod --audit-level high

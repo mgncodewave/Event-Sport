@@ -1,0 +1,11 @@
+# gitleaks: default rules + allowlist of the FAKE values used by tests, CI and .env.example.
+# Never add a real secret here: rotate it instead.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake values for local development, tests and CI"
+regexes = [
+  '''whsec_ZmFrZS1zZWNyZXQtZm9yLWxvY2FsLWRldi1vbmx5''',
+  '''fake-[a-z0-9-]*-for-(e2e|ci)-only-[0-9]*''',
+]
