@@ -217,7 +217,8 @@ test.describe("P03 parcours avec Supabase @supabase", () => {
     try {
       await staffSignIn(otherPage, other, "/staff/evenements");
       await expect(otherPage.getByRole("heading", { level: 1, name: t.title })).toBeVisible();
-      await expect(otherPage.getByText(t.list.columns.name, { exact: true }).first()).toBeVisible();
+      // The list shows the one event this person manages (the seeded one), and not the other draft.
+      await expect(otherPage.getByRole("link", { name: /Tournoi de football des jeunes/ }).first()).toBeVisible();
       await expect(otherPage.getByRole("link", { name: /Brouillon privé/ })).toHaveCount(0);
 
       // The pages answer "not found": they do not reveal that the event exists.
