@@ -43,7 +43,10 @@ export function StaffShell({
 }) {
   return (
     <div className="min-h-dvh bg-royal p-2 sm:p-3">
-      <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] p-2 sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] sm:p-3 lg:p-4">
+      <Stadium
+        sports
+        className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] p-2 sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] sm:p-3 lg:p-4"
+      >
         <div className="mx-auto flex w-full max-w-[104rem] flex-1 flex-col gap-2 sm:gap-3 lg:flex-row lg:gap-4">
           <aside className="glass shrink-0 p-3 sm:p-4 lg:w-64 lg:p-5 xl:w-72">
             <div className="flex flex-col gap-3 lg:sticky lg:top-5 lg:h-[calc(100dvh-4.5rem)] lg:gap-6">

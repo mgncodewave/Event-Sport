@@ -345,6 +345,179 @@
   }
 }
 
+/* Sport scene behind the page (see SportScene): thin-line props, transform and opacity only. */
+.sport-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  /* The props live on the first screen only: on a long page they would end up far below the fold. */
+  height: min(100%, 100dvh);
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+  opacity: 0.5;
+}
+/* Above a TrackScene (which paints at z-auto) and below the page content (z-10). */
+.sport-scene-over {
+  z-index: 1;
+}
+.sp-goal {
+  opacity: 0.55;
+}
+.sp-spin {
+  animation: sp-spin 8s linear 1.2s infinite;
+}
+.sp-kick-x {
+  animation: sp-kick-x 8s linear 1.2s infinite;
+  opacity: 0;
+}
+.sp-kick-y {
+  animation: sp-kick-y 8s linear 1.2s infinite;
+}
+.sp-racket {
+  transform-origin: 50% 96%;
+  animation: sp-swing 3.6s ease-in-out infinite;
+}
+.sp-rally-x {
+  opacity: 0;
+  animation: sp-rally-x 3.6s linear infinite;
+}
+.sp-rally-y {
+  animation: sp-rally-y 3.6s linear infinite;
+}
+.sp-bounce {
+  transform-origin: 50% 100%;
+  animation: sp-bounce 1.3s linear infinite;
+}
+.sp-shadow {
+  animation: sp-shadow 1.3s linear infinite;
+}
+@keyframes sp-kick-x {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  52% {
+    translate: var(--sp-dx) 0;
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  58%,
+  100% {
+    translate: var(--sp-dx) 0;
+    opacity: 0;
+  }
+}
+@keyframes sp-kick-y {
+  0% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  26% {
+    translate: 0 calc(var(--sp-h) * -1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  52%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes sp-spin {
+  0% {
+    rotate: 0deg;
+  }
+  52%,
+  100% {
+    rotate: 900deg;
+  }
+}
+@keyframes sp-swing {
+  0%,
+  22% {
+    rotate: -55deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4);
+  }
+  34% {
+    rotate: 30deg;
+    animation-timing-function: ease-out;
+  }
+  60%,
+  100% {
+    rotate: -55deg;
+  }
+}
+@keyframes sp-rally-x {
+  0%,
+  33% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  78% {
+    translate: calc(var(--sp-dx) * -1) 0;
+    opacity: 1;
+  }
+  86%,
+  100% {
+    translate: calc(var(--sp-dx) * -1) 0;
+    opacity: 0;
+  }
+}
+@keyframes sp-rally-y {
+  0%,
+  33% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 calc(var(--sp-h) * -1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  78%,
+  100% {
+    translate: 0 1.5rem;
+  }
+}
+@keyframes sp-bounce {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1.14 0.84;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  10% {
+    scale: 1 1;
+  }
+  50% {
+    translate: 0 calc(var(--sp-h) * -1);
+    scale: 1 1;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.4);
+  }
+  92% {
+    scale: 1 1;
+  }
+}
+@keyframes sp-shadow {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 0.9;
+  }
+  50% {
+    scale: 0.55;
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sport-scene {
+    display: none;
+  }
+}
+
 @keyframes lane-draw {
   from {
     opacity: 0;
