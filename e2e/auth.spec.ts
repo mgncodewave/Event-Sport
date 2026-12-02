@@ -90,7 +90,7 @@ test.describe("P02 parcours avec Supabase @supabase", () => {
 
     const identity = page.locator("section", { has: page.getByRole("heading", { name: "Mes informations" }) });
     await identity.getByRole("textbox", { name: /Prénom/ }).fill("Exemple");
-    await identity.getByRole("textbox", { name: /^Nom/ }).fill("Parent");
+    await identity.getByRole("textbox", { name: /^Nom \(/ }).fill("Parent");
     await identity.getByLabel(/Date de naissance/).fill("1990-04-12");
     await identity.getByRole("radio", { name: "Féminin" }).click();
     await identity.getByRole("button", { name: "Enregistrer" }).click();
@@ -118,7 +118,7 @@ test.describe("P02 parcours avec Supabase @supabase", () => {
     await signIn(page, uniquePhone());
     const identity = page.locator("section", { has: page.getByRole("heading", { name: "Mes informations" }) });
     await identity.getByRole("textbox", { name: /Prénom/ }).fill("Exemple");
-    await identity.getByRole("textbox", { name: /^Nom/ }).fill("Parent");
+    await identity.getByRole("textbox", { name: /^Nom \(/ }).fill("Parent");
     await identity.getByLabel(/Date de naissance/).fill("1985-01-01");
     await identity.getByRole("radio", { name: "Masculin" }).click();
     await identity.getByRole("button", { name: "Enregistrer" }).click();

@@ -2,11 +2,14 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { publicEnv, serverEnv } from "@/lib/env";
 import type { Database } from "./database.types";
 
 /** Per-request client acting as the signed-in user (RLS applies). Never share it across requests. */
 export async function createSupabaseServerClient() {
+  // Auth reads the clock (session expiry): render at request time, never during a prerender.
+  await connection();
   const cookieStore = await cookies();
   const env = publicEnv();
   return createServerClient<Database>(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
