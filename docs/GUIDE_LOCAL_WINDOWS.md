@@ -35,11 +35,10 @@ Si PowerShell refuse d'exécuter `pnpm` (« l'exécution de scripts est désacti
 ```
 git clone https://github.com/mgncodewave/Event-Sport.git
 cd Event-Sport
-git checkout p03-evenements
 pnpm install
 ```
 
-`git clone` demande votre connexion GitHub (dépôt privé). La branche `p03-evenements` contient tout le travail en cours (comptes, connexion, événements). Pour mettre à jour plus tard : `git pull`.
+`git clone` demande votre connexion GitHub (dépôt privé). La branche `main` contient le travail déjà fusionné (comptes, connexion, événements). Pour mettre à jour plus tard : `git pull`. Pour essayer une branche en cours de revue : `git fetch` puis `git checkout nom-de-la-branche`.
 
 ## 3. Démarrer (chaque fois)
 
