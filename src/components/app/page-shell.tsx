@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/app/site-header";
 import { Stadium } from "@/components/ui/stadium";
 import { TricolorRule } from "@/components/ui/layout";
 import { cn } from "@/lib/cn";
+import { PageEnter } from "@/components/app/page-enter";
 
 const widths = { wide: "page-wide", page: "page", narrow: "page-narrow" } as const;
 
@@ -34,7 +35,7 @@ export function PageShell({
     <div className="min-h-dvh bg-royal p-2 sm:p-3">
       <div className="flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-white sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
         <SiteHeader width={width} />
-        <main id="contenu" className="flex flex-1 flex-col">
+        <PageEnter as="main" id="contenu" className="flex flex-1 flex-col">
           <Stadium band>
             <div className={cn(container, "flex flex-col gap-3 py-7 md:py-10 lg:py-12")}>
               {back && (
@@ -60,7 +61,7 @@ export function PageShell({
           <div className="paper flex-1">
             <div className={cn(container, "flex flex-col gap-(--space-stack) py-8 md:py-10 lg:py-12")}>{children}</div>
           </div>
-        </main>
+        </PageEnter>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { Bib, TricolorRule } from "@/components/ui/layout";
 import { Stadium } from "@/components/ui/stadium";
 import { TrackScene } from "@/components/ui/track-scene";
 import { messages } from "@/messages/fr";
+import { PageEnter } from "@/components/app/page-enter";
 
 const t = messages.notFound;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: t.title, robots: { index: false } };
  */
 export default function NotFound() {
   return (
-    <main id="contenu" className="min-h-dvh bg-royal p-2 sm:p-3">
+    <PageEnter as="main" id="contenu" className="min-h-dvh bg-royal p-2 sm:p-3">
       <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
         <TrackScene />
         <div
@@ -45,6 +46,6 @@ export default function NotFound() {
           </div>
         </div>
       </Stadium>
-    </main>
+    </PageEnter>
   );
 }

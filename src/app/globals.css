@@ -39,6 +39,9 @@
   --shadow-soft-sm: 0 2px 8px rgb(0 12 48 / 0.08);
   --shadow-lift: 0 22px 44px -18px rgb(0 12 48 / 0.5);
 
+  /* Spring: overshoots a little, then settles. Used on transform only (press, lift, elastic edges). */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
   --breakpoint-sm: 480px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
@@ -85,8 +88,14 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  /* Royal blue is the frame of every page: it is what shows behind the page while it stretches at its edges. */
   body {
-    @apply bg-white font-sans text-base leading-relaxed text-navy antialiased;
+    @apply bg-royal font-sans text-base leading-relaxed text-navy antialiased;
   }
   :focus-visible {
     outline: 3px solid var(--color-gold);
@@ -263,12 +272,76 @@
     mask-composite: intersect;
   }
 
+  /* Pressed buttons squash a little and spring back; lifted cards rise on hover. Transform only. */
+  .press {
+    transition:
+      scale 0.4s var(--ease-spring),
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .press:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.95;
+    transition-duration: 0.12s, 0.2s, 0.2s, 0.2s;
+  }
+  .lift {
+    transition:
+      translate 0.45s var(--ease-spring),
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  @media (hover: hover) {
+    .lift:hover {
+      translate: 0 -0.35rem;
+    }
+  }
+
   /* Work surfaces: pale paper with a faint lane pattern, static. */
   .paper {
     background-color: var(--color-mist);
     background-image:
       radial-gradient(70% 38rem at 50% -8rem, rgb(0 58 155 / 0.07), transparent),
       repeating-linear-gradient(180deg, transparent 0 3.9rem, rgb(0 58 155 / 0.035) 3.9rem 4rem);
+  }
+}
+
+/* Page change (client navigation only, see PageEnter): the new page rises in. Not played on the first load, so the
+   first paint is never delayed on a slow connection. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 0.9rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Reveal on scroll, CSS only (Chrome 115+, Safari 26+): elements rise and fade in as they enter the screen. Without
+   support, or with "reduce motion", they are simply there. */
+@keyframes reveal-up {
+  from {
+    opacity: 0.15;
+    translate: 0 1.75rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
   }
 }
 

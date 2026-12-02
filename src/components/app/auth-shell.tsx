@@ -7,6 +7,7 @@ import { Stadium } from "@/components/ui/stadium";
 import { TrackScene } from "@/components/ui/track-scene";
 import { officialContact } from "@/config/contact";
 import { messages } from "@/messages/fr";
+import { PageEnter } from "@/components/app/page-enter";
 
 const otherSpaces = {
   staff: { href: "/staff/connexion", ...messages.auth.staffLink },
@@ -35,7 +36,7 @@ export function AuthShell({
   const other = otherSpaces[otherSpace];
   const cards = messages.home.cards;
   return (
-    <main id="contenu" className="min-h-dvh bg-royal p-2 sm:p-3">
+    <PageEnter as="main" id="contenu" className="min-h-dvh bg-royal p-2 sm:p-3">
       <div className="flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-night sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3 lg:bg-white lg:p-3">
         <Stadium className="flex min-h-[17rem] shrink-0 flex-col sm:min-h-[21rem] lg:min-h-0 lg:rounded-[1.75rem]">
           <TrackScene />
@@ -131,6 +132,6 @@ export function AuthShell({
           </div>
         </div>
       </div>
-    </main>
+    </PageEnter>
   );
 }

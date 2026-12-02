@@ -41,107 +41,109 @@ export default async function StyleguidePage() {
   if (process.env.APP_ENV === "production") notFound();
 
   return (
-    <main id="contenu" className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-10">
-      <header>
-        <h1 className="h-section">{messages.styleguide.title}</h1>
-        <TricolorRule />
-        <p className="text-muted">{messages.styleguide.intro}</p>
-      </header>
+    <div className="min-h-dvh bg-white">
+      <main id="contenu" className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-10">
+        <header>
+          <h1 className="h-section">{messages.styleguide.title}</h1>
+          <TricolorRule />
+          <p className="text-muted">{messages.styleguide.intro}</p>
+        </header>
 
-      <section aria-labelledby="sg-colors">
-        <h2 id="sg-colors" className="h-sub mb-3">
-          Couleurs
-        </h2>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {swatches.map(([name, hex]) => (
-            <li key={name} className="overflow-hidden rounded-field border border-line">
-              <span aria-hidden className="block h-14" style={{ background: hex }} />
-              <span className="block px-3 py-2 text-sm">
-                <strong>{name}</strong> {hex}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section aria-labelledby="sg-colors">
+          <h2 id="sg-colors" className="h-sub mb-3">
+            Couleurs
+          </h2>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {swatches.map(([name, hex]) => (
+              <li key={name} className="overflow-hidden rounded-field border border-line">
+                <span aria-hidden className="block h-14" style={{ background: hex }} />
+                <span className="block px-3 py-2 text-sm">
+                  <strong>{name}</strong> {hex}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section aria-labelledby="sg-type">
-        <h2 id="sg-type" className="h-sub mb-3">
-          Typographie
-        </h2>
-        <p className="h-hero">Weekend Cup</p>
-        <p className="h-section mt-2">Titre de section</p>
-        <p className="h-sub mt-2">Sous-titre</p>
-        <p className="mt-2">Corps de texte Poppins Regular, 16 px minimum, interligne 1,6.</p>
-        <p className="mt-2">Montant : {formatFcfa(5000)}</p>
-      </section>
+        <section aria-labelledby="sg-type">
+          <h2 id="sg-type" className="h-sub mb-3">
+            Typographie
+          </h2>
+          <p className="h-hero">Weekend Cup</p>
+          <p className="h-section mt-2">Titre de section</p>
+          <p className="h-sub mt-2">Sous-titre</p>
+          <p className="mt-2">Corps de texte Poppins Regular, 16 px minimum, interligne 1,6.</p>
+          <p className="mt-2">Montant : {formatFcfa(5000)}</p>
+        </section>
 
-      <section aria-labelledby="sg-buttons">
-        <h2 id="sg-buttons" className="h-sub mb-3">
-          Boutons
-        </h2>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button>S’inscrire</Button>
-          <Button variant="secondary">Voir le règlement</Button>
-          <Button variant="ghost">Modifier</Button>
-          <Button variant="danger">Refuser</Button>
-          <Button loading>Paiement</Button>
-          <Button disabled>Indisponible</Button>
-          <Button size="sm" variant="secondary">
-            Petit
-          </Button>
-        </div>
-      </section>
+        <section aria-labelledby="sg-buttons">
+          <h2 id="sg-buttons" className="h-sub mb-3">
+            Boutons
+          </h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button>S’inscrire</Button>
+            <Button variant="secondary">Voir le règlement</Button>
+            <Button variant="ghost">Modifier</Button>
+            <Button variant="danger">Refuser</Button>
+            <Button loading>Paiement</Button>
+            <Button disabled>Indisponible</Button>
+            <Button size="sm" variant="secondary">
+              Petit
+            </Button>
+          </div>
+        </section>
 
-      <section aria-labelledby="sg-badges">
-        <h2 id="sg-badges" className="h-sub mb-3">
-          Statuts d’inscription
-        </h2>
-        <ul className="flex flex-wrap gap-2">
-          {statuses.map((s) => (
-            <li key={s}>
-              <StatusBadge status={s} />
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section aria-labelledby="sg-badges">
+          <h2 id="sg-badges" className="h-sub mb-3">
+            Statuts d’inscription
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {statuses.map((s) => (
+              <li key={s}>
+                <StatusBadge status={s} />
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <StyleguideInteractive />
+        <StyleguideInteractive />
 
-      <section aria-labelledby="sg-table">
-        <h2 id="sg-table" className="h-sub mb-3">
-          Tableau (cartes sur mobile)
-        </h2>
-        <DataTable
-          caption="Participants d’exemple"
-          rows={sampleRows}
-          rowKey={(r) => r.id}
-          columns={[
-            { key: "name", header: "Nom", cell: (r) => r.name },
-            { key: "category", header: "Catégorie", cell: (r) => r.category },
-            { key: "amount", header: "Montant", numeric: true, cell: (r) => formatFcfa(r.amount) },
-            { key: "status", header: "Statut", cell: (r) => <StatusBadge status={r.status} /> },
-          ]}
-        />
-      </section>
+        <section aria-labelledby="sg-table">
+          <h2 id="sg-table" className="h-sub mb-3">
+            Tableau (cartes sur mobile)
+          </h2>
+          <DataTable
+            caption="Participants d’exemple"
+            rows={sampleRows}
+            rowKey={(r) => r.id}
+            columns={[
+              { key: "name", header: "Nom", cell: (r) => r.name },
+              { key: "category", header: "Catégorie", cell: (r) => r.category },
+              { key: "amount", header: "Montant", numeric: true, cell: (r) => formatFcfa(r.amount) },
+              { key: "status", header: "Statut", cell: (r) => <StatusBadge status={r.status} /> },
+            ]}
+          />
+        </section>
 
-      <section aria-labelledby="sg-misc" className="grid gap-4 md:grid-cols-2">
-        <h2 id="sg-misc" className="sr-only">
-          Cartes, squelettes et état vide
-        </h2>
-        <Card>
-          <p className="h-sub">Carte</p>
-          <p className="mt-1 text-muted">Rayon 14 px, ombre douce.</p>
-        </Card>
-        <Card aria-busy="true">
-          <p className="sr-only">{messages.ui.loading}</p>
-          <Skeleton className="h-5 w-2/3" />
-          <Skeleton className="mt-3 h-4 w-full" />
-          <Skeleton className="mt-2 h-4 w-5/6" />
-        </Card>
-        <div className="md:col-span-2">
-          <EmptyState title="Aucune inscription" description="Les inscriptions apparaîtront ici." />
-        </div>
-      </section>
-    </main>
+        <section aria-labelledby="sg-misc" className="grid gap-4 md:grid-cols-2">
+          <h2 id="sg-misc" className="sr-only">
+            Cartes, squelettes et état vide
+          </h2>
+          <Card>
+            <p className="h-sub">Carte</p>
+            <p className="mt-1 text-muted">Rayon 14 px, ombre douce.</p>
+          </Card>
+          <Card aria-busy="true">
+            <p className="sr-only">{messages.ui.loading}</p>
+            <Skeleton className="h-5 w-2/3" />
+            <Skeleton className="mt-3 h-4 w-full" />
+            <Skeleton className="mt-2 h-4 w-5/6" />
+          </Card>
+          <div className="md:col-span-2">
+            <EmptyState title="Aucune inscription" description="Les inscriptions apparaîtront ici." />
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }

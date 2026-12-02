@@ -49,7 +49,7 @@ export function Button({
       {...(asChild ? {} : { type: type ?? "button", disabled: disabled || loading })}
       aria-busy={loading || undefined}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full font-bold transition-[transform,background-color,box-shadow] active:scale-[.98]",
+        "press inline-flex items-center justify-center gap-2 rounded-full font-bold",
         "disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45",
         variants[variant],
         sizes[size],

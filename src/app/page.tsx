@@ -8,6 +8,7 @@ import { Stadium } from "@/components/ui/stadium";
 import { TrackScene } from "@/components/ui/track-scene";
 import { officialContact } from "@/config/contact";
 import { messages } from "@/messages/fr";
+import { PageEnter } from "@/components/app/page-enter";
 
 const t = messages.home;
 const stepIcons = [ClipboardCheck, Smartphone, QrCode] as const;
@@ -69,7 +70,7 @@ function HeroArtCompact() {
 /** Provisional home page (P01 → P03 visual identity): the stadium hero. Replaced by S01 in P04. */
 export default function HomePage() {
   return (
-    <div className="min-h-dvh bg-royal p-2 sm:p-3">
+    <PageEnter className="min-h-dvh bg-royal p-2 sm:p-3">
       <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
         <header>
           <div className="page-wide flex min-h-20 items-center justify-between gap-4 pt-2 md:pt-4">
@@ -127,7 +128,7 @@ export default function HomePage() {
                 return (
                   <li
                     key={step.title}
-                    className="glass group relative overflow-hidden p-6 transition-[transform,border-color] hover:border-gold/60 motion-safe:hover:-translate-y-1 md:after:absolute md:after:top-1/2 md:after:-right-4 md:after:z-10 md:after:w-4 md:after:border-t-2 md:after:border-dashed md:after:border-white/40 md:last:after:hidden"
+                    className="glass lift reveal group relative overflow-hidden p-6 hover:border-gold/60 md:after:absolute md:after:top-1/2 md:after:-right-4 md:after:z-10 md:after:w-4 md:after:border-t-2 md:after:border-dashed md:after:border-white/40 md:last:after:hidden"
                   >
                     <span
                       aria-hidden
@@ -179,6 +180,6 @@ export default function HomePage() {
           </p>
         </footer>
       </Stadium>
-    </div>
+    </PageEnter>
   );
 }

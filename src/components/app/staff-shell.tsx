@@ -7,6 +7,7 @@ import { TricolorRule } from "@/components/ui/layout";
 import { Stadium } from "@/components/ui/stadium";
 import { officialContact } from "@/config/contact";
 import { messages } from "@/messages/fr";
+import { PageEnter } from "@/components/app/page-enter";
 
 function Brand() {
   return (
@@ -85,7 +86,8 @@ export function StaffShell({
             </div>
           </aside>
 
-          <main
+          <PageEnter
+            as="main"
             id="contenu"
             className="paper flex min-w-0 flex-1 flex-col gap-(--space-stack) rounded-[1.5rem] p-4 text-navy shadow-lift sm:p-6 lg:rounded-[1.75rem] lg:p-8 xl:p-10"
           >
@@ -108,7 +110,7 @@ export function StaffShell({
               {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}
             </header>
             {children}
-          </main>
+          </PageEnter>
         </div>
       </Stadium>
     </div>
