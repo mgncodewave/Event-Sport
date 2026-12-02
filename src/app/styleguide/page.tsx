@@ -54,7 +54,7 @@ export default async function StyleguidePage() {
         </h2>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {swatches.map(([name, hex]) => (
-            <li key={name} className="overflow-hidden rounded-[14px] border border-line">
+            <li key={name} className="overflow-hidden rounded-field border border-line">
               <span aria-hidden className="block h-14" style={{ background: hex }} />
               <span className="block px-3 py-2 text-sm">
                 <strong>{name}</strong> {hex}

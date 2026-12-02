@@ -13,7 +13,7 @@ export function RecoveryCodesPanel({ codes, onDone }: { codes: string[]; onDone:
         {t.codesTitle}
       </h2>
       <p>{t.codesLead}</p>
-      <ol className="grid grid-cols-2 gap-2 rounded-[14px] bg-mist p-4 font-mono text-lg" data-testid="recovery-codes">
+      <ol className="grid grid-cols-2 gap-2 rounded-field bg-mist p-4 font-mono text-lg" data-testid="recovery-codes">
         {codes.map((code) => (
           <li key={code}>{code}</li>
         ))}

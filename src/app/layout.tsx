@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { poppins } from "./fonts";
+import { bigShoulders, poppins } from "./fonts";
 import { messages } from "@/messages/fr";
 import "./globals.css";
 
@@ -17,7 +17,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={poppins.variable}>
+    <html lang="fr" className={`${poppins.variable} ${bigShoulders.variable}`}>
       <body className="min-h-dvh">
         <a
           href="#contenu"

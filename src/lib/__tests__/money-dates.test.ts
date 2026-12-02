@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatFcfa, parseFcfa } from "@/lib/money";
 import {
+  dayAndMonth,
   formatDay,
   formatDayTime,
   fromLibrevilleWallTime,
@@ -56,6 +57,11 @@ describe("dates (Africa/Libreville)", () => {
     const instant = new Date("2026-12-05T08:00:00Z");
     expect(formatDay(instant)).toBe("samedi 5 décembre");
     expect(formatDayTime(instant)).toMatch(/^samedi 5 décembre (à )?09:00$/);
+  });
+
+  it("gives the day and short month in Libreville, even when UTC is still the day before", () => {
+    expect(dayAndMonth(new Date("2026-12-04T23:30:00Z"))).toEqual({ day: "5", month: "déc." });
+    expect(dayAndMonth(new Date("2027-03-01T08:00:00Z"))).toEqual({ day: "1", month: "mars" });
   });
 });
 

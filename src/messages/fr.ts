@@ -14,6 +14,14 @@ export const messages = {
     lead: "Inscris-toi à un événement, paie en Mobile Money et reçois ton billet QR.",
     provisional: "Plateforme en construction. Les inscriptions ouvriront bientôt.",
     logoAlt: "Logo de Sporting 241",
+    signIn: "Se connecter",
+    staffArea: "Espace organisateur",
+    stepsLabel: "Comment ça marche",
+    steps: [
+      { title: "Inscris-toi", text: "Choisis ton événement et ta catégorie." },
+      { title: "Paie en Mobile Money", text: "Depuis ton téléphone, sans espèces." },
+      { title: "Reçois ton billet QR", text: "Présente-le à l’entrée de l’événement." },
+    ],
   },
   notFound: {
     title: "Page introuvable",
@@ -161,6 +169,8 @@ export const messages = {
     homeLead:
       "Gérez vos événements. La vérification des documents et les finances arrivent dans les prochaines étapes.",
     rolesTitle: "Vos rôles",
+    statsLabel: "Vos événements en chiffres",
+    stats: { all: "Événements", public: "Publiés", draft: "Brouillons" },
     roles: {
       participant: "Participant",
       door_agent: "Agent d’accueil",

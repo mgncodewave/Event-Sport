@@ -62,7 +62,7 @@ export function RadioGroup({
           <label
             key={option.value}
             htmlFor={`${id}-${option.value}`}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[14px] border border-line px-4 py-2 has-[[data-state=checked]]:border-royal has-[[data-state=checked]]:bg-royal-bg"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-field border border-line px-4 py-2 has-[[data-state=checked]]:border-royal has-[[data-state=checked]]:bg-royal-bg"
           >
             <RadioGroupPrimitive.Item
               id={`${id}-${option.value}`}
@@ -110,7 +110,7 @@ export function Select({
         aria-describedby={describedBy}
         aria-invalid={invalid}
         className={cn(
-          "flex min-h-12 w-full items-center justify-between rounded-[14px] border border-line bg-white px-4 text-left aria-invalid:border-danger",
+          "flex min-h-12 w-full items-center justify-between rounded-field border border-line bg-white px-4 text-left aria-invalid:border-danger",
           className,
         )}
       >
@@ -123,7 +123,7 @@ export function Select({
         <SelectPrimitive.Content
           position="popper"
           sideOffset={4}
-          className="z-50 max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-[14px] border border-line bg-white shadow-soft"
+          className="z-50 max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-field border border-line bg-white shadow-soft"
         >
           <SelectPrimitive.Viewport className="p-1">
             {options.map((option) => (

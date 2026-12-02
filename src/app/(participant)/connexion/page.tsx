@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { SiteHeader } from "@/components/app/site-header";
-import { Card, TricolorRule } from "@/components/ui/layout";
+import { AuthShell } from "@/components/app/auth-shell";
 import { LoginForm } from "@/features/auth/login-form";
 import { getAuthContext } from "@/server/auth/guards";
 import { safeNextPath } from "@/server/auth/staff-paths";
@@ -18,21 +17,18 @@ export default async function LoginPage({ searchParams }: PageProps<"/connexion"
   const ended = params.raison === "session";
 
   return (
-    <>
-      <SiteHeader />
-      <main id="contenu" className="mx-auto w-full max-w-md px-4 py-8">
-        <h1 className="h-section">{messages.auth.loginTitle}</h1>
-        <TricolorRule />
-        <p className="mb-6 text-muted">{messages.auth.loginLead}</p>
-        {ended && (
-          <p role="status" className="mb-4 rounded-[14px] bg-warning-bg px-4 py-3 text-warning">
+    <AuthShell
+      title={messages.auth.loginTitle}
+      lead={messages.auth.loginLead}
+      notice={
+        ended && (
+          <p role="status" className="rounded-field bg-warning-bg px-4 py-3 text-warning">
             {messages.auth.sessionEnded}
           </p>
-        )}
-        <Card>
-          <LoginForm next={next} />
-        </Card>
-      </main>
-    </>
+        )
+      }
+    >
+      <LoginForm next={next} />
+    </AuthShell>
   );
 }

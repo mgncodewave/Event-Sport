@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { messages } from "@/messages/fr";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "light";
 type Size = "md" | "sm";
 
 const variants: Record<Variant, string> = {
@@ -13,6 +13,8 @@ const variants: Record<Variant, string> = {
   secondary: "border-2 border-navy text-navy bg-transparent hover:bg-mist",
   ghost: "text-royal hover:bg-royal-bg",
   danger: "bg-danger text-white hover:brightness-110",
+  // For dark stadium surfaces: white outline, white text.
+  light: "border-2 border-white/70 bg-transparent text-white hover:bg-white/10",
 };
 
 const sizes: Record<Size, string> = {

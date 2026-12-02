@@ -144,7 +144,7 @@ export function EventWizard({
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid gap-(--space-stack) lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="flex min-w-0 flex-col gap-6">
         <nav aria-label={t.stepLabel(step, 3)} className="flex flex-col gap-2">
           <ol className="grid grid-cols-3 gap-2">
@@ -157,14 +157,14 @@ export function EventWizard({
                     type="button"
                     onClick={() => goTo(number)}
                     aria-current={current ? "step" : undefined}
-                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] border-2 px-2 text-sm sm:justify-start sm:px-3 ${
-                      current ? "border-royal bg-royal-bg font-bold" : "border-line"
+                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-field border-2 px-2 text-sm sm:justify-start sm:px-3 ${
+                      current ? "border-navy bg-navy font-bold text-white" : "border-line bg-white"
                     }`}
                   >
                     <span
                       aria-hidden
                       className={`flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                        current ? "bg-royal text-white" : "bg-mist text-navy"
+                        current ? "bg-gold text-navy" : "bg-mist text-navy"
                       }`}
                     >
                       {number}
@@ -182,25 +182,32 @@ export function EventWizard({
         </nav>
 
         {locked && (
-          <p role="note" className="rounded-[14px] bg-warning-bg px-4 py-3 text-sm font-medium text-warning">
+          <p role="note" className="rounded-field bg-warning-bg px-4 py-3 text-sm font-medium text-warning">
             {t.lockedNotice}
           </p>
         )}
 
-        {step === 1 && <StepInfo values={info} onChange={setInfo} errors={infoSave.errors} locked={locked} />}
-        {step === 2 && (
-          <StepCategories values={categories} onChange={setCategories} errors={categoriesSave.errors} locked={locked} />
-        )}
-        {step === 3 && (
-          <StepDocuments
-            categories={categories}
-            rules={rules}
-            onCategories={setCategories}
-            onRules={setRules}
-            errors={{ categories: categoriesSave.errors, rules: rulesSave.errors }}
-            rulesVersion={rulesVersion}
-          />
-        )}
+        <div className="rounded-card border border-line bg-white p-4 shadow-soft-sm md:p-6">
+          {step === 1 && <StepInfo values={info} onChange={setInfo} errors={infoSave.errors} locked={locked} />}
+          {step === 2 && (
+            <StepCategories
+              values={categories}
+              onChange={setCategories}
+              errors={categoriesSave.errors}
+              locked={locked}
+            />
+          )}
+          {step === 3 && (
+            <StepDocuments
+              categories={categories}
+              rules={rules}
+              onCategories={setCategories}
+              onRules={setRules}
+              errors={{ categories: categoriesSave.errors, rules: rulesSave.errors }}
+              rulesVersion={rulesVersion}
+            />
+          )}
+        </div>
 
         <div className="sticky bottom-0 -mx-4 flex flex-col gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur">
           <SaveIndicator state={state} failure={failure} />

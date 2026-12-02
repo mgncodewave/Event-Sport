@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 /*
- * Event Sport design tokens (doc 03 §3, charte v1.0).
+ * Event Sport design tokens (doc 03 §3, charte v1.0) and the "piste" visual system (D-052).
  * Contrasts: navy 19:1, green 4.6:1, royal 9:1, red 6.5:1 on white; CTA yellow carries navy text (12:1).
- * Gold is decorative only (never text on white).
+ * Gold is decorative only (never text on white). On the dark stadium surfaces, text is white or white at 80 %.
  */
 @theme {
   --color-navy: #000c30;
   --color-navy-2: #0a1741;
+  --color-night: #00061c;
   --color-blue-deep: #193fa2;
   --color-royal: #003a9b;
   --color-royal-bg: #e7eefb;
@@ -27,17 +28,57 @@
   --color-neutral-bg: #eceff5;
 
   --font-sans: var(--font-poppins), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Display face: stadium signage / race-bib numerals. Condensed, so sizes below are larger than with Poppins. */
+  --font-display: var(--font-big-shoulders), "Arial Narrow", Impact, sans-serif;
 
-  --radius-card: 14px;
+  --radius-card: 1.5rem; /* cards and panels, 24 px */
+  --radius-field: 0.875rem; /* inputs, tiles, notices, 14 px */
   --radius-pill: 999px;
 
   --shadow-soft: 0 8px 24px rgb(0 12 48 / 0.12);
   --shadow-soft-sm: 0 2px 8px rgb(0 12 48 / 0.08);
+  --shadow-lift: 0 22px 44px -18px rgb(0 12 48 / 0.5);
 
   --breakpoint-sm: 480px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
+
+  /* Page widths: reading/forms, standard, back-office. */
+  --container-form: 28rem;
+  --container-narrow: 42rem;
+  --container-page: 72rem;
+  --container-wide: 80rem;
+}
+
+/*
+ * Spacing scale per screen size. One gutter and one section rhythm drive every page, so spacing is the same
+ * everywhere and changes in a single place: 16 px phone, 24 px tablet, 32 px laptop, 48 px large screen.
+ */
+:root {
+  --gutter: 1rem;
+  --space-section: 2.5rem;
+  --space-stack: 1.25rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 1.5rem;
+    --space-section: 3.5rem;
+    --space-stack: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 2rem;
+    --space-section: 4.5rem;
+    --space-stack: 2rem;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 3rem;
+    --space-section: 5.5rem;
+  }
 }
 
 @layer base {
@@ -58,14 +99,208 @@
 }
 
 @layer components {
+  /* Page containers: same gutter on every screen, three maximum widths. */
+  .page {
+    @apply mx-auto w-full max-w-page;
+    padding-inline: var(--gutter);
+  }
+  .page-wide {
+    @apply mx-auto w-full max-w-wide;
+    padding-inline: var(--gutter);
+  }
+  .page-narrow {
+    @apply mx-auto w-full max-w-narrow;
+    padding-inline: var(--gutter);
+  }
+  .page-form {
+    @apply mx-auto w-full max-w-form;
+    padding-inline: var(--gutter);
+  }
+
+  /* Titles. Display face in capitals for page and section titles; Poppins stays for everything you read or tap. */
   .h-hero {
-    @apply text-[34px] leading-[1.05] font-bold uppercase italic md:text-[64px];
+    @apply font-display font-extrabold text-balance uppercase;
+    font-size: clamp(3.5rem, 1.6rem + 9.5vw, 8.5rem);
+    line-height: 0.9;
+    letter-spacing: 0.005em;
   }
   .h-section {
-    @apply text-2xl leading-tight font-bold uppercase italic md:text-4xl;
+    @apply font-display font-extrabold text-balance uppercase;
+    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);
+    line-height: 0.98;
+    letter-spacing: 0.005em;
   }
   .h-sub {
     @apply text-lg leading-snug font-bold md:text-[22px];
+  }
+  /* Big numerals (days, ticket numbers). Tabular so columns of numbers line up. */
+  .num-display {
+    @apply font-display font-extrabold tabular-nums;
+    line-height: 0.85;
+  }
+
+  /*
+   * Stadium: the dark surface with lane lines and light streaks "running" along them. Pure CSS, composited
+   * transforms only (no JavaScript, no filters): cheap on entry-level Android phones. Everything is decorative.
+   */
+  .stadium {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(110% 85% at 90% -20%, rgb(25 63 162 / 0.95), transparent 62%),
+      radial-gradient(75% 60% at -8% 112%, rgb(0 135 58 / 0.42), transparent 62%),
+      linear-gradient(172deg, var(--color-navy-2) 0%, var(--color-navy) 62%, var(--color-night) 100%);
+  }
+  /* A slow warm halo behind the title. */
+  .stadium::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    top: -28vmax;
+    right: -14vmax;
+    width: 62vmax;
+    height: 62vmax;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(252 171 10 / 0.2), transparent);
+    animation: halo-drift 26s ease-in-out infinite alternate;
+  }
+  .stadium-lanes {
+    position: absolute;
+    z-index: -1;
+    inset: -30% -25%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    pointer-events: none;
+    transform: rotate(-11deg);
+  }
+  .stadium-lane {
+    position: relative;
+    height: 1px;
+    transform-origin: left center;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.17) 14%,
+      rgb(255 255 255 / 0.17) 86%,
+      transparent
+    );
+    animation: lane-draw 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 70ms) both;
+  }
+  .stadium-lane::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: var(--streak, 18vw);
+    min-width: 9rem;
+    height: 3px;
+    border-radius: 3px;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--lane-color, #fff));
+    box-shadow: 0 0 14px 1px var(--lane-color, #fff);
+    animation: lane-run var(--lane-time, 10s) cubic-bezier(0.5, 0.05, 0.3, 1) var(--lane-delay, 0s) infinite;
+  }
+  /* Calmer behind a page title: every other streak is dropped and the rest are shorter. */
+  .stadium-band .stadium-lane {
+    --streak: 11vw;
+  }
+  .stadium-band .stadium-lane:nth-child(even)::after {
+    display: none;
+  }
+
+  /* Frosted glass card for use on stadium surfaces. The blur is skipped on phones (battery, old GPUs). */
+  .glass {
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: var(--radius-card);
+    background: rgb(255 255 255 / 0.1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 22px 40px -22px rgb(0 0 0 / 0.65);
+  }
+  @media (min-width: 768px) {
+    .glass {
+      -webkit-backdrop-filter: blur(14px) saturate(1.25);
+      backdrop-filter: blur(14px) saturate(1.25);
+    }
+  }
+
+  /* Event ticket: a punched ticket. The wrapper carries the shadow (a mask would clip it). */
+  .ticket-wrap {
+    --stub: 5.75rem;
+    filter: drop-shadow(0 1px 1px rgb(0 12 48 / 0.08)) drop-shadow(0 8px 14px rgb(0 12 48 / 0.08));
+  }
+  @media (min-width: 480px) {
+    .ticket-wrap {
+      --stub: 7rem;
+    }
+  }
+  .ticket {
+    border: 1px solid var(--color-line);
+    -webkit-mask:
+      radial-gradient(circle 0.6rem at var(--stub) 0, #0000 96%, #000),
+      radial-gradient(circle 0.6rem at var(--stub) 100%, #0000 96%, #000);
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle 0.6rem at var(--stub) 0, #0000 96%, #000),
+      radial-gradient(circle 0.6rem at var(--stub) 100%, #0000 96%, #000);
+    mask-composite: intersect;
+  }
+
+  /* Work surfaces: pale paper with a faint lane pattern, static. */
+  .paper {
+    background-color: var(--color-mist);
+    background-image:
+      radial-gradient(70% 38rem at 50% -8rem, rgb(0 58 155 / 0.07), transparent),
+      repeating-linear-gradient(180deg, transparent 0 3.9rem, rgb(0 58 155 / 0.035) 3.9rem 4rem);
+  }
+}
+
+@keyframes lane-draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes lane-run {
+  0% {
+    opacity: 0;
+    transform: translate3d(-35vw, 0, 0);
+  }
+  6% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 1;
+  }
+  64%,
+  100% {
+    opacity: 0;
+    transform: translate3d(135vw, 0, 0);
+  }
+}
+@keyframes halo-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-8vmax, 6vmax, 0);
+  }
+}
+@keyframes bib-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -1.25rem, 0) rotate(-9deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(-3deg);
   }
 }
 
@@ -77,5 +312,9 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* Streaks would freeze mid-way: hide them, keep the static lane lines. */
+  .stadium-lane::after {
+    display: none;
   }
 }

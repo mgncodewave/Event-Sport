@@ -25,7 +25,7 @@ interface StepProps<T> {
 
 function Row({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <fieldset className="flex flex-col gap-4 rounded-[14px] border border-line p-4">
+    <fieldset className="flex flex-col gap-4 rounded-field border border-line p-4">
       <legend className="px-1 font-bold">{label}</legend>
       {children}
     </fieldset>

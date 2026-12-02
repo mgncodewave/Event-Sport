@@ -26,7 +26,7 @@ export function DataTable<T>({
 }) {
   return (
     <div>
-      <div className="hidden overflow-x-auto rounded-[14px] border border-line md:block">
+      <div className="hidden overflow-x-auto rounded-card border border-line md:block">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-mist">
@@ -53,7 +53,7 @@ export function DataTable<T>({
       </div>
       <ul className="flex flex-col gap-3 md:hidden" aria-label={caption}>
         {rows.map((row) => (
-          <li key={rowKey(row)} className="rounded-[14px] border border-line p-4">
+          <li key={rowKey(row)} className="rounded-card border border-line p-4">
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
               {columns.map((c) => (
                 <div key={c.key} className="contents">

@@ -99,7 +99,7 @@ export function LoginForm({ next }: { next: string | null }) {
           {(field) => (
             <div className="flex items-stretch gap-2">
               <span
-                className="flex min-h-12 items-center rounded-[14px] border border-line bg-mist px-3 font-medium"
+                className="flex min-h-12 items-center rounded-field border border-line bg-mist px-3 font-medium"
                 aria-hidden
               >
                 {t.phonePrefix}

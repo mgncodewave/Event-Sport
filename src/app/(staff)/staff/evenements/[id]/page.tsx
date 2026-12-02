@@ -52,12 +52,12 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
       }
     >
       {event.status === "cancelled" && event.cancelled_at && (
-        <p role="note" className="rounded-[14px] bg-danger-bg px-4 py-3 font-medium text-danger">
+        <p role="note" className="rounded-field bg-danger-bg px-4 py-3 font-medium text-danger">
           {t.detail.cancelled} {t.detail.cancelledAt} {formatDay(new Date(event.cancelled_at))}.
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-(--space-stack) lg:grid-cols-2">
         {showChecklist && (
           <Card>
             <h2 className="h-sub mb-3">{t.detail.checklistTitle}</h2>

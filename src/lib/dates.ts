@@ -116,6 +116,14 @@ export function formatDay(instant: Date): string {
   return dateFormatter.format(instant);
 }
 
+/** Day of the month and short month in Libreville: { day: "5", month: "déc." } (event ticket stub). */
+export function dayAndMonth(instant: Date): { day: string; month: string } {
+  const parts = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: APP_TIME_ZONE })
+    .formatToParts(instant)
+    .reduce<Record<string, string>>((acc, part) => ({ ...acc, [part.type]: part.value }), {});
+  return { day: parts.day ?? "", month: parts.month ?? "" };
+}
+
 /** "samedi 5 décembre à 09:00". */
 export function formatDayTime(instant: Date): string {
   return dateTimeFormatter.format(instant);

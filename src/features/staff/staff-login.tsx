@@ -114,7 +114,7 @@ export function StaffLogin({ initialStep, next }: { initialStep: "password" | "v
   return (
     <form method="post" onSubmit={submitTotp} className="flex flex-col gap-5" noValidate>
       {info && (
-        <p role="status" className="rounded-[14px] bg-warning-bg px-4 py-3 text-warning">
+        <p role="status" className="rounded-field bg-warning-bg px-4 py-3 text-warning">
           {info}
         </p>
       )}

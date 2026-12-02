@@ -137,7 +137,7 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
   return (
     <article
       aria-label={t.preview.title}
-      className="overflow-hidden rounded-[14px] border border-line bg-white shadow-soft-sm"
+      className="overflow-hidden rounded-card border border-line bg-white shadow-soft-sm"
     >
       <header className="bg-navy px-5 py-6 text-white">
         <div className="flex flex-wrap items-center gap-2">
@@ -209,7 +209,7 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
           ) : (
             <ul className="flex flex-col gap-2">
               {model.categories.map((c) => (
-                <li key={c.key} className="rounded-[14px] border border-line p-3">
+                <li key={c.key} className="rounded-field border border-line p-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <strong>{c.label || <Missing>{t.preview.nameMissing}</Missing>}</strong>
                     <span className="font-bold tabular-nums">
@@ -266,7 +266,7 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
             {t.preview.rulesTitle}
           </h3>
           {model.rules ? (
-            <details className="rounded-[14px] border border-line p-3">
+            <details className="rounded-field border border-line p-3">
               <summary className="min-h-11 cursor-pointer font-medium">{t.rules.body}</summary>
               <p className="mt-2 text-sm whitespace-pre-line">{model.rules}</p>
             </details>
