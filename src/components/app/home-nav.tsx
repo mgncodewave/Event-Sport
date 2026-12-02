@@ -3,7 +3,7 @@ import { messages } from "@/messages/fr";
 
 const t = messages.home.nav;
 
-/** Pill navigation of the home page (frosted glass on the stadium). Hidden on phones: the sign-in button stays. */
+/** Pill navigation of the home page (frosted glass on the stadium). Hidden below 1024 px (no room next to the brand). */
 export function HomeNav() {
   const items = [
     { href: "/", label: t.home, current: true },
@@ -11,7 +11,7 @@ export function HomeNav() {
     { href: "/staff/connexion", label: t.staff, current: false },
   ];
   return (
-    <nav aria-label={t.label} className="glass hidden gap-1 rounded-full p-1.5 md:flex">
+    <nav aria-label={t.label} className="glass hidden gap-1 rounded-full p-1.5 lg:flex">
       {items.map((item) => (
         <Link
           key={item.href}

@@ -19,7 +19,7 @@ function HeroArt() {
       className="relative mx-auto w-fit py-8 motion-safe:animate-[float-slow_7s_ease-in-out_infinite_alternate]"
     >
       <Bib size="lg" />
-      <div className="glass absolute top-2 -left-10 flex items-center gap-3 px-4 py-3 shadow-lift sm:-left-24">
+      <div className="absolute top-2 -left-10 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift sm:-left-24">
         <span className="grid size-10 place-items-center rounded-full bg-green">
           <CheckCircle2 className="size-6" />
         </span>
@@ -28,7 +28,7 @@ function HeroArt() {
           <span className="block text-sm text-white/80">{t.cards.payment.text}</span>
         </span>
       </div>
-      <div className="glass absolute -right-8 bottom-4 flex items-center gap-3 px-4 py-3 shadow-lift sm:-right-20">
+      <div className="absolute -right-8 -bottom-2 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift sm:-right-16">
         <span className="grid size-10 place-items-center rounded-full bg-cta text-navy">
           <QrCode className="size-6" />
         </span>
@@ -61,8 +61,11 @@ export default function HomePage() {
               </span>
             </Link>
             <HomeNav />
-            <Button asChild size="sm" className="whitespace-nowrap">
-              <Link href="/connexion">{t.signIn}</Link>
+            <Button asChild size="sm" variant="light" className="whitespace-nowrap">
+              <a href={`tel:${officialContact.phoneE164}`}>
+                <Phone aria-hidden className="size-4" />
+                <span className="max-sm:sr-only">{t.footer.contact}</span>
+              </a>
             </Button>
           </div>
         </header>
@@ -82,14 +85,9 @@ export default function HomePage() {
                 <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-gold" />
                 {t.provisional}
               </p>
-              <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                <Button asChild>
-                  <Link href="/connexion">{t.signIn}</Link>
-                </Button>
-                <Button asChild variant="light">
-                  <Link href="/staff/connexion">{t.staffArea}</Link>
-                </Button>
-              </div>
+              <Button asChild className="mt-8 w-full sm:w-auto">
+                <Link href="/connexion">{t.signIn}</Link>
+              </Button>
             </div>
             <div className="hidden md:block">
               <HeroArt />
@@ -123,13 +121,17 @@ export default function HomePage() {
           </section>
         </main>
         <footer className="border-t border-white/15 bg-night/40 py-8 text-sm">
-          <div className="page-wide grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+          <div className="page-wide grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr]">
             <div className="flex flex-col items-start gap-3">
               <span className="flex items-center gap-3 font-display text-2xl leading-none font-extrabold tracking-wide uppercase">
                 <Image src="/logo-sporting241.png" alt="" width={36} height={36} className="size-9" />
                 {messages.app.organization}
               </span>
               <p className="max-w-xs text-white/80">{messages.app.tagline}</p>
+              {/* The navigation pills are hidden below 1024 px: the organizer space stays reachable from here only there. */}
+              <Link href="/staff/connexion" className="inline-flex min-h-11 items-center underline lg:hidden">
+                {t.staffArea}
+              </Link>
             </div>
             <div className="flex flex-col items-start gap-1">
               <p className="mb-1 font-bold">{t.footer.contact}</p>
@@ -144,15 +146,6 @@ export default function HomePage() {
                 <Mail aria-hidden className="size-4" />
                 {officialContact.email}
               </a>
-            </div>
-            <div className="flex flex-col items-start gap-1">
-              <p className="mb-1 font-bold">{t.footer.links}</p>
-              <Link href="/connexion" className="inline-flex min-h-11 items-center underline">
-                {t.signIn}
-              </Link>
-              <Link href="/staff/connexion" className="inline-flex min-h-11 items-center underline">
-                {t.staffArea}
-              </Link>
             </div>
           </div>
           <p className="page-wide mt-6 text-white/70">

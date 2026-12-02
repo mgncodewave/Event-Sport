@@ -22,7 +22,7 @@ export const messages = {
       payment: { title: "Paiement reçu", text: "Mobile Money" },
       ticket: { title: "Billet QR prêt", text: "À présenter à l’entrée" },
     },
-    footer: { contact: "Contact", links: "Liens", rights: "Tous droits réservés." },
+    footer: { contact: "Contact", rights: "Tous droits réservés." },
     stepsLabel: "Comment ça marche",
     steps: [
       { title: "Inscris-toi", text: "Choisis ton événement et ta catégorie." },
