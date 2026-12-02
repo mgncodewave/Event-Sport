@@ -27,7 +27,7 @@ export function StatTile({
         <p className="text-sm leading-snug font-semibold text-muted">{label}</p>
         <span
           aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-full text-navy"
+          className="pop-in grid size-9 shrink-0 place-items-center rounded-full text-navy"
           style={{ background: `color-mix(in srgb, ${color} 16%, white)` }}
         >
           <Icon className="size-[1.1rem]" />

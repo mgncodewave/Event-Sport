@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { StaffNav } from "@/components/app/staff-nav";
 import { TricolorRule } from "@/components/ui/layout";
+import { SportScene } from "@/components/ui/sport-scene";
 import { Stadium } from "@/components/ui/stadium";
 import { officialContact } from "@/config/contact";
 import { messages } from "@/messages/fr";
@@ -43,10 +44,7 @@ export function StaffShell({
 }) {
   return (
     <div className="min-h-dvh bg-royal p-2 sm:p-3">
-      <Stadium
-        sports
-        className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] p-2 sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] sm:p-3 lg:p-4"
-      >
+      <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] p-2 sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] sm:p-3 lg:p-4">
         <div className="mx-auto flex w-full max-w-[104rem] flex-1 flex-col gap-2 sm:gap-3 lg:flex-row lg:gap-4">
           <aside className="glass shrink-0 p-3 sm:p-4 lg:w-64 lg:p-5 xl:w-72">
             <div className="flex flex-col gap-3 lg:sticky lg:top-5 lg:h-[calc(100dvh-4.5rem)] lg:gap-6">
@@ -92,8 +90,9 @@ export function StaffShell({
           <PageEnter
             as="main"
             id="contenu"
-            className="paper flex min-w-0 flex-1 flex-col gap-(--space-stack) rounded-[1.5rem] p-4 text-navy shadow-lift sm:p-6 lg:rounded-[1.75rem] lg:p-8 xl:p-10"
+            className="paper relative isolate flex min-w-0 flex-1 flex-col gap-(--space-stack) rounded-[1.5rem] p-4 text-navy shadow-lift sm:p-6 lg:rounded-[1.75rem] lg:p-8 xl:p-10"
           >
+            <SportScene tone="light" />
             <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
               <div className="min-w-0">
                 {back && (

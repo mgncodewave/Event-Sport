@@ -4,6 +4,7 @@ import Link from "next/link";
 import { HomeNav } from "@/components/app/home-nav";
 import { Button } from "@/components/ui/button";
 import { Bib, TricolorRule } from "@/components/ui/layout";
+import { SportScene } from "@/components/ui/sport-scene";
 import { Stadium } from "@/components/ui/stadium";
 import { TrackScene } from "@/components/ui/track-scene";
 import { officialContact } from "@/config/contact";
@@ -71,10 +72,8 @@ function HeroArtCompact() {
 export default function HomePage() {
   return (
     <PageEnter className="min-h-dvh bg-royal p-2 sm:p-3">
-      <Stadium
-        sports
-        className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]"
-      >
+      <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
+        <SportScene net />
         <header>
           <div className="page-wide flex min-h-20 items-center justify-between gap-4 pt-2 md:pt-4">
             <Link href="/" className="flex min-h-11 items-center gap-3">

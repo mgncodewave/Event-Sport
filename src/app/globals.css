@@ -342,6 +342,52 @@
       animation-timeline: view();
       animation-range: entry 0% entry 45%;
     }
+    /* The round icon of a figure pops (overshoots, then settles) while the tile enters the screen. */
+    .pop-in {
+      animation: pop-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 80%;
+    }
+  }
+}
+@keyframes pop-in {
+  from {
+    scale: 0.4;
+    rotate: -30deg;
+  }
+  70% {
+    scale: 1.18;
+    rotate: 6deg;
+  }
+  to {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+/* Empty state: the round icon hops like a ball (squashes on landing). */
+@media (prefers-reduced-motion: no-preference) {
+  .hop {
+    transform-origin: 50% 100%;
+    animation: hop 2.4s linear infinite;
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1.1 0.9;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  12% {
+    scale: 1 1;
+  }
+  50% {
+    translate: 0 -0.75rem;
+    scale: 1 1;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.4);
+  }
+  88% {
+    scale: 1 1;
   }
 }
 
@@ -355,7 +401,32 @@
   overflow: hidden;
   pointer-events: none;
   container-type: inline-size;
+  border-radius: inherit;
   opacity: 0.5;
+  --sp-line: #fff;
+  --sp-blue: #5b8def;
+  --sp-ball: var(--color-cta);
+  --sp-gold: var(--color-gold);
+}
+/* On pale paper: navy, blue and gold lines, very faint, so that the page stays easy to read. */
+.sport-scene-light {
+  opacity: 0.2;
+  --sp-line: var(--color-navy-2);
+  --sp-blue: var(--color-royal);
+  --sp-ball: var(--color-warning);
+  --sp-gold: var(--color-green);
+}
+.sp-c-line {
+  color: var(--sp-line);
+}
+.sp-c-blue {
+  color: var(--sp-blue);
+}
+.sp-c-ball {
+  color: var(--sp-ball);
+}
+.sp-c-gold {
+  color: var(--sp-gold);
 }
 /* Above a TrackScene (which paints at z-auto) and below the page content (z-10). */
 .sport-scene-over {
@@ -510,6 +581,77 @@
   50% {
     scale: 0.55;
     opacity: 0.35;
+  }
+}
+.sp-pass-x {
+  animation: sp-pass-x 3.2s linear infinite;
+}
+.sp-pass-y {
+  animation: sp-pass-y 3.2s linear infinite;
+}
+.sp-hand {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: sp-sweep 6s steps(60) infinite;
+}
+.sp-pendulum {
+  transform-origin: 50% 0;
+  animation: sp-pendulum 3.4s ease-in-out infinite alternate;
+}
+.sp-roll-x {
+  animation: sp-roll-x 20s linear 2s infinite;
+}
+.sp-roll-spin {
+  animation: sp-roll-spin 20s linear 2s infinite;
+}
+@keyframes sp-pass-x {
+  0% {
+    translate: 0 0;
+  }
+  50% {
+    translate: var(--sp-dx) 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes sp-pass-y {
+  0%,
+  50%,
+  100% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  25%,
+  75% {
+    translate: 0 calc(var(--sp-h) * -1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+}
+@keyframes sp-sweep {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes sp-pendulum {
+  from {
+    rotate: -11deg;
+  }
+  to {
+    rotate: 11deg;
+  }
+}
+@keyframes sp-roll-x {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--sp-dx) 0;
+  }
+}
+@keyframes sp-roll-spin {
+  to {
+    rotate: 3000deg;
   }
 }
 @media (prefers-reduced-motion: reduce) {

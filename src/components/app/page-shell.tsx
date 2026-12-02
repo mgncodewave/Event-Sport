@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/app/site-header";
+import { SportScene } from "@/components/ui/sport-scene";
 import { Stadium } from "@/components/ui/stadium";
 import { TricolorRule } from "@/components/ui/layout";
 import { cn } from "@/lib/cn";
@@ -36,7 +37,7 @@ export function PageShell({
       <div className="flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-white sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
         <SiteHeader width={width} />
         <PageEnter as="main" id="contenu" className="flex flex-1 flex-col">
-          <Stadium band>
+          <Stadium band sports>
             <div className={cn(container, "flex flex-col gap-3 py-7 md:py-10 lg:py-12")}>
               {back && (
                 <Link
@@ -58,7 +59,8 @@ export function PageShell({
               </div>
             </div>
           </Stadium>
-          <div className="paper flex-1">
+          <div className="paper relative isolate flex-1">
+            <SportScene tone="light" />
             <div className={cn(container, "flex flex-col gap-(--space-stack) py-8 md:py-10 lg:py-12")}>{children}</div>
           </div>
         </PageEnter>

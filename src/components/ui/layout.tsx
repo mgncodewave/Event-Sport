@@ -38,7 +38,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line bg-white/70 px-6 py-12 text-center">
-      <span aria-hidden className="mb-1 grid size-16 place-items-center rounded-full bg-royal-bg">
+      <span aria-hidden className="hop mb-1 grid size-16 place-items-center rounded-full bg-royal-bg">
         <Icon className="size-8 text-royal" />
       </span>
       <p className="h-sub">{title}</p>

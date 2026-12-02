@@ -56,7 +56,7 @@ export function Stadium({
           />
         ))}
       </div>
-      {sports && <SportScene overTrack={sports === "over-track"} />}
+      {sports && <SportScene overTrack={sports === "over-track"} compact={band} />}
       {children}
     </Tag>
   );
