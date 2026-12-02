@@ -211,3 +211,6 @@ Le filtre de statut est appliqué par la base, le filtre de dates en JavaScript 
 
 ### D-045 · 02/12/2026 · Pas de test de chronométrage humain dans la CI · Prise
 Le critère « un gestionnaire crée un événement en moins de 10 minutes » est vérifié par un test e2e automatisé (indicatif : il prouve qu'il n'y a pas d'étape cachée et mesure le temps machine). Le temps réel d'une personne se mesure à l'ARRÊT P03, avec un chronomètre, sur ordinateur et sur téléphone.
+
+### D-046 · 02/12/2026 · Formulaires envoyés par JavaScript : jamais en GET · Prise
+Les formulaires de connexion et de saisie qui s'envoient par JavaScript n'avaient pas de `method`, donc le navigateur les envoyait en GET si le script n'était pas chargé ou était bloqué : le mot de passe et le numéro de téléphone se retrouvaient dans l'adresse (historique, journaux de serveur et de proxy). Constaté sur le PC de Richard (script bloqué sur une adresse non autorisée en développement). Corrigé : `method="post"` sur tous les formulaires concernés ; sans JavaScript, rien n'est envoyé dans l'adresse. Deux tests e2e (désactivation du JavaScript) le vérifient ; le test échoue sans le correctif (constaté).

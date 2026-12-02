@@ -81,7 +81,7 @@ export function StaffLogin({ initialStep, next }: { initialStep: "password" | "v
 
   if (step === "password") {
     return (
-      <form onSubmit={submitPassword} className="flex flex-col gap-5" noValidate>
+      <form method="post" onSubmit={submitPassword} className="flex flex-col gap-5" noValidate>
         <FormField label={t.email} required>
           {(p) => <Input {...p} name="email" type="email" autoComplete="username" />}
         </FormField>
@@ -97,7 +97,7 @@ export function StaffLogin({ initialStep, next }: { initialStep: "password" | "v
 
   if (step === "recover") {
     return (
-      <form onSubmit={submitRecovery} className="flex flex-col gap-5" noValidate>
+      <form method="post" onSubmit={submitRecovery} className="flex flex-col gap-5" noValidate>
         <FormField label={t.recoveryLabel} hint={t.recoveryHint} error={error} required>
           {(p) => <Input {...p} name="code" autoComplete="off" autoCapitalize="characters" spellCheck={false} />}
         </FormField>
@@ -112,7 +112,7 @@ export function StaffLogin({ initialStep, next }: { initialStep: "password" | "v
   }
 
   return (
-    <form onSubmit={submitTotp} className="flex flex-col gap-5" noValidate>
+    <form method="post" onSubmit={submitTotp} className="flex flex-col gap-5" noValidate>
       {info && (
         <p role="status" className="rounded-[14px] bg-warning-bg px-4 py-3 text-warning">
           {info}

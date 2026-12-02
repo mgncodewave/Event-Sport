@@ -62,7 +62,7 @@ export function PhoneChangeForm() {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5" noValidate key={step}>
+    <form method="post" onSubmit={submit} className="flex flex-col gap-5" noValidate key={step}>
       {step === "new" ? (
         <FormField label={t.newPhone} hint={messages.auth.phoneHint.split(".")[0]} error={error} required>
           {(p) => <Input {...p} name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" autoFocus />}

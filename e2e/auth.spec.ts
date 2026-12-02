@@ -36,6 +36,29 @@ test.describe("P02 S04 connexion (without backend)", () => {
   });
 });
 
+test.describe("sign-in forms without JavaScript (script blocked or not loaded yet)", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("a password never ends up in the address bar", async ({ page }) => {
+    await page.goto("/staff/connexion");
+    await page.getByLabel(/^Adresse e-mail/).fill("personne@exemple.test");
+    await page.getByLabel(/^Mot de passe/).fill("secret-qui-ne-doit-pas-fuiter");
+    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.waitForLoadState("load");
+    expect(page.url()).not.toContain("secret-qui-ne-doit-pas-fuiter");
+    expect(page.url()).not.toContain("password=");
+    expect(page.url()).not.toContain("personne%40exemple.test");
+  });
+
+  test("the phone number is not sent in the address bar either", async ({ page }) => {
+    await page.goto("/connexion");
+    await page.getByRole("textbox", { name: /Ton numéro de téléphone/ }).fill("62123456");
+    await page.getByRole("button", { name: "Recevoir mon code" }).click();
+    await page.waitForLoadState("load");
+    expect(page.url()).not.toContain("62123456");
+  });
+});
+
 /* ------------------------------------------------------------------ with the local Supabase stack */
 
 const uniquePhone = () => `6${String(Date.now()).slice(-7)}`;

@@ -94,7 +94,7 @@ export function LoginForm({ next }: { next: string | null }) {
 
   if (step === "phone") {
     return (
-      <form onSubmit={sendCode} noValidate className="flex flex-col gap-5">
+      <form method="post" onSubmit={sendCode} noValidate className="flex flex-col gap-5">
         <FormField label={t.phoneLabel} hint={t.phoneHint} error={error} required>
           {(field) => (
             <div className="flex items-stretch gap-2">
@@ -129,7 +129,7 @@ export function LoginForm({ next }: { next: string | null }) {
 
   const e164 = parseGabonNational(phone);
   return (
-    <form onSubmit={verify} noValidate className="flex flex-col gap-5">
+    <form method="post" onSubmit={verify} noValidate className="flex flex-col gap-5">
       <p>
         {t.codeSentTo} <strong>{e164 ? formatGabon(e164) : phone}</strong>.{" "}
         <Button

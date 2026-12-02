@@ -21,6 +21,7 @@ export function GrantRoleForm({ eventId }: { eventId: string }) {
   const fields = task.result && !task.result.ok ? (task.result.fields ?? {}) : {};
   return (
     <form
+      method="post"
       key={formKey}
       className="flex flex-col gap-4"
       noValidate
