@@ -161,3 +161,53 @@ Les codes ne sont jamais journalisés, y compris en développement. Le fournisse
 
 ### D-031 · 02/12/2026 · Inscription par e-mail via l'API Supabase · Risque accepté jusqu'en P12
 L'inscription Supabase reste ouverte pour la connexion par téléphone. Techniquement, quelqu'un peut donc aussi créer un compte par e-mail via l'API publique. Un tel compte n'a que les droits d'un participant sans numéro vérifié, et ne peut ni s'attribuer un rôle ni voir d'autres données (RLS). Parade prévue en P12 : crochet `before_user_created` qui refuse les créations par e-mail hors API d'administration.
+
+## Décisions de la phase P03
+
+### D-032 · 02/12/2026 · Un événement est entièrement paramétrable · Prise
+Tout ce qui change d'un événement à l'autre est une colonne (règles d'âge, remboursement, fenêtre d'inscription, catégories, documents, règlement), jamais une constante du code. Le statut ne change que par fonctions SQL (`change_event_status`, `extend_registration`, `cancel_event`) : aucune politique RLS ne permet d'écrire `status` directement. Le public ne lit que les événements `public` ; un brouillon, un événement privé, clos ou annulé reste dans le back-office.
+
+### D-033 · 02/12/2026 · Verrouillage après le brouillon, audit à partir de la publication · Prise
+- Les modifications d'un brouillon ne sont pas journalisées (l'enregistrement automatique créerait du bruit) ; la création, la suppression et toute modification d'un événement publié le sont.
+- Le lien public (`slug`) et les règles d'âge (date de référence, définition de l'âge) ne bougent plus dès que l'événement quitte le brouillon : des gens se sont inscrits avec ces règles.
+- Un événement annulé est gelé : aucune écriture, y compris sur ses enfants.
+
+### D-034 · 02/12/2026 · Ouverture et clôture calculées, dérogation tracée · Prise
+L'état des inscriptions (`open`, `not_open`, `closed`, `cancelled`, `unavailable`) est calculé par comparaison de dates (`event_registration_state`, jumeau TypeScript `registrationState`), sans tâche planifiée. Vide à l'ouverture : ouvertes dès la publication. Vide à la clôture : closes au début de la première session. La clôture ne peut pas dépasser la fin de la dernière session. Une dérogation (`extend_registration`) n'est possible que sur un événement publié ou privé ; elle exige un motif de 10 à 500 caractères et une date future au plus tard à la fin de la dernière session, et elle est inscrite dans `audit_log` avec son motif (RG-06).
+
+### D-035 · 02/12/2026 · Règlement versionné, marqueurs « À compléter » bloquants · Prise
+Une seule version active par événement ; après le brouillon, une modification crée la version suivante et l'ancienne reste lisible (chaque acceptation du règlement en P05 pointera vers le texte exact). Le plan type (annexe C) ne contient que des intitulés et des passages « [À compléter] » : l'application refuse de publier tant qu'il en reste. La base, elle, vérifie seulement qu'un règlement actif existe (la liste de contrôle SQL `event_publish_blockers` ne connaît pas ce marqueur). Aucun texte juridique n'est inventé : relecture par un juriste avant publication.
+
+### D-036 · 02/12/2026 · « Complet » = quota 0 jusqu'à P05 · Prise
+Il n'existe pas encore d'inscriptions : un événement « complet » est un événement dont toutes les catégories ont un quota de 0 (c'est ce que fait le seed). Le calcul réel (places restantes) arrive avec la réservation en P05.
+
+### D-037 · 02/12/2026 · Équipe organisatrice : garde-fous · Prise
+- Un gestionnaire attribue un rôle à un compte **existant**, par numéro (8 chiffres) ou par e-mail. Les comptes du personnel restent créés par l'administrateur (SEC-07), sauf l'exception D-027 pour les agents d'accueil.
+- Un seul message d'erreur neutre quand le compte n'existe pas ou n'est pas un compte du personnel : on ne peut pas sonder l'existence d'un compte. Sont refusés : s'attribuer un rôle soi-même, un rôle `platform_admin`, une date de fin dépassée ou trop lointaine.
+- Plafond de durée : agent d'accueil, 7 jours au plus et jamais plus de 4 h après la fin de l'événement ; autres rôles, 30 jours après la fin de l'événement.
+- Compte du personnel déjà rattaché à une autre organisation : l'attribution reste possible (le rôle est limité à cet événement, TOTP obligatoire). À revisiter si une seconde organisation utilise la plateforme.
+- Attribuer ou retirer un rôle est une action critique : authentification de moins de 5 minutes, sinon lien « Se reconnecter » qui ramène à la page.
+
+### D-038 · 02/12/2026 · Annulation : l'état et l'intention seulement · Prise
+L'annulation (motif de 10 à 500 caractères, TOTP récent) passe l'événement à `cancelled` et inscrit dans la boîte d'envoi interne (`private.outbox`) l'intention de rembourser intégralement et de prévenir les inscrits (RG-20). Rien n'est remboursé ni envoyé en P03 : P07 et P10 consomment cette boîte.
+
+### D-039 · 02/12/2026 · Image de couverture reportée en P04 · Prise
+La colonne existe (chemin dans le stockage), mais aucun téléversement n'est proposé en P03 : le stockage (taille, formats, vérification des fichiers) arrive avec la vitrine et les documents. Les écrans n'affichent donc pas d'image pour l'instant.
+
+### D-040 · 02/12/2026 · Enregistrement automatique par section · Prise
+S20 enregistre trois sections indépendantes (informations, catégories, règlement) 1,2 s après la dernière frappe, une requête à la fois par section, sans jamais perdre une frappe faite pendant l'envoi. Une section invalide n'est pas envoyée (message « Brouillon non enregistré : corrigez les champs signalés ») ; une section est enregistrée en entier ou pas du tout (fonctions SQL atomiques `replace_event_sessions` et `replace_event_categories`). « Enregistrer et continuer » attend que tout soit enregistré et, sinon, met le focus sur le premier champ à corriger. Une confirmation du navigateur protège contre la fermeture de l'onglet avec des changements non enregistrés.
+
+### D-041 · 02/12/2026 · Grille d'âge de l'annexe B : proposition, jamais un prix inventé · Prise (Q7 reste ouverte)
+« Pré-remplir avec la grille proposée » crée les six catégories de l'annexe B avec leurs bornes d'âge, mais laisse **places et tarif vides** : ce sont des décisions de l'organisateur. La grille reste à valider par la Direction des opérations (Q7).
+
+### D-042 · 02/12/2026 · Saisie des montants (défaut corrigé) · Prise
+Les montants sont des entiers en FCFA. `parseFcfa` (P01) supprimait **tous** les points : « 5000.50 » devenait 500 050 FCFA, soit cent fois le montant saisi. Corrigé : le point n'est un séparateur de milliers que s'il forme des groupes de 3 chiffres (« 5.000 » = 5 000, « 1.250.000 » = 1 250 000) ; sinon la saisie est refusée comme décimale (« 5000.50 », « 1.25 », « 5.00 »). Les espaces normaux, insécables et fines sont ignorés. Test unitaire ajouté. Aucun événement réel n'avait encore saisi de prix : pas de donnée à corriger.
+
+### D-043 · 02/12/2026 · 404 pour un événement hors périmètre · Prise
+Un membre du personnel qui demande un événement qu'il n'a pas le droit de voir reçoit une page « Page introuvable » (en français), pas un renvoi vers la connexion : on ne révèle pas que l'événement existe. Quelqu'un sans aucun rôle du personnel est toujours renvoyé vers `/staff/connexion`.
+
+### D-044 · 02/12/2026 · Liste des événements : dates filtrées après lecture · Provisoire
+Le filtre de statut est appliqué par la base, le filtre de dates en JavaScript après lecture (200 événements au plus, tous ceux que la personne peut lire). À revoir (jointure sur les sessions) au-delà.
+
+### D-045 · 02/12/2026 · Pas de test de chronométrage humain dans la CI · Prise
+Le critère « un gestionnaire crée un événement en moins de 10 minutes » est vérifié par un test e2e automatisé (indicatif : il prouve qu'il n'y a pas d'étape cachée et mesure le temps machine). Le temps réel d'une personne se mesure à l'ARRÊT P03, avec un chronomètre, sur ordinateur et sur téléphone.

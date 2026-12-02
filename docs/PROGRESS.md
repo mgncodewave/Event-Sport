@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 2 décembre 2026 (fin de P02).
-Phase en cours : **P02 terminée, en attente de validation de Richard (ARRÊT P02)**. Prochaine phase : P03 Événements.
+Dernière mise à jour : 2 décembre 2026 (fin de P03).
+Phase en cours : **P03 terminée, en attente de validation de Richard (ARRÊT P03)**. Prochaine phase : P04 Vitrine publique.
 
 ## Tableau des phases
 
@@ -9,8 +9,8 @@ Phase en cours : **P02 terminée, en attente de validation de Richard (ARRÊT P0
 |---|---|---|---|---|---|
 | 00 | Lancement : lecture, plan, décisions | — | Validé | 02/12/2026 | Propositions appliquées (D-014) |
 | P01 | Fondations (projet, design system, base, audit, en-têtes, CI) | R1 | Validé | 02/12/2026 | Dépôt GitHub mgncodewave/Event-Sport, CI verte |
-| P02 | Comptes, authentification, rôles | R1 | Terminé (ARRÊT) | 02/12/2026 | Fournisseur SMS (Q13), préfixes diaspora (Q12), parcours du personnel à confirmer |
-| P03 | Événements, back-office de création (S20) | R1 | À faire | | Multi-sessions Weekend Cup (Q3) |
+| P02 | Comptes, authentification, rôles | R1 | Validé | 02/12/2026 | PR #5 fusionnée. Fournisseur SMS (Q13) : comparaison livrée, rien de branché ; préfixes diaspora (Q12) |
+| P03 | Événements, back-office de création (S20) | R1 | Terminé (ARRÊT) | 02/12/2026 | Grille d'âge (Q7), multi-sessions (Q3), chronomètre humain des 10 minutes |
 | P04 | Vitrine publique (S01 à S03) | R1 | À faire | | Photos, logos partenaires, textes réels |
 | P05 | Inscription adulte et mineur, réservation | R1 | À faire | | Définition de l'âge (Q1), ordre documents / paiement (Q4) |
 | P06 | Documents et vérification d'âge (S11, S13, S14) | R1 | À faire | | Textes juridiques à relire ; X1 périmètre R1 |
@@ -45,9 +45,17 @@ Phase en cours : **P02 terminée, en attente de validation de Richard (ARRÊT P0
 - Personnel : `/staff/connexion` (e-mail + mot de passe, TOTP avec enrôlement, codes de secours), `/staff` protégé par le proxy et `requireRole`, durées de session et inactivité par rôle, réauthentification pour les actions critiques (API).
 - Tests : 93 tests unitaires (T01, T03, T04 côté logique), 15 e2e sans base + 3 parcours complets avec Supabase dans la CI (job `e2e-supabase`).
 
+### Phase P03
+- Migration `20261204090000_events.sql` : `events`, `event_sessions`, `categories`, `required_documents`, `event_rules` (versions, une seule active), boîte d'envoi interne `private.outbox`, clé étrangère `members.event_id`, prédicats RLS (D-013), liste de contrôle de publication `event_publish_blockers`, état des inscriptions `event_registration_state`, `compute_category` (jumeau SQL de `age.ts`), `change_event_status`, `extend_registration`, `cancel_event`, `duplicate_event`, enregistrement atomique du brouillon (`replace_event_sessions`, `replace_event_categories`, `save_event_rules`), équipe (`grant_event_role`, `revoke_event_role`, `event_team`). pgTAP : 225 assertions au total sur 9 fichiers (0008 : 120, 0009 : 16), dont l'isolation entre gestionnaires de deux événements et le brouillon invisible au public.
+- Écrans (`/staff/evenements`) : liste filtrable (statut, dates), création en deux champs, **S20** en 3 étapes (informations ; catégories et tarifs ; documents et règlement) avec aperçu de la page publique en direct, enregistrement automatique, fiche avec liste de contrôle de publication et actions (publier, publier en privé, clôturer, rouvrir, prolonger, annuler, dupliquer), équipe organisatrice, aperçu avant publication.
+- Seed : 2 événements « Exemple » (ouvert, complet).
+- Outillage local sous Windows avec Docker : `docs/GUIDE_LOCAL_WINDOWS.md`, scripts `pnpm db:start`, `dev:env`, `dev:staff`, `dev:totp`.
+- Tests : 145 tests unitaires (catégories des deux modes d'âge et des deux définitions, schémas, montants entiers, heures de Libreville) ; e2e avec Supabase : parcours de création complet à 360 px (axe, sans défilement horizontal), brouillon invisible au public, accès croisé refusé (404) ; captures des vrais écrans en artefact CI `connected-screens`.
+- Défaut trouvé et corrigé en passant : `parseFcfa` lisait « 5000.50 » comme 500 050 FCFA (D-042). Décisions D-032 à D-045.
+
 ## Reste à faire
 
-P03 à P12. Écran de régénération des codes de secours et gestion des agents d'accueil : avec la console (P03, P11).
+P04 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : avec la vitrine (P04, D-039).
 
 ## Points bloquants
 
@@ -57,7 +65,7 @@ P03 à P12. Écran de régénération des codes de secours et gestion des agents
 
 ## Questions pour Richard
 
-Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P02 : Q13 (fournisseur SMS), Q12 (préfixes de la diaspora), validation du parcours du personnel.
+Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P03 : Q7 (grille d'âge de l'annexe B validée par la Direction des opérations ?), Q3 (Weekend Cup : un billet par session, inscription à l'événement ?), chronomètre humain du critère « moins de 10 minutes ». Toujours ouvertes : Q12 (préfixes de la diaspora), Q13 (fournisseur SMS).
 
 ## Commandes pour reprendre
 
@@ -65,4 +73,4 @@ Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P02 : Q13 (fournisseur SMS
 claude
 > Lis docs/prompts/X3_Reprise_de_session.md et exécute-le.
 ```
-Après validation de l'ARRÊT P02 : `> Lis docs/prompts/P03_Evenements.md et exécute-le.`
+Après validation de l'ARRÊT P03 : `> Lis docs/prompts/P04_Vitrine.md et exécute-le.`

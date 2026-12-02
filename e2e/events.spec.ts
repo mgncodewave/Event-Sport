@@ -65,7 +65,7 @@ test.describe("P03 parcours avec Supabase @supabase", () => {
     await page.getByRole("link", { name: new RegExp(t.homeCard) }).click();
     await expect(page.getByRole("heading", { level: 1, name: t.title })).toBeVisible();
     await shoot(page, "02-liste-evenements");
-    await page.getByRole("link", { name: t.list.create }).click();
+    await page.getByRole("link", { name: t.list.create }).first().click();
     await page.getByLabel(new RegExp(`^${t.create.name}`)).fill(name);
     await page.getByLabel(new RegExp(`^${t.create.sport}`)).fill("Football");
     await shoot(page, "03-nouvel-evenement");
