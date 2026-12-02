@@ -100,3 +100,16 @@ export function formatDay(instant: Date): string {
 export function formatDayTime(instant: Date): string {
   return dateTimeFormatter.format(instant);
 }
+
+const calendarFormatter = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** "1 mai 2015" for a calendar date (birth date): no time zone shift possible. */
+export function formatCalendarDate(value: CalendarDate): string {
+  const { year, month, day } = splitCalendarDate(value);
+  return calendarFormatter.format(new Date(Date.UTC(year, month - 1, day)));
+}

@@ -1,7 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
+const HOST = process.env.E2E_HOST ?? "127.0.0.1";
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
+/** With a real local Supabase (CI job "e2e-supabase"), its keys come from `supabase status`; otherwise fake values. */
+const env = (name: string, fake: string) => process.env[name] ?? fake;
 
 /**
  * E2E runs against a production build (`next start`), on an emulated entry-level Android phone
@@ -13,6 +16,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  // Tests tagged @supabase need the real local stack; they run in the "e2e-supabase" CI job only.
+  grepInvert: process.env.E2E_SUPABASE ? undefined : /@supabase/,
   use: {
     baseURL,
     trace: "off",
@@ -29,16 +34,16 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `pnpm exec next start -p ${PORT} -H 127.0.0.1`,
+        command: `pnpm exec next start -p ${PORT} -H ${HOST}`,
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 60_000,
         env: {
           APP_ENV: "test",
           NEXT_PUBLIC_APP_URL: baseURL,
-          NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: "fake-anon-key-for-e2e-only-000000",
-          SUPABASE_SERVICE_ROLE_KEY: "fake-service-role-key-for-e2e-only-0",
+          NEXT_PUBLIC_SUPABASE_URL: env("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321"),
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: env("NEXT_PUBLIC_SUPABASE_ANON_KEY", "fake-anon-key-for-e2e-only-000000"),
+          SUPABASE_SERVICE_ROLE_KEY: env("SUPABASE_SERVICE_ROLE_KEY", "fake-service-role-key-for-e2e-only-0"),
           PAYMENT_PROVIDER: "mock",
           SMS_PROVIDER: "mock",
           EMAIL_PROVIDER: "mock",

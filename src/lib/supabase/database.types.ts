@@ -156,6 +156,20 @@ export interface Database {
         Returns: { id: string; profile_id: string; new_phone: string }[];
       };
       phone_change_request_mark_applied: { Args: { p_id: string }; Returns: undefined };
+      app_otp_create: {
+        Args: {
+          p_profile_id: string;
+          p_purpose: string;
+          p_sent_to: string;
+          p_target_phone: string;
+          p_code_hash: string;
+        };
+        Returns: string;
+      };
+      app_otp_verify: {
+        Args: { p_profile_id: string; p_purpose: string; p_code_hash: string };
+        Returns: string | null;
+      };
       otp_send_record: { Args: { p_phone_hash: string }; Returns: undefined };
       otp_last_sent: { Args: { p_phone_hash: string }; Returns: string | null };
     };

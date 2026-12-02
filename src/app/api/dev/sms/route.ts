@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { serverEnv } from "@/lib/env";
 import { parseGabonNational } from "@/lib/phone";
 import { MockSmsProvider, smsProvider } from "@/server/sms";
@@ -8,6 +8,7 @@ import { MockSmsProvider, smsProvider } from "@/server/sms";
  * GET /api/dev/sms?phone=62000001 -> latest messages for that number.
  */
 export async function GET(request: Request) {
+  await connection(); // never prerendered: reads secrets and request data at runtime
   const env = serverEnv();
   const provider = smsProvider();
   if (!(env.APP_ENV === "local" || env.APP_ENV === "test") || !(provider instanceof MockSmsProvider)) {
