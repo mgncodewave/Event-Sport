@@ -33,6 +33,10 @@ export const serverEnvSchema = z.object({
   SMS_DAILY_BUDGET: z.coerce.number().int().positive().default(500),
   /** Pepper used to hash rate-limit keys (phone numbers, IPs) so stored keys hold no personal data. */
   RATE_LIMIT_PEPPER: z.string().min(32),
+  /** Secret shared with Supabase Auth for the Send SMS hook (Standard Webhooks), format "v1,whsec_<base64>". */
+  SEND_SMS_HOOK_SECRET: z.string().regex(/^v1,whsec_[A-Za-z0-9+/=]{24,}$/, "format v1,whsec_<base64>"),
+  /** Signs the staff activity cookie used for inactivity timeouts (doc 09 §6.3). */
+  SESSION_ACTIVITY_SECRET: z.string().min(32),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

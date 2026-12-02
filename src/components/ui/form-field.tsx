@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertCircle, CheckCircle2 } from "lucide-react";
-import { useId, type InputHTMLAttributes, type ReactNode } from "react";
+import { AlertCircle, CheckCircle2, ChevronDown } from "lucide-react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { messages } from "@/messages/fr";
 
@@ -74,7 +74,7 @@ export function FormField({ label, hint, error, success, required, children, cla
   );
 }
 
-export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, ...props }: ComponentProps<"input">) {
   return (
     <input
       className={cn(
@@ -85,5 +85,51 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
       )}
       {...props}
     />
+  );
+}
+
+export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
+  return (
+    <textarea
+      className={cn(
+        "min-h-32 w-full rounded-[14px] border border-line bg-white px-4 py-3 text-base text-navy placeholder:text-muted",
+        "aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * Native select: the best control on an entry-level phone (system picker, no popover). Same look as Input.
+ * The Radix `Select` of the kit stays for places where a custom list is worth its weight.
+ */
+export function NativeSelect({
+  options,
+  className,
+  ...props
+}: ComponentProps<"select"> & { options: readonly { value: string; label: string }[] }) {
+  return (
+    <div className="relative">
+      <select
+        className={cn(
+          "min-h-12 w-full appearance-none rounded-[14px] border border-line bg-white py-0 pr-11 pl-4 text-base text-navy",
+          "disabled:cursor-not-allowed disabled:bg-mist aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
+          className,
+        )}
+        {...props}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-navy"
+      />
+    </div>
   );
 }

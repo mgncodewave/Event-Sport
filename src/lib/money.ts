@@ -30,8 +30,11 @@ export function formatFcfa(value: number): string {
 export function parseFcfa(input: string): Fcfa | null {
   const cleaned = input
     .replace(/fcfa|xaf|f\s*cfa/gi, "")
-    .replace(/[\s  .]/g, "")
+    .replace(/[\s\u00a0\u202f]/g, "")
     .trim();
-  if (!/^\d{1,12}$/.test(cleaned)) return null;
-  return assertFcfa(Number.parseInt(cleaned, 10));
+  // A dot is a thousands separator only in well-formed groups of three digits ("5.000", "1.250.000").
+  // "5000.50" is a decimal amount: refused, never read as 500 050.
+  const digits = /^\d{1,3}(\.\d{3})+$/.test(cleaned) ? cleaned.replaceAll(".", "") : cleaned;
+  if (!/^\d{1,12}$/.test(digits)) return null;
+  return assertFcfa(Number.parseInt(digits, 10));
 }

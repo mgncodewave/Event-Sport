@@ -123,3 +123,41 @@ Les cases et boutons radio dessinent un carré de 24 px ; la cible tactile est t
 
 ### D-022 · 02/12/2026 · Tests de base sans Docker · Prise
 Le conteneur de développement n'a pas Docker. Les tests pgTAP tournent sur un PostgreSQL 16 local avec une couche de compatibilité Supabase (`scripts/db-test-local.sh`). La CI GitHub utilise le vrai Supabase local (`supabase start`, `supabase test db`), qui reste la référence.
+
+## Décisions de la phase P02
+
+### D-023 · 02/12/2026 · Envoi des codes SMS par le crochet de Supabase Auth · Prise
+Supabase Auth crée, hache et vérifie les codes de connexion. L'envoi passe par son crochet « Send SMS » (HTTP signé au format Standard Webhooks, vérifié dans la documentation Supabase le 02/12/2026) vers `POST /api/hooks/send-sms`, qui appelle `SmsProvider`. Aucun opérateur n'est codé en dur. La vérification de signature est écrite avec Web Crypto (`src/lib/standard-webhooks.ts`, 40 lignes testées) plutôt qu'avec une dépendance. Le crochet refuse les pays non autorisés et applique le budget SMS quotidien (alerte à 50 %, blocage à 100 %).
+
+En local et en CI, la CLI Supabase 3.5 coupe la connexion par téléphone si aucun fournisseur SMS n'est activé, même quand le crochet l'est. `supabase/config.jsonc` active donc un fournisseur Twilio factice, avec des valeurs volontairement invalides : le crochet a la priorité, et sans lui l'envoi échoue au lieu de partir chez un vrai fournisseur. Ce fichier ne règle pas le projet Supabase hébergé (voir DEPLOIEMENT).
+
+### D-024 · 02/12/2026 · Types de la base écrits à la main · Provisoire
+`src/lib/supabase/database.types.ts` est écrit à la main au format de `supabase gen types`, faute de Docker dans l'environnement de développement. À régénérer avec `pnpm db:types` et à comparer dès qu'un Supabase local tourne (poste de Richard ou CI).
+
+### D-025 · 02/12/2026 · Règles des codes de connexion · Prise
+- Validité de 10 minutes appliquée par l'application : le crochet enregistre l'heure d'envoi (numéro haché) et `/api/auth/verify` refuse un code plus ancien, quel que soit le réglage de Supabase.
+- « 5 essais par code puis 15 minutes de pause » est appliqué comme **5 essais par numéro et par fenêtre de 15 minutes**. C'est un peu plus strict quand un nouveau code est demandé entre deux essais.
+- Réponses neutres : la demande de code répond de la même façon que le numéro ait un compte ou non.
+- Le champ S04 garde l'indicatif +241 fixe tant que la liste de la diaspora (Q12) n'est pas validée. L'API accepte déjà les indicatifs de `SMS_ALLOWED_COUNTRY_CODES`.
+
+### D-026 · 02/12/2026 · Durées de session par rôle · Prise
+Supabase ne gère qu'une durée de session globale. Les durées du doc 09 §6.3 sont appliquées en plus, par le proxy (console du personnel) et par les gardes serveur (toutes les pages). La référence est l'heure de la dernière authentification complète (horodatage `amr` du jeton) : sans horodatage, l'accès est refusé. L'inactivité du personnel est mesurée par un cookie signé (HMAC, HttpOnly). Le jeton d'accès dure 15 minutes (`jwt_expiry` 900) : une déconnexion de tous les appareils prend effet en 15 minutes au plus.
+
+### D-027 · 02/12/2026 · Agents d'accueil créés par le gestionnaire · Prise
+SEC-07 réserve l'attribution des rôles à l'administrateur, SEC-21 demande que le gestionnaire crée les agents d'accueil. Exception retenue : un gestionnaire (TOTP) peut attribuer **uniquement** le rôle `door_agent`, limité à un événement de son organisation, pour 7 jours au plus. En P03, la limite devient « fin de l'événement + 4 h ». Toute attribution est journalisée et notifiée.
+
+### D-028 · 02/12/2026 · Codes de secours du personnel · Prise
+Supabase n'a pas de codes de secours natifs. Dix codes de 10 caractères sont générés à l'activation du TOTP, affichés une seule fois et stockés hachés. Un code valide supprime l'ancien facteur TOTP, et la personne en active immédiatement un nouveau. Chaque usage est journalisé (`mfa.recovery_code_used`) et signalé dans les journaux. La régénération des codes exige le TOTP et une authentification de moins de 5 minutes.
+
+### D-029 · 02/12/2026 · Changement de numéro · Prise
+Un code est envoyé à l'ancien numéro, puis un autre au nouveau. Ces codes sont générés par l'application, hachés, valables 10 minutes et limités à 5 essais.
+- **Participant** : changement immédiat, puis SMS d'avertissement sur l'ancien numéro.
+- **Personnel** : demande enregistrée, appliquée 24 h plus tard par la tâche `/api/cron/phone-changes`, avec un SMS d'avertissement immédiat sur l'ancien numéro.
+
+La tâche est horaire dans `vercel.json`. Sur l'offre gratuite de Vercel, les tâches planifiées sont quotidiennes : le délai peut alors aller jusqu'à 48 h.
+
+### D-030 · 02/12/2026 · Lecture des SMS en développement · Prise
+Les codes ne sont jamais journalisés, y compris en développement. Le fournisseur `mock` garde les messages en mémoire, lisibles par `GET /api/dev/sms?phone=…`. Cette route n'existe qu'en `APP_ENV` local ou test : elle répond 404 en préproduction et en production. Le fournisseur `console` n'écrit que des métadonnées (identifiant, numéro masqué, longueur).
+
+### D-031 · 02/12/2026 · Inscription par e-mail via l'API Supabase · Risque accepté jusqu'en P12
+L'inscription Supabase reste ouverte pour la connexion par téléphone. Techniquement, quelqu'un peut donc aussi créer un compte par e-mail via l'API publique. Un tel compte n'a que les droits d'un participant sans numéro vérifié, et ne peut ni s'attribuer un rôle ni voir d'autres données (RLS). Parade prévue en P12 : crochet `before_user_created` qui refuse les créations par e-mail hors API d'administration.

@@ -13,7 +13,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test --trace off",
-    "db:start": "supabase start",
+    "db:start": "node scripts/dev/env.mjs hook && supabase start -x imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,inbucket",
+    "db:stop": "supabase stop",
+    "dev:env": "node scripts/dev/env.mjs",
+    "dev:staff": "node scripts/dev/staff.mjs",
+    "dev:totp": "node scripts/dev/totp.mjs",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:test:local": "bash scripts/db-test-local.sh",
@@ -35,6 +39,7 @@
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "server-only": "0.0.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

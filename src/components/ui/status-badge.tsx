@@ -16,7 +16,7 @@ import { messages } from "@/messages/fr";
 
 export type RegistrationStatus = keyof typeof messages.registrationStatus;
 
-type Tone = "neutral" | "warning" | "info" | "danger" | "success" | "navy";
+export type Tone = "neutral" | "warning" | "info" | "danger" | "success" | "navy";
 
 const tones: Record<Tone, string> = {
   neutral: "bg-neutral-bg text-navy",
@@ -43,8 +43,18 @@ const statusStyle: Record<RegistrationStatus, { tone: Tone; icon: LucideIcon }> 
   refunded: { tone: "neutral", icon: RotateCcw },
 };
 
-export function StatusBadge({ status, className }: { status: RegistrationStatus; className?: string }) {
-  const { tone, icon: Icon } = statusStyle[status];
+/** Pill with icon and text (never color alone). Reused by the event badges. */
+export function Badge({
+  tone,
+  icon: Icon,
+  children,
+  className,
+}: {
+  tone: Tone;
+  icon: LucideIcon;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <span
       className={cn(
@@ -54,7 +64,16 @@ export function StatusBadge({ status, className }: { status: RegistrationStatus;
       )}
     >
       <Icon aria-hidden className="size-3.5" />
-      {messages.registrationStatus[status]}
+      {children}
     </span>
+  );
+}
+
+export function StatusBadge({ status, className }: { status: RegistrationStatus; className?: string }) {
+  const { tone, icon } = statusStyle[status];
+  return (
+    <Badge tone={tone} icon={icon} className={className}>
+      {messages.registrationStatus[status]}
+    </Badge>
   );
 }

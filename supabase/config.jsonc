@@ -192,7 +192,8 @@
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
     "additional_redirect_urls": ["https://127.0.0.1:3000"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
-    "jwt_expiry": 3600,
+    // Event Sport : 15 min, pour qu’une déconnexion de tous les appareils prenne effet vite (doc 09 §6.3, D-026).
+    "jwt_expiry": 900,
     // JWT issuer URL. If not set, defaults to auth.external_url.
     // "jwt_issuer": "",
     // Path to JWT signing key. DO NOT commit your signing keys file to git.
@@ -230,7 +231,9 @@
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
       "email_sent": 2,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
-      "sms_sent": 30,
+      // Event Sport : plafond global du projet. Les limites par numéro et par IP (doc 09 §6.1) et le
+      // budget quotidien sont appliqués par l'application (route /api/auth/otp et crochet d'envoi).
+      "sms_sent": 600,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
       "anonymous_users": 30,
       // Number of sessions that can be refreshed in a 5 minute interval per IP address.
@@ -303,14 +306,16 @@
     "sms": {
       // Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
       // To block new signups only, set enable_signup = false under [auth] instead.
-      // Event Sport : activé en P02 avec le crochet d'envoi (SmsProvider), jamais un fournisseur codé en dur.
-      "enabled": false,
+      // Event Sport : connexion par téléphone (P02). L'envoi passe par le crochet send_sms -> SmsProvider,
+      // jamais par un fournisseur configuré ici.
+      "enabled": true,
       // If enabled, users need to confirm their phone number before signing in.
       "enable_confirmations": false,
       // Template for sending OTP to users
+      // Non utilisé : le texte du SMS est construit par l'application (src/server/sms/templates.ts).
       "template": "Your code is {{ .Code }}",
       // Controls the minimum amount of time that must pass before sending another sms otp.
-      "max_frequency": "5s",
+      "max_frequency": "60s",
 
       // Use pre-defined map of phone number to OTP for testing.
       // Keys are the phone number with country code and without the + prefix.
@@ -319,12 +324,15 @@
       // },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+      // Event Sport (D-023) : la CLI 3.5 désactive la connexion par téléphone si aucun fournisseur n'est activé,
+      // même avec le crochet send_sms. On active donc un fournisseur factice, LOCAL ET CI SEULEMENT : quand le
+      // crochet est actif, Auth envoie par le crochet et n'appelle jamais ce fournisseur. Valeurs volontairement
+      // invalides : sans le crochet, l'envoi échoue au lieu de partir chez un vrai fournisseur.
       "twilio": {
-        "enabled": false,
-        "account_sid": "",
-        "message_service_sid": "",
-        // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
-        "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+        "enabled": true,
+        "account_sid": "AC-exemple-local-uniquement",
+        "message_service_sid": "MG-exemple-local-uniquement",
+        "auth_token": "exemple-local-uniquement"
       }
     },
 
@@ -337,6 +345,15 @@
     // },
 
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
+    "hook": {
+      // Envoi des codes SMS par l'application (doc 09 §6.1, D-023). En local, Supabase tourne dans Docker :
+      // host.docker.internal joint le serveur Next.js de la machine.
+      "send_sms": {
+        "enabled": true,
+        "uri": "http://host.docker.internal:3000/api/hooks/send-sms",
+        "secrets": "env(SEND_SMS_HOOK_SECRET)"
+      }
+    },
     // "hook": {
     //   "before_user_created": {
     //     "enabled": true,

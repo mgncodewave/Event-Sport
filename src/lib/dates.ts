@@ -75,6 +75,26 @@ export function fromLibrevilleWallTime(value: string): Date {
   return new Date(naiveUtc - offset);
 }
 
+/**
+ * Libreville wall-clock time of an instant, "YYYY-MM-DDTHH:mm": the value of an `<input type="datetime-local">`.
+ * Inverse of `fromLibrevilleWallTime` (minutes precision).
+ */
+export function toLibrevilleWallTime(instant: Date | string): string {
+  const p = partsIn(typeof instant === "string" ? new Date(instant) : instant, APP_TIME_ZONE);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${p.year}-${two(p.month)}-${two(p.day)}T${two(p.hour)}:${two(p.minute)}`;
+}
+
+/** True for a real, existing wall-clock time ("2026-02-30T10:00" is not). */
+export function isWallTime(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return false;
+  try {
+    return toLibrevilleWallTime(fromLibrevilleWallTime(value)) === value;
+  } catch {
+    return false;
+  }
+}
+
 const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
   timeZone: APP_TIME_ZONE,
   weekday: "long",
@@ -99,4 +119,17 @@ export function formatDay(instant: Date): string {
 /** "samedi 5 décembre à 09:00". */
 export function formatDayTime(instant: Date): string {
   return dateTimeFormatter.format(instant);
+}
+
+const calendarFormatter = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** "1 mai 2015" for a calendar date (birth date): no time zone shift possible. */
+export function formatCalendarDate(value: CalendarDate): string {
+  const { year, month, day } = splitCalendarDate(value);
+  return calendarFormatter.format(new Date(Date.UTC(year, month - 1, day)));
 }

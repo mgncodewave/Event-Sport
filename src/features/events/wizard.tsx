@@ -1,0 +1,236 @@
+"use client";
+
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { messages } from "@/messages/fr";
+import { saveCategories, saveInfo, saveRules } from "./actions";
+import { EventPreview, previewFromValues } from "./preview";
+import { categoriesSchema, fieldErrors, infoSchema, rulesSchema } from "./schemas";
+import { StepCategories, StepDocuments, StepInfo } from "./steps";
+import type { EventStatus, RegistrationState } from "./status";
+import type { CategoriesValues, InfoValues, RulesValues } from "./types";
+import { useAutosave, type SaveState } from "./use-autosave";
+
+const t = messages.events.wizard;
+type Step = 1 | 2 | 3;
+
+export interface WizardInitial {
+  info: InfoValues;
+  categories: CategoriesValues;
+  rules: RulesValues;
+  rulesVersion: number | null;
+}
+
+/** Gives rows created during a save their database id, matched by position in the list that was sent. */
+function attachIds<T extends { key: string; id?: string }>(current: T[], sent: T[], saved: { id: string }[]): T[] {
+  const byKey = new Map(sent.map((row, index) => [row.key, saved[index]?.id]));
+  return current.map((row) => (row.id ? row : { ...row, id: byKey.get(row.key) ?? row.id }));
+}
+
+const validator =
+  <T,>(schema: { safeParse: (v: T) => { success: true } | { success: false; error: import("zod").ZodError } }) =>
+  (value: T) => {
+    const result = schema.safeParse(value);
+    return result.success ? null : fieldErrors(result.error);
+  };
+
+/** Worst state wins: an error must never be hidden by another section that saved fine. */
+function overall(states: SaveState[]): SaveState {
+  for (const state of ["error", "invalid", "saving", "saved"] as const) if (states.includes(state)) return state;
+  return "idle";
+}
+
+function SaveIndicator({ state, failure }: { state: SaveState; failure?: string }) {
+  const bad = state === "invalid" || state === "error";
+  const Icon = state === "saving" ? Loader2 : bad ? AlertCircle : CheckCircle2;
+  return (
+    <p
+      role={bad ? "alert" : "status"}
+      aria-live={bad ? "assertive" : "polite"}
+      className={`flex items-center gap-2 text-sm ${bad ? "font-medium text-danger" : "text-muted"}`}
+    >
+      <Icon aria-hidden className={`size-4 shrink-0 ${state === "saving" ? "animate-spin" : ""}`} />
+      {state === "error" && failure ? failure : t.saveState[state]}
+    </p>
+  );
+}
+
+/** S20: three steps, automatic draft saving, live preview of the public page. */
+export function EventWizard({
+  eventId,
+  status,
+  registration,
+  initial,
+  initialStep,
+}: {
+  eventId: string;
+  status: EventStatus;
+  registration: RegistrationState;
+  initial: WizardInitial;
+  initialStep: Step;
+}) {
+  const router = useRouter();
+  const locked = status !== "draft";
+  const [step, setStep] = useState<Step>(initialStep);
+  const [info, setInfo] = useState(initial.info);
+  const [categories, setCategories] = useState(initial.categories);
+  const [rules, setRules] = useState(initial.rules);
+  const [rulesVersion, setRulesVersion] = useState(initial.rulesVersion);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+
+  const infoSave = useAutosave({
+    value: info,
+    validate: validator(infoSchema),
+    save: (value) => saveInfo(eventId, value),
+    onSaved: (data, sent) =>
+      setInfo((current) => ({ ...current, sessions: attachIds(current.sessions, sent.sessions, data.sessions) })),
+  });
+  const categoriesSave = useAutosave({
+    value: categories,
+    validate: validator(categoriesSchema),
+    save: (value) => saveCategories(eventId, value),
+    onSaved: (data, sent) =>
+      setCategories((current) => ({
+        ...current,
+        categories: attachIds(current.categories, sent.categories, data.categories),
+      })),
+  });
+  const rulesSave = useAutosave({
+    value: rules,
+    validate: validator(rulesSchema),
+    save: (value) => saveRules(eventId, value),
+    onSaved: (data) => setRulesVersion(data.version),
+  });
+
+  const state = overall([infoSave.state, categoriesSave.state, rulesSave.state]);
+  const failure = infoSave.failure ?? categoriesSave.failure ?? rulesSave.failure;
+  const dirty = infoSave.dirty || categoriesSave.dirty || rulesSave.dirty;
+
+  // Leaving the page with unsaved changes asks for confirmation (the browser shows its own text).
+  useEffect(() => {
+    if (!dirty && state !== "invalid") return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, state]);
+
+  const goTo = (next: Step) => {
+    setStep(next);
+    setBlocked(false);
+    window.history.replaceState(null, "", `?etape=${next}`);
+    window.scrollTo({ top: 0 });
+  };
+
+  /** Saves every section now. False when something is refused (the indicator says what to fix). */
+  async function flushAll(): Promise<boolean> {
+    const results = await Promise.all([infoSave.flush(), categoriesSave.flush(), rulesSave.flush()]);
+    return results.every(Boolean);
+  }
+
+  async function next() {
+    if (!(await flushAll())) return setBlocked(true);
+    if (step === 3) router.push(`/staff/evenements/${eventId}`);
+    else goTo((step + 1) as Step);
+  }
+
+  const model = useMemo(
+    () => previewFromValues(info, categories, rules, { status, registration }),
+    [info, categories, rules, status, registration],
+  );
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="flex min-w-0 flex-col gap-6">
+        <nav aria-label={t.stepLabel(step, 3)}>
+          <ol className="grid grid-cols-3 gap-2">
+            {t.steps.map((label, index) => {
+              const number = (index + 1) as Step;
+              const current = number === step;
+              return (
+                <li key={label}>
+                  <button
+                    type="button"
+                    onClick={() => goTo(number)}
+                    aria-current={current ? "step" : undefined}
+                    className={`flex min-h-14 w-full flex-col items-start gap-0.5 rounded-[14px] border-2 px-3 py-2 text-left text-sm ${
+                      current ? "border-royal bg-royal-bg font-bold" : "border-line"
+                    }`}
+                  >
+                    <span className="text-xs text-muted">{t.stepLabel(number, 3)}</span>
+                    <span className="leading-tight">{label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+
+        {locked && (
+          <p role="note" className="rounded-[14px] bg-warning-bg px-4 py-3 text-sm font-medium text-warning">
+            {t.lockedNotice}
+          </p>
+        )}
+
+        {step === 1 && <StepInfo values={info} onChange={setInfo} errors={infoSave.errors} locked={locked} />}
+        {step === 2 && (
+          <StepCategories values={categories} onChange={setCategories} errors={categoriesSave.errors} locked={locked} />
+        )}
+        {step === 3 && (
+          <StepDocuments
+            categories={categories}
+            rules={rules}
+            onCategories={setCategories}
+            onRules={setRules}
+            errors={{ categories: categoriesSave.errors, rules: rulesSave.errors }}
+            rulesVersion={rulesVersion}
+          />
+        )}
+
+        <div className="sticky bottom-0 -mx-4 flex flex-col gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur">
+          <SaveIndicator state={state} failure={failure} />
+          {blocked && (
+            <p role="alert" className="text-sm font-medium text-danger">
+              {t.saveState.invalid}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-3">
+            {step > 1 && (
+              <Button variant="secondary" onClick={() => goTo((step - 1) as Step)}>
+                {t.previous}
+              </Button>
+            )}
+            <Button onClick={() => void next()} loading={state === "saving"} className="grow sm:grow-0">
+              {step === 3 ? t.finish : t.next}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <aside aria-label={t.preview} className="min-w-0 lg:sticky lg:top-4 lg:self-start">
+        <div className="lg:hidden">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setPreviewOpen((open) => !open)}
+            aria-expanded={previewOpen}
+          >
+            {previewOpen ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
+            {previewOpen ? t.previewHide : t.previewToggle}
+          </Button>
+          {previewOpen && (
+            <div className="mt-3">
+              <EventPreview model={model} idPrefix="preview-mobile" />
+            </div>
+          )}
+        </div>
+        <div className="hidden lg:block">
+          <p className="h-sub mb-2 text-base">{t.preview}</p>
+          <EventPreview model={model} idPrefix="preview-desktop" />
+        </div>
+      </aside>
+    </div>
+  );
+}

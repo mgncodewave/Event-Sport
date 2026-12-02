@@ -14,6 +14,8 @@ const validServer = {
   EMAIL_PROVIDER: "mock",
   CRON_SECRET: "c".repeat(32),
   RATE_LIMIT_PEPPER: "p".repeat(32),
+  SEND_SMS_HOOK_SECRET: "v1,whsec_ZmFrZS1zZWNyZXQtZm9yLWxvY2FsLWRldi1vbmx5",
+  SESSION_ACTIVITY_SECRET: "a".repeat(32),
 };
 
 describe("env", () => {

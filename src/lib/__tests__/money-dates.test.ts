@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { formatFcfa, parseFcfa } from "@/lib/money";
-import { formatDay, formatDayTime, fromLibrevilleWallTime, isCalendarDate, librevilleDay } from "@/lib/dates";
+import {
+  formatDay,
+  formatDayTime,
+  fromLibrevilleWallTime,
+  isCalendarDate,
+  isWallTime,
+  librevilleDay,
+  toLibrevilleWallTime,
+} from "@/lib/dates";
 
 describe("formatFcfa (RG-07)", () => {
   it("formats with a narrow no-break space and FCFA", () => {
@@ -23,7 +31,8 @@ describe("parseFcfa", () => {
   ])("parses %s", (input, expected) => {
     expect(parseFcfa(input)).toBe(expected);
   });
-  it.each(["5000,50", "-5", "abc", ""])("rejects %s", (input) => {
+  // "5000.50" must never become 500 050 FCFA (a dot only groups digits by three).
+  it.each(["5000,50", "5000.50", "1.25", "12.34.567", "5.00", "-5", "abc", ""])("rejects %s", (input) => {
     expect(parseFcfa(input)).toBeNull();
   });
 });
@@ -47,5 +56,21 @@ describe("dates (Africa/Libreville)", () => {
     const instant = new Date("2026-12-05T08:00:00Z");
     expect(formatDay(instant)).toBe("samedi 5 décembre");
     expect(formatDayTime(instant)).toMatch(/^samedi 5 décembre (à )?09:00$/);
+  });
+});
+
+describe("wall time (Libreville)", () => {
+  it("round-trips wall time and instant", () => {
+    const instant = fromLibrevilleWallTime("2026-12-05T09:30");
+    expect(instant.toISOString()).toBe("2026-12-05T08:30:00.000Z");
+    expect(toLibrevilleWallTime(instant)).toBe("2026-12-05T09:30");
+    expect(toLibrevilleWallTime("2026-12-05T23:30:00Z")).toBe("2026-12-06T00:30");
+  });
+
+  it("rejects impossible wall times", () => {
+    expect(isWallTime("2026-12-05T09:30")).toBe(true);
+    for (const bad of ["2026-02-30T10:00", "2026-12-05T25:00", "2026-12-05", "05/12/2026 09:30", ""]) {
+      expect(isWallTime(bad)).toBe(false);
+    }
   });
 });

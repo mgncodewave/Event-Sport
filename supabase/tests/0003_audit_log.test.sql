@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(11);
 
 insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
-insert into public.profiles (id) values ('11111111-1111-1111-1111-111111111111');
+-- profile created by the auth trigger (P02)
 insert into public.organizations (id, name, slug) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Exemple Org', 'exemple-org');
 insert into public.members (organization_id, profile_id, role)
   values ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'platform_admin');
