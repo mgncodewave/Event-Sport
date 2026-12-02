@@ -1,7 +1,7 @@
 -- P03: saving the wizard steps (replace_event_sessions, replace_event_categories) in one transaction, under RLS.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(19);
 
 insert into auth.users (id, phone) values
   ('11111111-0000-0000-0000-000000000001', '24162100001'), -- manager of the organization
@@ -17,6 +17,13 @@ insert into public.events (id, organization_id, name, slug, sport) values
 
 select set_config('request.jwt.claims', '{"sub":"11111111-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
+
+-- The application creates an event with `insert ... returning id`: RETURNING also checks the SELECT policy on the
+-- new row, which must not depend on a second read of public.events (the row is invisible to that read).
+select lives_ok($$ insert into public.events (organization_id, name, slug, sport)
+  values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'Exemple A2', 'test-a2', 'Basketball') returning id, status $$,
+  'a manager creates an event with insert ... returning');
+select is((select status::text from public.events where slug = 'test-a2'), 'draft', 'the manager reads the new draft back');
 
 select is(jsonb_array_length(public.replace_event_sessions('eeeeeeee-0000-0000-0000-0000000000a1', $j$[
   {"name":"Samedi","starts_at":"2026-12-05T08:00:00+01:00","ends_at":"2026-12-05T17:00:00+01:00"},
@@ -62,6 +69,9 @@ select throws_ok($$ select public.replace_event_categories('eeeeeeee-0000-0000-0
   'another organization cannot clear the categories of an event');
 select throws_ok($$ select public.replace_event_sessions('eeeeeeee-0000-0000-0000-0000000000a1', '[]'::jsonb) $$, '42501', 'forbidden',
   'another organization cannot clear the sessions of an event');
+select throws_ok($$ insert into public.events (organization_id, name, slug, sport)
+  values ('aaaaaaaa-0000-0000-0000-0000000000a1', 'Exemple intrus', 'test-intrus', 'Football') returning id $$, '42501', null,
+  'a manager of another organization cannot create an event here, even with returning');
 reset role;
 select is((select count(*)::int from public.categories where event_id = 'eeeeeeee-0000-0000-0000-0000000000a1'), 1, 'nothing was removed');
 

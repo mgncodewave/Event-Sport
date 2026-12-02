@@ -22,6 +22,25 @@ async function shoot(page: Page, name: string, fullPage = true) {
   await page.screenshot({ path: `e2e-screens/${name}.png`, fullPage, scale: "css" });
 }
 
+/** After the create form is sent: the editor of the new draft opens, or the failure says what the page shows. */
+async function expectDraftOpened(page: Page): Promise<string> {
+  try {
+    await expect(page).toHaveURL(/\/staff\/evenements\/[0-9a-f-]{36}\/modifier/, { timeout: 20_000 });
+  } catch (error) {
+    const shown = await page
+      .locator("main")
+      .innerText({ timeout: 2_000 })
+      .catch(() => "(page unreadable)");
+    throw new Error(
+      `The draft was not created. Page ${page.url()} shows: ${shown.replace(/\s+/g, " ").slice(0, 400)}`,
+      {
+        cause: error,
+      },
+    );
+  }
+  return /evenements\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+}
+
 async function waitForDraftSaved(page: Page) {
   await expect(page.getByText(t.wizard.saveState.saved, { exact: true })).toBeVisible({ timeout: 15_000 });
 }
@@ -70,8 +89,7 @@ test.describe("P03 parcours avec Supabase @supabase", () => {
     await page.getByLabel(new RegExp(`^${t.create.sport}`)).fill("Football");
     await shoot(page, "03-nouvel-evenement");
     await page.getByRole("button", { name: t.create.submit }).click();
-    await expect(page).toHaveURL(/\/staff\/evenements\/[0-9a-f-]{36}\/modifier/);
-    const eventId = /evenements\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+    const eventId = await expectDraftOpened(page);
     await expect(page.getByLabel(new RegExp(`^${t.info.slug}`))).toHaveValue(slug);
 
     // A draft is invisible to the public (anonymous read of the API).
@@ -190,8 +208,7 @@ test.describe("P03 parcours avec Supabase @supabase", () => {
     await page.getByLabel(new RegExp(`^${t.create.name}`)).fill(`Exemple : Brouillon privé ${Date.now()}`);
     await page.getByLabel(new RegExp(`^${t.create.sport}`)).fill("Basketball");
     await page.getByRole("button", { name: t.create.submit }).click();
-    await expect(page).toHaveURL(/\/staff\/evenements\/[0-9a-f-]{36}\/modifier/);
-    const eventId = /evenements\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+    const eventId = await expectDraftOpened(page);
 
     // Someone who manages only the seeded event 1.
     const other = await createStaff("event_manager", { eventId: SEED_EVENT_ID });
