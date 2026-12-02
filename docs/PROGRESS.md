@@ -51,7 +51,7 @@ P03 à P12. Écran de régénération des codes de secours et gestion des agents
 
 ## Points bloquants
 
-- Pas de Docker dans l'environnement de développement : les parcours avec Supabase sont vérifiés par la CI GitHub (D-022, D-024).
+- Pas de Docker dans l'environnement de développement : les parcours avec Supabase sont vérifiés par la CI GitHub (D-022, D-024). Vérifié le 02/12/2026 : le job `e2e-supabase` est vert (SMS par crochet signé, profil, ajout d'un enfant, refus d'un majeur).
 - Paiement réel bloqué tant que la société n'est pas formalisée et l'agrégateur non choisi : le MVP se construit sur le `MockProvider`.
 - Canaux de contact officiels provisoires (Gmail) à remplacer avant production.
 
