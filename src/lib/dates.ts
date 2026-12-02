@@ -1,0 +1,102 @@
+/**
+ * Dates are stored in UTC (timestamptz) and displayed in Africa/Libreville.
+ * Never rely on the browser or server time zone: every conversion names the zone explicitly.
+ */
+export const APP_TIME_ZONE = "Africa/Libreville";
+
+/** Calendar date without time zone, "YYYY-MM-DD". */
+export type CalendarDate = string & { readonly __brand: "CalendarDate" };
+
+const CALENDAR_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+export function isCalendarDate(value: string): value is CalendarDate {
+  const match = CALENDAR_DATE.exec(value);
+  if (!match) return false;
+  const [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const probe = new Date(Date.UTC(y, m - 1, d));
+  return probe.getUTCFullYear() === y && probe.getUTCMonth() === m - 1 && probe.getUTCDate() === d;
+}
+
+export function toCalendarDate(value: string): CalendarDate {
+  if (!isCalendarDate(value)) throw new RangeError(`Invalid calendar date: ${value}`);
+  return value;
+}
+
+export function splitCalendarDate(value: CalendarDate): { year: number; month: number; day: number } {
+  const [year, month, day] = value.split("-").map(Number) as [number, number, number];
+  return { year, month, day };
+}
+
+function partsIn(instant: Date, timeZone: string) {
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+  const parts = Object.fromEntries(formatter.formatToParts(instant).map((p) => [p.type, p.value]));
+  return {
+    year: Number(parts.year),
+    month: Number(parts.month),
+    day: Number(parts.day),
+    hour: Number(parts.hour),
+    minute: Number(parts.minute),
+    second: Number(parts.second),
+  };
+}
+
+/** Calendar day of an instant in Libreville. */
+export function librevilleDay(instant: Date): CalendarDate {
+  const p = partsIn(instant, APP_TIME_ZONE);
+  return toCalendarDate(`${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`);
+}
+
+/** Offset (ms) of a zone at a given instant, computed from Intl (no hard-coded UTC+1). */
+function zoneOffsetMs(instant: Date, timeZone: string): number {
+  const p = partsIn(instant, timeZone);
+  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  return asUtc - Math.floor(instant.getTime() / 1000) * 1000;
+}
+
+/**
+ * Converts a Libreville wall-clock time ("2026-12-05T09:00") to a UTC instant.
+ * Used for event opening and closing times entered by organizers (RG-06).
+ */
+export function fromLibrevilleWallTime(value: string): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);
+  if (!match) throw new RangeError(`Invalid wall time: ${value}`);
+  const [, y, mo, d, h, mi, s] = match;
+  const naiveUtc = Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s ?? 0));
+  const offset = zoneOffsetMs(new Date(naiveUtc), APP_TIME_ZONE);
+  return new Date(naiveUtc - offset);
+}
+
+const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: APP_TIME_ZONE,
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
+const dateTimeFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: APP_TIME_ZONE,
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** "samedi 5 décembre" (charte). */
+export function formatDay(instant: Date): string {
+  return dateFormatter.format(instant);
+}
+
+/** "samedi 5 décembre à 09:00". */
+export function formatDayTime(instant: Date): string {
+  return dateTimeFormatter.format(instant);
+}

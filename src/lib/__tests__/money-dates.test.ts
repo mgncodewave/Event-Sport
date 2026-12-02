@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { formatFcfa, parseFcfa } from "@/lib/money";
+import { formatDay, formatDayTime, fromLibrevilleWallTime, isCalendarDate, librevilleDay } from "@/lib/dates";
+
+describe("formatFcfa (RG-07)", () => {
+  it("formats with a narrow no-break space and FCFA", () => {
+    expect(formatFcfa(5000)).toBe("5 000 FCFA");
+    expect(formatFcfa(1250000)).toBe("1 250 000 FCFA");
+    expect(formatFcfa(0)).toBe("0 FCFA");
+    expect(formatFcfa(-500)).toBe("-500 FCFA");
+  });
+  it("refuses decimals", () => {
+    expect(() => formatFcfa(5000.5)).toThrow(RangeError);
+  });
+});
+
+describe("parseFcfa", () => {
+  it.each([
+    ["5 000", 5000],
+    ["5000 FCFA", 5000],
+    ["5.000", 5000],
+    ["5 000", 5000],
+  ])("parses %s", (input, expected) => {
+    expect(parseFcfa(input)).toBe(expected);
+  });
+  it.each(["5000,50", "-5", "abc", ""])("rejects %s", (input) => {
+    expect(parseFcfa(input)).toBeNull();
+  });
+});
+
+describe("dates (Africa/Libreville)", () => {
+  it("validates calendar dates", () => {
+    expect(isCalendarDate("2028-02-29")).toBe(true);
+    expect(isCalendarDate("2026-02-29")).toBe(false);
+    expect(isCalendarDate("2026-13-01")).toBe(false);
+  });
+
+  it("converts a Libreville wall time to UTC (UTC+1)", () => {
+    expect(fromLibrevilleWallTime("2026-12-05T09:00").toISOString()).toBe("2026-12-05T08:00:00.000Z");
+  });
+
+  it("gives the Libreville calendar day of an instant near midnight UTC", () => {
+    expect(librevilleDay(new Date("2026-12-04T23:30:00Z"))).toBe("2026-12-05");
+  });
+
+  it("formats in French with the Libreville zone", () => {
+    const instant = new Date("2026-12-05T08:00:00Z");
+    expect(formatDay(instant)).toBe("samedi 5 décembre");
+    expect(formatDayTime(instant)).toMatch(/^samedi 5 décembre (à )?09:00$/);
+  });
+});
