@@ -60,3 +60,66 @@ Hiérarchie en cas de conflit : 09 (sécurité) > 08 (conformité) > 01 (fonctio
 - **Contexte** : doc 02 propose un index unique `(participant_id, categorie_id)`, RG-03 exige l'unicité par participant, **événement et session**.
 - **Décision** : `event_id` dénormalisé dans `registrations` (cohérence garantie par contrainte) et index unique partiel `(participant_id, event_id, event_session_id)` hors statuts `expired`, `abandoned`, `cancelled`, `refunded` (`rejected` reste actif : le participant redépose). Quand l'événement n'a qu'une session, `event_session_id` pointe sur la session unique créée automatiquement.
 - **Raison** : RG-03 prévaut ; l'index du doc 02 laisserait un participant s'inscrire deux fois au même événement dans deux catégories.
+
+---
+
+## Validation de l'ARRÊT 00 (02/12/2026)
+
+Richard a donné son feu vert : les propositions de `PLAN.md` §3.1 sont **appliquées**. D-005, D-006 et D-010 passent de *Proposée* à *Prise*, avec leurs valeurs par défaut, qui restent des paramètres. Les questions Q1 à Q20 seront posées une à une quand elles deviendront bloquantes.
+
+### D-014 · 02/12/2026 · Propositions appliquées (PLAN §3.1) · Prise
+| Point | Décision appliquée |
+|---|---|
+| 2 | Documents déposables dès le brouillon ; la transition vers `documents_review` exige `paid`. S11 avant S07, avec « Déposer plus tard ». |
+| 3 | Modèle multi-sessions dès P03 ; un événement à session unique crée sa session automatiquement. Le mode d'inscription (par session ou pour l'ensemble) devient un paramètre `events.registration_scope` (`per_session` \| `all_sessions`, défaut `all_sessions`). |
+| 5 | `quota >= 0`. |
+| 6 | Statut `abandoned` ajouté. |
+| 7 | Transition `reserved_cash → expired` ; durée `events.cash_hold_hours` (défaut 48, plafonnée à la clôture). |
+| 8 | Mode de paiement `free` ; `draft → paid` atomique si le prix calculé vaut 0. |
+| 9 | `mismatch` est un statut de paiement ; l'inscription reste `pending_payment` sans expiration tant que Finance n'a pas tranché. |
+| 15 | Clé de la liste d'accueil : PBKDF2 (PIN + secret de session reçu avec le manifeste). |
+| 16 | Bris de glace : motif, double approbation (gérant), durée 1 h, alerte. |
+| 17 | Finance lit les seules entrées financières du journal d'audit. |
+| 18 | Table `incidents` minimale en MVP. |
+| 19 | État complet : bouton « Me prévenir » (intérêt enregistré, sans promesse) ; liste d'attente réelle en V1. |
+| 20 | Consentement promotionnel recueilli dès S05, désinscription en un geste. |
+| 21 | Page de santé technique simple en P11. |
+| 22 | Seed des 58 risques du document 05. |
+| 23 | Codes de connexion par SMS seulement en MVP. |
+| 24 | Anonymisation des données d'inscription à 24 mois : tâche ajoutée en P12. |
+| 25 | Fonctions `security definer` : `set search_path = ''`, noms qualifiés, contrôle explicite de l'appelant. |
+| 26 | Canaux de contact officiels en configuration (`src/config/contact.ts`), jamais en dur dans les composants. |
+
+### D-013 · 02/12/2026 · Patron RLS · Prise
+1. **Refus par défaut.** Chaque table du schéma `public` (et `private`) a `enable row level security`. On n'utilise pas `force row level security` : le propriétaire des tables n'est jamais utilisé par l'application, et les fonctions `security definer` qu'il possède sont justement le contournement explicite et contrôlé (écriture d'audit, réservation, transitions). `revoke all` est fait pour `anon` et `authenticated`, puis seuls les privilèges nécessaires sont rendus (`grant select …`).
+2. **Une politique par commande et par rôle Postgres** (`to authenticated`, `to anon`), jamais `using (true)` hors lecture publique explicite.
+3. **Prédicats factorisés** dans des fonctions `stable security definer set search_path = ''` du schéma `private` (non exposé par l'API) : `private.has_org_role(org, roles[])`, `private.is_event_staff(event, roles[])`, `private.is_platform_admin()`, `private.is_aal2()`. Le rôle `authenticated` n'a que le droit `execute` sur ces fonctions, et ne peut ni lire ni modifier le schéma `private`. Elles sont appelées sous la forme `(select private.fn(...))` pour que Postgres les évalue une seule fois par requête.
+4. **Personnel = `aal2`.** Toute politique qui ouvre un droit de personnel combine le rôle **et** `private.is_aal2()`.
+5. **Écritures sensibles par fonctions.** Les transitions d'état, les réservations et l'audit passent par des fonctions `security definer` qui revérifient l'appelant ; les tables concernées n'accordent pas `update` direct.
+6. **Tests.** Chaque table a un test pgTAP par rôle (lecture, écriture, suppression) ; un test global vérifie qu'aucune table de `public` n'est sans RLS.
+
+## Décisions de la phase P01
+
+### D-015 · 02/12/2026 · CSP à nonce et pages statiques · Prise (à revoir en P04)
+La CSP utilise un nonce par requête et `'strict-dynamic'` (doc 09 §7.2). Next.js n'applique le nonce qu'aux pages rendues à la demande ; les pages prérendues (accueil, futures pages vitrine) n'en reçoivent pas. La CSP est donc envoyée en **mode rapport seulement** pendant R1 (`CSP_MODE=enforce` pour l'appliquer). En P04, choisir entre : rendre la vitrine dynamique (nonce partout, un peu plus de charge serveur) ou activer l'intégrité des sous-ressources (SRI, expérimentale dans Next 16) pour garder les pages statiques. Recommandation : SRI si elle est stable à ce moment, sinon rendu dynamique. La CSP passe en `enforce` avant la fin de P04.
+
+### D-016 · 02/12/2026 · Textes de `/styleguide` en dur · Prise
+`/styleguide` est une page interne (non indexée, 404 en production). Ses textes de démonstration restent en dur dans la page au lieu de `src/messages/fr.ts`. Tous les écrans du produit passent par `fr.ts`.
+
+### D-017 · 02/12/2026 · Police Poppins · Prise
+Quatre fichiers servis localement (`next/font/local`) : Regular, Medium, Bold et Bold Italic (le Bold Italic porte les titres de la maquette). Aucun appel à Google Fonts : pas de dépendance réseau tierce et pas de fuite d'adresse IP.
+
+### D-018 · 02/12/2026 · Anniversaire un 29 février · Prise
+Une personne née un 29 février atteint son âge le **1er mars** les années non bissextiles. Même règle en TypeScript (`src/lib/age.ts`) et en SQL (`private.age_at`), vérifiée par les mêmes cas de test (`src/lib/age.cases.ts` et `supabase/tests/0002_age.sql`).
+
+### D-019 · 02/12/2026 · Table `members` créée en P01 · Prise
+Les fonctions de rôle (`current_roles`, `has_org_role`, `is_event_staff`) ont besoin des attributions de rôles : la table `members` est créée en P01 et sera complétée en P02. Tant que `events` n'existe pas, `is_event_staff` reçoit l'organisation en paramètre ; P03 ajoute une version qui la déduit de l'événement.
+
+### D-020 · 02/12/2026 · Vert du texte sur fond vert clair · Prise
+Le vert de marque `#00873A` n'atteint que 4,1:1 sur le fond `#E8F5EC` (axe le signale). Ajout du jeton `green-ink` `#006B2E` (6:1) pour le texte des badges « validé ». Le vert de marque reste utilisé pour les aplats et les icônes.
+
+### D-021 · 02/12/2026 · Cibles tactiles des cases à cocher · Prise
+Les cases et boutons radio dessinent un carré de 24 px ; la cible tactile est toute la ligne étiquetée (au moins 44 px de haut), ce que vérifie le test e2e.
+
+### D-022 · 02/12/2026 · Tests de base sans Docker · Prise
+Le conteneur de développement n'a pas Docker. Les tests pgTAP tournent sur un PostgreSQL 16 local avec une couche de compatibilité Supabase (`scripts/db-test-local.sh`). La CI GitHub utilise le vrai Supabase local (`supabase start`, `supabase test db`), qui reste la référence.

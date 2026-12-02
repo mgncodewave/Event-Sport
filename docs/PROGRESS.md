@@ -1,14 +1,14 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 2 décembre 2026 (fin de la phase 00, lancement).
-Phase en cours : **00 terminée, en attente de validation de Richard (ARRÊT 00)**. Prochaine phase : P01 Fondations.
+Dernière mise à jour : 2 décembre 2026 (fin de P01).
+Phase en cours : **P01 terminée, en attente de validation de Richard (ARRÊT P01)**. Prochaine phase : P02 Comptes, authentification, rôles.
 
 ## Tableau des phases
 
 | Phase | Contenu | Release | Statut | Date | Points ouverts |
 |---|---|---|---|---|---|
-| 00 | Lancement : lecture, plan, décisions | — | Terminé (ARRÊT) | 02/12/2026 | Questions Q1 à Q20 de `PLAN.md` section 3 |
-| P01 | Fondations (projet, design system, base, audit, en-têtes, CI) | R1 | À faire | | Dépôt GitHub, Supabase local ou projet de dev (Q16, Q17) |
+| 00 | Lancement : lecture, plan, décisions | — | Validé | 02/12/2026 | Propositions appliquées (D-014) |
+| P01 | Fondations (projet, design system, base, audit, en-têtes, CI) | R1 | Terminé (ARRÊT) | 02/12/2026 | Dépôt GitHub à créer (Q16) ; CI non encore exécutée sur GitHub |
 | P02 | Comptes, authentification, rôles | R1 | À faire | | Fournisseur SMS (mock en attendant), préfixes diaspora (Q12) |
 | P03 | Événements, back-office de création (S20) | R1 | À faire | | Multi-sessions Weekend Cup (Q3) |
 | P04 | Vitrine publique (S01 à S03) | R1 | À faire | | Photos, logos partenaires, textes réels |
@@ -23,22 +23,34 @@ Phase en cours : **00 terminée, en attente de validation de Richard (ARRÊT 00)
 
 ## Fait
 
-- Dépôt initialisé : `CLAUDE.md`, documents de conception dans `docs/conception/`, maquette dans `docs/maquette/`, prompts découpés dans `docs/prompts/`.
-- Lecture des documents 01, 02, 03 (design system, écrans), 05 (structure), 07, 08 (sections 2 à 6), 09 (sections 1, 5, 6, 7.3 à 8.2).
-- `docs/DECISIONS.md` (12 décisions initiales) et `docs/PLAN.md` (découpage, 26 incohérences, 20 questions).
+### Phase 00
+- Dépôt initialisé, documents de conception, maquette et prompts dans `docs/`. `DECISIONS.md` et `PLAN.md`.
+
+### Phase P01
+- Next.js 16.4, React 19.3, TypeScript strict, Tailwind 4.3, pnpm 10 (versions exactes, `.npmrc` `save-exact`).
+- Environnement validé par Zod au démarrage (`src/lib/env.ts`), erreurs d'API uniformes (`src/lib/errors.ts`, `src/lib/api/handler.ts`), journal structuré qui masque les données personnelles (`src/lib/log.ts`), textes dans `src/messages/fr.ts`.
+- Utilitaires `money` (FCFA entiers), `dates` (Africa/Libreville), `age` (deux modes, 29 février), `rate-limit` (mémoire et base) : 51 tests Vitest.
+- Design system : jetons Tailwind, Poppins locale, composants (bouton, champ, cases, radio, liste, badge de statut, tableau en cartes sur mobile, fenêtre, onglets, notification, squelette, état vide). Page `/styleguide`.
+- Base : migration `20261202150000_foundations.sql` (organisations, profils, membres, `audit_log` en écriture seule, limitation de débit, `age_at`) avec le patron RLS D-013 : 46 assertions pgTAP.
+- En-têtes de sécurité et CSP à nonce (`src/proxy.ts`), CSP en rapport seulement (D-015).
+- Playwright (Android 360 px, ordinateur, 3G ralentie) + axe : 14 tests verts.
+- CI GitHub Actions (`.github/workflows/ci.yml`) : format, typecheck, lint, tests, build, e2e, migrations + pgTAP, gitleaks, audit des dépendances. Dependabot.
+- `docs/DEPLOIEMENT.md` et `vercel.json` (région Paris). Aucun déploiement exécuté.
+- Page d'accueil provisoire avec le logo Sporting 241.
 
 ## Reste à faire
 
-Tout le développement (P01 à P12). Aucun code applicatif n'a été écrit, conformément au prompt 00.
+P02 à P12.
 
 ## Points bloquants
 
-- Aucun bloquant pour démarrer P01 à P06 (R1).
-- Paiement réel bloqué tant que la société n'est pas formalisée (RCCM, NIF) et l'agrégateur non choisi : le MVP se construit sur le `MockProvider`.
+- Pas de dépôt GitHub : la CI est écrite mais n'a pas encore tourné ; `supabase db reset` (Docker) n'a pas pu être lancé ici, les migrations sont vérifiées par le banc PostgreSQL local (D-022).
+- Paiement réel bloqué tant que la société n'est pas formalisée et l'agrégateur non choisi : le MVP se construit sur le `MockProvider`.
+- Canaux de contact officiels provisoires (Gmail) à remplacer avant production.
 
 ## Questions pour Richard
 
-Voir `docs/PLAN.md`, section 3. Les cinq plus urgentes : Q1 (définition de l'âge), Q3 (multi-sessions pour la Weekend Cup), Q4 (documents avant ou après paiement), Q16 (dépôt GitHub), Q17 (Docker ou projet Supabase de développement).
+Voir `docs/PLAN.md`, section 3. Prochaine question bloquante : Q16 (dépôt GitHub).
 
 ## Commandes pour reprendre
 
@@ -46,4 +58,4 @@ Voir `docs/PLAN.md`, section 3. Les cinq plus urgentes : Q1 (définition de l'â
 claude
 > Lis docs/prompts/X3_Reprise_de_session.md et exécute-le.
 ```
-Après validation de l'ARRÊT 00 : `> Lis docs/prompts/P01_Fondations.md et exécute-le.`
+Après validation de l'ARRÊT P01 : `> Lis docs/prompts/P02_Comptes_et_roles.md et exécute-le.`
