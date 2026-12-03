@@ -13,7 +13,8 @@ export interface StaffAccount {
   password: string;
 }
 
-function adminClient() {
+/** Service-role client of the LOCAL stack (refuses any other address). Shared by the helpers that prepare data. */
+export function adminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key || !/^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) {
