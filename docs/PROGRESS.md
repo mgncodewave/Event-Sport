@@ -70,9 +70,16 @@ Phase en cours : **P05 codée, en attente de validation de Richard (ARRÊT P05)*
 - Tests : pgTAP 125 assertions pour P05 (matrice complète des statuts, T05, T07, RG-02, RG-03, RG-04, limitation, rangement, nouvelle version du règlement, changement de catégorie) ; **200 connexions simultanées pour 20 places** (`scripts/db/concurrency-test.sh`, aussi dans la CI : exactement 20, contrôle négatif sans verrou : 53) ; 235 unitaires ; e2e `@supabase` à 360 px : adulte, parent et enfant, accès croisé refusé, délai dépassé (deux voies), catégorie qui se remplit pendant que le formulaire est ouvert, réponse perdue, **200 comptes réels via l'API HTTP** et refus T05/T07 côté API. Audit visuel de huit états à cinq largeurs, axe et contrôle de débordement sans défaut.
 - Limites (D-071) : paiement, événements gratuits et documents arrivent avec P07 et P06 ; événements privés non ouverts ; lecture par le personnel avec P06 et P11.
 
+### Phase P06
+- Migrations `20261206090000_documents.sql` (table `documents`, bucket privé sans politique, journal de consultation en ajout seul, rapports de suppression, `start_document_upload`, `finalize_document_upload`, `review_document`, file et dossier de vérification, accord de lecture avec quota, suppression à J+30, escalade à trois refus) et `20261206100000_consent_texts_version.sql` (version des textes de consentement). D-074 à D-082.
+- Serveur : `/api/documents/upload-url`, `/finalize`, `/{id}/view`, tâche quotidienne `/api/cron/documents` ; contrôle du fichier (type réel, JPEG réencodé sans métadonnées, PDF reconstruit), filigrane nominatif, liens signés de 5 minutes.
+- Écrans : **S11** dépôt (photo directe ou fichier, compression, reprise après coupure, états, motif de refus) et ligne « Documents » du dossier d'inscription ; **S13** file de vérification (filtres, escalade, choix de l'événement) ; **S14** dossier (document avec zoom et rotation, données saisies à côté, contrôles à cocher, comparaison de la date lue, valider, refuser avec motif, raccourcis clavier). Audit visuel aux cinq largeurs, axe et débordement sans défaut.
+- Tests : pgTAP 123 assertions pour P06 (492 sur 12 fichiers) ; 314 unitaires dont la matrice des règles de vérification ; e2e `@supabase` en 5 scénarios (dépôt, file, validation chronométrée ; refus, nouveau dépôt, escalade ; T14 six refus journalisés ; T13 faux fichiers et métadonnées ; T36 suppression et rapport). **Ces e2e n'ont pas encore tourné** : la CI est leur première exécution.
+- Reste pour clore P06 : première exécution CI, revue de sécurité X1 (périmètre R1), démonstration à Richard. Textes juridiques provisoires (D-081).
+
 ## Reste à faire
 
-P06 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
+P07 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
 
 ## Points bloquants
 
