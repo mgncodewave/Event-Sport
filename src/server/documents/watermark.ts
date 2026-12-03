@@ -131,14 +131,27 @@ export async function watermarkImage(image: Uint8Array, text: string): Promise<U
   return new Uint8Array(marked);
 }
 
+/** Most copies of the text drawn on one page: a normal page takes about 200, a freak one is spaced out (X1-06). */
+export const MAX_STAMPS_PER_PAGE = 2000;
+
 export async function watermarkPdf(pdf: Uint8Array, text: string): Promise<Uint8Array> {
   const doc = await PDFDocument.load(pdf, { updateMetadata: false });
   const font = await doc.embedFont(StandardFonts.HelveticaBold);
   for (const page of doc.getPages()) {
     const { width, height } = page.getSize();
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+      throw new Error("watermark_unreadable_page");
+    }
     const size = Math.max(10, Math.min(width, height) / 38);
-    const stepX = font.widthOfTextAtSize(text, size) + size * 3;
-    const stepY = size * 5;
+    const baseX = font.widthOfTextAtSize(text, size) + size * 3;
+    const baseY = size * 5;
+    // The loops below cover 3 widths by 3 heights; the bigger the page, the wider the spacing, never the work.
+    const crowding = Math.max(
+      1,
+      Math.sqrt((((3 * width) / baseX + 1) * ((3 * height) / baseY + 1)) / MAX_STAMPS_PER_PAGE),
+    );
+    const stepX = baseX * crowding;
+    const stepY = baseY * crowding;
     let row = 0;
     for (let y = -height; y <= height * 2; y += stepY, row++) {
       for (let x = -width + (row % 2 ? stepX / 2 : 0); x <= width * 2; x += stepX) {

@@ -1069,6 +1069,7 @@ export const messages = {
       pdf_encrypted: "Ce PDF est protégé par un mot de passe. Prends plutôt le document en photo.",
       pdf_active: "Ce PDF contient des éléments actifs que nous n’acceptons pas. Prends plutôt le document en photo.",
       pdf_pages: "Ce PDF a trop de pages (5 au maximum). Prends plutôt le document en photo.",
+      pdf_page_size: "Les pages de ce PDF ont des dimensions anormales. Prends plutôt le document en photo.",
       infected: "Ce fichier a été refusé par le contrôle de sécurité. Envoie un autre fichier.",
     },
     errors: {

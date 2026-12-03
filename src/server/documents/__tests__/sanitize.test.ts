@@ -158,6 +158,31 @@ describe("PDF: kept only when short, readable and without anything active (T13)"
     expect(await refusalOf(text("%PDF-1.4 this is not a document"))).toBe("pdf_invalid");
   });
 
+  it("refuses a PDF whose page is absurdly large: it costs nothing to send and a lot to open (X1-06)", async () => {
+    const page = async (width: number, height: number) => {
+      const pdf = await PDFDocument.create();
+      pdf.addPage([width, height]);
+      return pdf.save();
+    };
+    const started = performance.now();
+    expect(await refusalOf(await page(100, 100_000))).toBe("pdf_page_size");
+    expect(await refusalOf(await page(1_000_000, 100))).toBe("pdf_page_size");
+    expect(await refusalOf(await page(14_401, 600))).toBe("pdf_page_size");
+    expect(performance.now() - started, "refused at once, nothing is drawn").toBeLessThan(2000);
+    expect(await refusalOf(await page(0.5, 600))).toBe("pdf_invalid");
+  });
+
+  it("keeps the largest page the PDF specification allows (200 inches), and a normal A4", async () => {
+    for (const [width, height] of [
+      [14_400, 14_400],
+      [595, 842],
+    ] as const) {
+      const pdf = await PDFDocument.create();
+      pdf.addPage([width, height]);
+      expect(await refusalOf(await pdf.save())).toBeNull();
+    }
+  });
+
   it("leaves the links and buttons of the original behind", async () => {
     const original = await pdfWithLink();
     expect(Buffer.from(original).includes("exemple.invalid")).toBe(true);

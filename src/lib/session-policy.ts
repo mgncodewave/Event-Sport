@@ -60,6 +60,19 @@ export function checkSession(
   return { ok: true };
 }
 
+/**
+ * The last activity to judge a session by. A role with an inactivity limit never gets "unknown means fine": without a
+ * readable signed cookie the session counts as idle since it was opened (X1-05). A role without limit needs none.
+ */
+export function effectiveLastActivity(
+  rule: SessionRule,
+  cookieActivity: number | null,
+  authenticatedAt: number,
+): number | null {
+  if (rule.idleSeconds === null) return null;
+  return cookieActivity ?? authenticatedAt;
+}
+
 /** Recent authentication required for critical actions (refund, role change): 5 minutes. */
 export const REAUTH_WINDOW_SECONDS = 5 * 60;
 

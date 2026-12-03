@@ -10,6 +10,7 @@ export type RefusalReason =
   | "pdf_encrypted"
   | "pdf_active"
   | "pdf_pages"
+  | "pdf_page_size"
   | "infected";
 
 export class DocumentRefusal extends Error {

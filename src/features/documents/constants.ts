@@ -34,6 +34,8 @@ export const TARGET_UPLOAD_BYTES = 400 * 1024;
 export const COMPRESS_MAX_SIDE = 1800;
 
 export const PDF_MAX_PAGES = 5;
+/** Longest side of a PDF page we keep, in points: 200 inches, the limit of the PDF 1.7 specification (X1-06). */
+export const PDF_MAX_SIDE_POINTS = 14_400;
 export const IMAGE_MAX_SIDE = 2400;
 export const IMAGE_MIN_SIDE = 300;
 export const IMAGE_MAX_PIXELS = 40_000_000;

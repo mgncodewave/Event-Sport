@@ -1,8 +1,23 @@
+import { inflateSync } from "node:zlib";
 import { PDFDocument } from "pdf-lib";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { cleanPdf, jpegWithExif } from "./fixtures";
-import { textPath, watermarkImage, watermarkPdf, watermarkSvg, watermarkText } from "../watermark";
+import { MAX_STAMPS_PER_PAGE, textPath, watermarkImage, watermarkPdf, watermarkSvg, watermarkText } from "../watermark";
+
+/** Number of copies of the text drawn in a PDF: the page content is deflated, so each stream is opened and its `Tj` counted. */
+function countStamps(pdf: Uint8Array): number {
+  const raw = Buffer.from(pdf).toString("latin1");
+  let total = 0;
+  for (const match of raw.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
+    try {
+      total += (inflateSync(Buffer.from(match[1]!, "latin1")).toString("latin1").match(/Tj/g) ?? []).length;
+    } catch {
+      /* not a deflated content stream (font, metadata) */
+    }
+  }
+  return total;
+}
 
 const AT = new Date("2026-12-03T08:41:00Z"); // 09:41 in Libreville (UTC+1)
 
@@ -64,5 +79,28 @@ describe("the document leaves the server marked", () => {
     const marked = await watermarkPdf(original, "TEST - 2026-12-03 09:41");
     expect((await PDFDocument.load(marked)).getPageCount()).toBe(2);
     expect(marked.length).toBeGreaterThan(original.length + 500);
+  });
+
+  it("keeps a normal page fully tiled (no thinning for an A4)", async () => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage([595, 842]);
+    const stamps = countStamps(await watermarkPdf(await pdf.save(), watermarkText("Vérificateur Exemple", AT)));
+    expect(stamps).toBeGreaterThan(100);
+    expect(stamps).toBeLessThan(MAX_STAMPS_PER_PAGE);
+  });
+
+  it("does not grow with the size of a page that was stored before the size limit existed (X1-06)", async () => {
+    for (const [width, height] of [
+      [100, 100_000],
+      [1_000_000, 100],
+    ] as const) {
+      const pdf = await PDFDocument.create();
+      pdf.addPage([width, height]);
+      const started = performance.now();
+      const marked = await watermarkPdf(await pdf.save(), watermarkText("Vérificateur Exemple", AT));
+      const stamps = countStamps(marked);
+      expect(stamps, `${width} x ${height}`).toBeLessThanOrEqual(MAX_STAMPS_PER_PAGE * 2);
+      expect(performance.now() - started, `${width} x ${height}`).toBeLessThan(5000);
+    }
   });
 });

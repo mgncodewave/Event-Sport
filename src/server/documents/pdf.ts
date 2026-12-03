@@ -1,5 +1,5 @@
 import { PDFDict, PDFDocument, PDFName, PDFStream } from "pdf-lib";
-import { PDF_MAX_PAGES } from "@/features/documents/constants";
+import { PDF_MAX_PAGES, PDF_MAX_SIDE_POINTS } from "@/features/documents/constants";
 import { DocumentRefusal } from "./refusal";
 
 /** Names that make a PDF do something on its own. Written in the file as `/JavaScript`, or hidden as `/Java#53cript`. */
@@ -78,6 +78,14 @@ export async function sanitizePdf(bytes: Uint8Array): Promise<{ bytes: Uint8Arra
   if (hasActiveObjects(source)) throw new DocumentRefusal("pdf_active");
   if (pageCount < 1) throw new DocumentRefusal("pdf_invalid");
   if (pageCount > PDF_MAX_PAGES) throw new DocumentRefusal("pdf_pages");
+  // A page of a million points costs nothing to store but a lot to draw on at every opening (X1-06).
+  for (const page of source.getPages()) {
+    const { width, height } = page.getSize();
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1) {
+      throw new DocumentRefusal("pdf_invalid");
+    }
+    if (width > PDF_MAX_SIDE_POINTS || height > PDF_MAX_SIDE_POINTS) throw new DocumentRefusal("pdf_page_size");
+  }
 
   try {
     // Cut the links, buttons and page actions off BEFORE copying: what is copied is everything the page points to,
