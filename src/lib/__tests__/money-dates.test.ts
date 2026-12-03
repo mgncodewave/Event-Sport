@@ -5,6 +5,7 @@ import {
   daysUntil,
   formatDay,
   formatDayTime,
+  formatTime,
   fromLibrevilleWallTime,
   isCalendarDate,
   isWallTime,
@@ -87,5 +88,12 @@ describe("wall time (Libreville)", () => {
     for (const bad of ["2026-02-30T10:00", "2026-12-05T25:00", "2026-12-05", "05/12/2026 09:30", ""]) {
       expect(isWallTime(bad)).toBe(false);
     }
+  });
+});
+
+describe("formatTime", () => {
+  it("shows the Libreville wall time, whatever the machine time zone", () => {
+    expect(formatTime(new Date("2026-12-05T08:00:00Z"))).toBe("09:00");
+    expect(formatTime(new Date("2026-12-05T23:30:00Z"))).toBe("00:30");
   });
 });

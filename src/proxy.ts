@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { ACTIVITY_COOKIE, readActivity, signActivity } from "@/lib/activity-cookie";
-import { buildCsp, cspHeaderName, generateNonce, staticSecurityHeaders, type CspMode } from "@/lib/security-headers";
+import { buildCsp, cspHeaderName, generateNonce, resolveCspMode, staticSecurityHeaders } from "@/lib/security-headers";
 import { checkSession, strictestRule } from "@/lib/session-policy";
 import type { Database } from "@/lib/supabase/database.types";
 import { authenticatedAt, isAal2, type VerifiedClaims } from "@/server/auth/claims";
@@ -16,7 +16,7 @@ import { isStaffPath, STAFF_LOGIN_PATH } from "@/server/auth/staff-paths";
  */
 export async function proxy(request: NextRequest) {
   const dev = process.env.NODE_ENV === "development";
-  const mode: CspMode = process.env.CSP_MODE === "enforce" ? "enforce" : "report-only";
+  const mode = resolveCspMode(process.env.CSP_MODE, process.env.NODE_ENV);
   const nonce = generateNonce();
   const csp = buildCsp(nonce, { dev, supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL });
 

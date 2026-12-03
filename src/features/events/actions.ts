@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
@@ -8,6 +8,7 @@ import { isWallTime } from "@/lib/dates";
 import { log } from "@/lib/log";
 import { parseGabonNational } from "@/lib/phone";
 import { requireRecentAuthentication, requireRole, type AuthContext } from "@/server/auth/guards";
+import { CATALOG_TAG } from "@/server/catalog/tags";
 import { messages } from "@/messages/fr";
 import { categoriesPayload, sessionsPayload, toInstant } from "./payloads";
 import {
@@ -73,6 +74,8 @@ function mapDbError(error: PgError, fallback: Partial<Failure> = {}): Failure {
 }
 
 function refresh(eventId?: string) {
+  // The public site shows published events: whatever an organizer changes must reach it at once.
+  updateTag(CATALOG_TAG);
   revalidatePath("/staff/evenements");
   if (eventId) revalidatePath(`/staff/evenements/${eventId}`, "layout");
 }

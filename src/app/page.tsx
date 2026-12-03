@@ -1,34 +1,70 @@
-import { CheckCircle2, ClipboardCheck, Mail, Phone, QrCode, Smartphone } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, QrCode, Smartphone, Trophy, Users } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { HomeNav } from "@/components/app/home-nav";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { PageEnter } from "@/components/app/page-enter";
+import { PublicFooter } from "@/components/app/public-footer";
+import { PublicHeader } from "@/components/app/public-header";
 import { Button } from "@/components/ui/button";
-import { Bib, TricolorRule } from "@/components/ui/layout";
+import { Bib, Skeleton, TricolorRule } from "@/components/ui/layout";
 import { SportScene } from "@/components/ui/sport-scene";
 import { Stadium } from "@/components/ui/stadium";
 import { TrackScene } from "@/components/ui/track-scene";
 import { officialContact } from "@/config/contact";
+import { partners } from "@/config/partners";
+import { heroPhoto } from "@/config/site";
+import { availabilityOf } from "@/features/catalog/availability";
+import { EventCard } from "@/features/catalog/event-card";
+import { sortEvents } from "@/features/catalog/filters";
+import { log } from "@/lib/log";
+import { loadCatalog, loadPublicStats } from "@/server/catalog/queries";
 import { messages } from "@/messages/fr";
-import { PageEnter } from "@/components/app/page-enter";
 
 const t = messages.home;
 const stepIcons = [ClipboardCheck, Smartphone, QrCode] as const;
+const NEXT_EVENTS = 3;
+
+export const metadata: Metadata = {
+  title: { absolute: `${messages.app.name} · ${messages.app.organization}` },
+  alternates: { canonical: "/" },
+};
 
 /**
  * The hero picture: the athletics track in its own rounded panel, the bib floating in front and two cards that
  * overlap the panel edge (what the platform does, in one picture). Drawn in SVG, nothing to download. Decorative.
+ * With `heroPhoto` set (src/config/site.ts), the photo replaces the track and is loaded first (LCP).
  */
 function HeroArt() {
   return (
-    <div aria-hidden className="relative isolate mx-auto w-full max-w-xl lg:max-w-none">
+    <div aria-hidden={heroPhoto ? undefined : true} className="relative isolate mx-auto w-full max-w-xl lg:max-w-none">
       <div className="relative min-h-[28rem] overflow-hidden rounded-[1.75rem] border border-white/15 bg-night shadow-lift lg:min-h-[32rem]">
-        <TrackScene />
+        {heroPhoto ? (
+          <Image
+            src={heroPhoto.src}
+            alt={heroPhoto.alt}
+            width={heroPhoto.width}
+            height={heroPhoto.height}
+            priority
+            sizes="(min-width: 1024px) 40vw, 90vw"
+            className="absolute inset-0 size-full object-cover"
+          />
+        ) : (
+          <TrackScene />
+        )}
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-night/85 to-transparent" />
       </div>
-      <div className="absolute inset-0 grid place-items-center motion-safe:animate-[float-slow_7s_ease-in-out_infinite_alternate]">
+      <div
+        aria-hidden
+        className="absolute inset-0 grid place-items-center motion-safe:animate-[float-slow_7s_ease-in-out_infinite_alternate]"
+      >
         <Bib size="lg" />
       </div>
-      <div className="absolute top-8 -left-4 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-left-10">
+      <div
+        aria-hidden
+        className="absolute top-8 -left-4 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-left-10"
+      >
         <span className="grid size-10 place-items-center rounded-full bg-green">
           <CheckCircle2 className="size-6" />
         </span>
@@ -37,7 +73,10 @@ function HeroArt() {
           <span className="block text-sm text-white/80">{t.cards.payment.text}</span>
         </span>
       </div>
-      <div className="absolute -right-4 bottom-2 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-right-6">
+      <div
+        aria-hidden
+        className="absolute -right-4 bottom-2 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-right-6"
+      >
         <span className="grid size-10 place-items-center rounded-full bg-cta text-navy">
           <QrCode className="size-6" />
         </span>
@@ -50,7 +89,7 @@ function HeroArt() {
   );
 }
 
-/** Phone version of the hero picture: the track panel with the bib, short enough to keep the sign-in button in view. */
+/** Phone version of the hero picture: the track panel with the bib, short enough to keep the call to action in view. */
 function HeroArtCompact() {
   return (
     <div
@@ -68,35 +107,167 @@ function HeroArtCompact() {
   );
 }
 
-/** Provisional home page (P01 → P03 visual identity): the stadium hero. Replaced by S01 in P04. */
+/** A failed read must not take the whole home page down: the section disappears (or says so) and the error is logged. */
+async function safely<T>(read: () => Promise<T>): Promise<T | null> {
+  // Never read the database while the site is being built: the build has no network, and what it read would be stale.
+  await connection();
+  try {
+    return await read();
+  } catch (error) {
+    log.error("home_data_unavailable", { reason: error instanceof Error ? error.message.slice(0, 60) : "unknown" });
+    return null;
+  }
+}
+
+/** What is open right now, in one sentence, from the database. Honest when nothing is open. */
+async function LiveStatus() {
+  const stats = await safely(loadPublicStats);
+  if (!stats) return null;
+  return (
+    <p className="glass mt-6 flex items-center gap-3 px-4 py-3 text-sm text-white/90">
+      <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${stats.eventsOpen > 0 ? "bg-green" : "bg-gold"}`} />
+      {stats.eventsOpen > 0 ? t.live.open(stats.eventsOpen) : t.live.none}
+    </p>
+  );
+}
+
+function LiveStatusFallback() {
+  return <Skeleton onDark className="mt-6 h-12 w-full max-w-sm" />;
+}
+
+/** Counters counted by the database. A counter at zero is not shown (nothing invented, no "0 inscrit"). */
+async function Stats() {
+  const stats = await safely(loadPublicStats);
+  if (!stats) return null;
+  const tiles = [
+    { label: t.stats.open, value: stats.eventsOpen, icon: Trophy },
+    { label: t.stats.sports, value: stats.sports, icon: ClipboardCheck },
+    { label: t.stats.participants, value: stats.participants, icon: Users },
+  ].filter((tile) => tile.value > 0);
+  if (tiles.length === 0) return null;
+  return (
+    <section aria-label={t.stats.label} className="page-wide pb-8 md:pb-12">
+      <ul className="grid gap-3 sm:gap-4" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
+        {tiles.map(({ label, value, icon: Icon }) => (
+          <li key={label} className="glass reveal flex flex-col items-center gap-1 px-2 py-4 text-center md:py-6">
+            <Icon aria-hidden className="size-5 text-gold" />
+            <span className="num-display text-5xl text-white md:text-6xl">{value}</span>
+            <span className="text-sm text-white/85 md:text-base">{label}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The next events people can still join (open, or opening soon), nearest first. */
+async function NextEvents() {
+  const events = await safely(loadCatalog); // request time only (see `safely`), and so is the clock below
+  const now = new Date();
+  const upcoming = sortEvents(
+    (events ?? []).filter((event) => {
+      const availability = availabilityOf(event, now);
+      return availability === "open" || availability === "soon";
+    }),
+    now,
+  );
+  const shown = upcoming.slice(0, NEXT_EVENTS);
+  return (
+    <section aria-labelledby="prochains" className="page-wide pb-10 md:pb-14">
+      <h2 id="prochains" className="h-section">
+        {t.next.title}
+      </h2>
+      <TricolorRule onDark />
+      {shown.length === 0 ? (
+        <p className="glass px-5 py-6 text-white/90">{events === null ? messages.catalog.unavailable : t.next.empty}</p>
+      ) : (
+        <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {shown.map((event) => (
+            <EventCard key={event.id} event={event} now={now} />
+          ))}
+        </ul>
+      )}
+      {upcoming.length > shown.length && (
+        <Button asChild variant="light" className="mt-6">
+          <Link href="/evenements">{t.next.all}</Link>
+        </Button>
+      )}
+    </section>
+  );
+}
+
+function NextEventsFallback() {
+  return (
+    <section aria-hidden className="page-wide pb-10 md:pb-14">
+      <Skeleton onDark className="h-10 w-64" />
+      <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} onDark className="h-44" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Partners from `src/config/partners.ts`; an invitation while the list is empty (no invented logos). */
+function Partners() {
+  return (
+    <section aria-labelledby="partenaires" className="page-wide pb-10 md:pb-14">
+      <h2 id="partenaires" className="h-section">
+        {t.partners.title}
+      </h2>
+      <TricolorRule onDark />
+      {partners.length === 0 ? (
+        <div className="glass flex flex-col items-start gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-xl text-white/90">{t.partners.empty}</p>
+          <Button asChild variant="light" size="sm" className="shrink-0">
+            <a href={`mailto:${officialContact.email}?subject=${encodeURIComponent(t.partners.ctaSubject)}`}>
+              {t.partners.cta}
+            </a>
+          </Button>
+        </div>
+      ) : (
+        <ul className="flex flex-wrap items-center gap-4">
+          {partners.map((partner) => {
+            const logo = (
+              <Image
+                src={partner.logo}
+                alt={partner.name}
+                width={partner.width}
+                height={partner.height}
+                className="h-12 w-auto object-contain md:h-14"
+              />
+            );
+            return (
+              <li key={partner.name} className="grid min-h-20 place-items-center rounded-card bg-white px-5 py-3">
+                {partner.href ? (
+                  <a
+                    href={partner.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center"
+                  >
+                    {logo}
+                  </a>
+                ) : (
+                  logo
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** S01 Accueil: hero, live figures, how it works, next events, partners (all from the database or the config). */
 export default function HomePage() {
   return (
     <PageEnter className="min-h-dvh bg-royal p-2 sm:p-3">
       <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
         <SportScene net />
-        <header>
-          <div className="page-wide flex min-h-20 items-center justify-between gap-4 pt-2 md:pt-4">
-            <Link href="/" className="flex min-h-11 items-center gap-3">
-              <Image
-                src="/logo-sporting241.png"
-                alt={t.logoAlt}
-                width={44}
-                height={44}
-                className="size-10 md:size-11"
-              />
-              <span className="font-display text-[1.65rem] leading-none font-extrabold tracking-wide whitespace-nowrap uppercase md:text-3xl">
-                {messages.app.name}
-              </span>
-            </Link>
-            <HomeNav />
-            <Button asChild size="sm" variant="light" className="whitespace-nowrap">
-              <a href={`tel:${officialContact.phoneE164}`}>
-                <Phone aria-hidden className="size-4" />
-                <span className="max-sm:sr-only">{t.footer.contact}</span>
-              </a>
-            </Button>
-          </div>
-        </header>
+        <PublicHeader current="home" tone="clear" logoAlt={t.logoAlt} />
         <main id="contenu" className="flex-1">
           <div className="page-wide grid items-center gap-10 py-8 md:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12 lg:py-14">
             <div className="flex flex-col items-start">
@@ -109,19 +280,22 @@ export default function HomePage() {
               </h1>
               <TricolorRule onDark className="my-6 w-32" />
               <p className="max-w-lg text-lg text-white/90 md:text-xl">{t.lead}</p>
-              <p className="glass mt-6 flex items-center gap-3 px-4 py-3 text-sm text-white/90">
-                <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-gold" />
-                {t.provisional}
-              </p>
+              <Suspense fallback={<LiveStatusFallback />}>
+                <LiveStatus />
+              </Suspense>
               <Button asChild className="mt-8 w-full sm:w-auto">
-                <Link href="/connexion">{t.signIn}</Link>
+                <Link href="/evenements">{t.cta}</Link>
               </Button>
               <HeroArtCompact />
             </div>
-            <div className="hidden md:block">
+            <div data-allow-overflow className="hidden md:block">
               <HeroArt />
             </div>
           </div>
+
+          <Suspense fallback={null}>
+            <Stats />
+          </Suspense>
 
           <section id="comment" aria-label={t.stepsLabel} className="page-wide scroll-mt-6 pb-10 md:pb-14">
             <ol className="grid gap-4 md:grid-cols-3">
@@ -130,6 +304,7 @@ export default function HomePage() {
                 return (
                   <li
                     key={step.title}
+                    data-allow-overflow
                     className="glass lift reveal group relative overflow-hidden p-6 hover:border-gold/60 md:after:absolute md:after:top-1/2 md:after:-right-4 md:after:z-10 md:after:w-4 md:after:border-t-2 md:after:border-dashed md:after:border-white/40 md:last:after:hidden"
                   >
                     <span
@@ -148,39 +323,14 @@ export default function HomePage() {
               })}
             </ol>
           </section>
+
+          <Suspense fallback={<NextEventsFallback />}>
+            <NextEvents />
+          </Suspense>
+
+          <Partners />
         </main>
-        <footer className="border-t border-white/15 bg-night/40 py-8 text-sm">
-          <div className="page-wide grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr]">
-            <div className="flex flex-col items-start gap-3">
-              <span className="flex items-center gap-3 font-display text-2xl leading-none font-extrabold tracking-wide uppercase">
-                <Image src="/logo-sporting241.png" alt="" width={36} height={36} className="size-9" />
-                {messages.app.organization}
-              </span>
-              <p className="max-w-xs text-white/80">{messages.app.tagline}</p>
-              {/* The navigation pills are hidden below 1024 px: the organizer space stays reachable from here only there. */}
-              <Link href="/staff/connexion" className="inline-flex min-h-11 items-center underline lg:hidden">
-                {t.staffArea}
-              </Link>
-            </div>
-            <div className="flex flex-col items-start gap-1">
-              <p className="mb-1 font-bold">{t.footer.contact}</p>
-              <a
-                href={`tel:${officialContact.phoneE164}`}
-                className="inline-flex min-h-11 items-center gap-2 underline"
-              >
-                <Phone aria-hidden className="size-4" />
-                {officialContact.phoneDisplay}
-              </a>
-              <a href={`mailto:${officialContact.email}`} className="inline-flex min-h-11 items-center gap-2 underline">
-                <Mail aria-hidden className="size-4" />
-                {officialContact.email}
-              </a>
-            </div>
-          </div>
-          <p className="page-wide mt-6 text-white/70">
-            © 2026 {messages.app.organization}. {t.footer.rights}
-          </p>
-        </footer>
+        <PublicFooter tone="overlay" />
       </Stadium>
     </PageEnter>
   );

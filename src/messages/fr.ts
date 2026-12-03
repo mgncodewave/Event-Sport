@@ -12,23 +12,282 @@ export const messages = {
   home: {
     title: "Event Sport",
     lead: "Inscris-toi à un événement, paie en Mobile Money et reçois ton billet QR.",
-    provisional: "Plateforme en construction. Les inscriptions ouvriront bientôt.",
     logoAlt: "Logo de Sporting 241",
     headline: ["Ton événement.", "Ton dossard."],
-    signIn: "Se connecter",
+    cta: "Voir les événements",
     staffArea: "Espace organisateur",
-    nav: { label: "Navigation principale", home: "Accueil", how: "Comment ça marche", staff: "Espace organisateur" },
+    nav: {
+      label: "Navigation principale",
+      home: "Accueil",
+      events: "Événements",
+      how: "Comment ça marche",
+      staff: "Espace organisateur",
+    },
+    login: "Connexion",
     cards: {
       payment: { title: "Paiement reçu", text: "Mobile Money" },
       ticket: { title: "Billet QR prêt", text: "À présenter à l’entrée" },
     },
-    footer: { contact: "Contact", rights: "Tous droits réservés." },
+    live: {
+      open: (n: number) =>
+        n === 1 ? "1 événement ouvert aux inscriptions" : `${n} événements ouverts aux inscriptions`,
+      none: "Aucun événement ouvert pour le moment. Les prochains seront annoncés ici.",
+    },
+    stats: {
+      label: "Les chiffres de la plateforme",
+      open: "Événements ouverts",
+      sports: "Sports proposés",
+      participants: "Inscrits",
+    },
     stepsLabel: "Comment ça marche",
     steps: [
       { title: "Inscris-toi", text: "Choisis ton événement et ta catégorie." },
       { title: "Paie en Mobile Money", text: "Depuis ton téléphone, sans espèces." },
       { title: "Reçois ton billet QR", text: "Présente-le à l’entrée de l’événement." },
     ],
+    next: {
+      title: "Prochains événements",
+      empty: "Aucun événement à venir pour le moment. Reviens bientôt, les prochains seront publiés ici.",
+      all: "Tous les événements",
+    },
+    partners: {
+      title: "Partenaires",
+      empty: "Les partenaires de Sporting 241 seront présentés ici.",
+      cta: "Devenir partenaire",
+      ctaSubject: "Devenir partenaire d’Event Sport",
+    },
+  },
+  footer: {
+    label: "Pied de page",
+    contact: "Contact officiel",
+    explore: "Explorer",
+    legal: "Informations légales",
+    events: "Événements",
+    how: "Comment ça marche",
+    staff: "Espace organisateur",
+    legalNotice: "Mentions légales",
+    privacy: "Politique de confidentialité",
+    rights: "Tous droits réservés.",
+  },
+  catalog: {
+    title: "Événements",
+    lead: "Choisis ton événement, vérifie ta catégorie et inscris-toi en quelques minutes.",
+    metaDescription:
+      "Les événements sportifs de Sporting 241 à Libreville : dates, lieux, catégories, tarifs et inscription en ligne.",
+    filters: {
+      label: "Filtrer les événements",
+      toggle: (n: number) => (n > 0 ? `Plus de filtres (${n})` : "Plus de filtres : lieu, dates, âge"),
+      search: "Nom de l’événement",
+      sport: "Sport",
+      allSports: "Tous les sports",
+      city: "Ville ou lieu",
+      from: "À partir du",
+      to: "Jusqu’au",
+      age: "Âge du participant",
+      ageHint: "Affiche les événements qui ont une catégorie pour cet âge.",
+      availability: "Disponibilité",
+      allAvailabilities: "Toutes",
+      apply: "Filtrer",
+      reset: "Réinitialiser",
+    },
+    availability: {
+      open: "Inscriptions ouvertes",
+      full: "Complet",
+      soon: "Bientôt ouvert",
+      closed: "Inscriptions closes",
+    },
+    results: (n: number) => (n === 0 ? "Aucun événement" : n === 1 ? "1 événement" : `${n} événements`),
+    emptyFiltered: {
+      title: "Aucun événement ne correspond",
+      description: "Essaie avec moins de filtres, ou affiche tous les événements.",
+      reset: "Voir tous les événements",
+    },
+    loadFailed: {
+      title: "La liste ne se charge pas",
+      description: "Un problème technique nous empêche d’afficher les événements. Réessaie dans quelques instants.",
+      retry: "Réessayer",
+    },
+    emptyAll: {
+      title: "Aucun événement publié pour le moment",
+      description: "Les prochains événements apparaîtront ici dès leur publication.",
+    },
+    pagination: {
+      label: "Pagination",
+      previous: "Page précédente",
+      next: "Page suivante",
+      page: (page: number, pages: number) => `Page ${page} sur ${pages}`,
+    },
+    card: {
+      from: "À partir de",
+      free: "Gratuit",
+      datesToCome: "Dates à venir",
+      sessions: (n: number) => (n === 1 ? "1 session" : `${n} sessions`),
+      placesLeft: (n: number) => (n === 1 ? "1 place restante" : `${n} places restantes`),
+      noPlace: "Plus de place",
+    },
+    unavailable: "Les événements sont momentanément indisponibles. Réessaie dans un instant.",
+  },
+  event: {
+    back: "Tous les événements",
+    metaFallback: (sport: string, when: string, venue: string) => [sport, when, venue].filter(Boolean).join(" · "),
+    shareImageAlt: (name: string) => `Visuel de partage : ${name}`,
+    summaryLabel: "Résumé de l’événement",
+    aboutTitle: "À propos",
+    datesTitle: "Dates et horaires",
+    sessionTime: (from: string, to: string) => `de ${from} à ${to}`,
+    venueTitle: "Lieu",
+    venueMissing: "Lieu communiqué prochainement",
+    directions: "Voir l’itinéraire",
+    newTab: "(s’ouvre dans un nouvel onglet)",
+    categoriesTitle: "Catégories et tarifs",
+    categoriesLead:
+      "Ton âge est calculé à la date de référence de l’événement. Tu peux t’inscrire dans toute catégorie qui te correspond.",
+    ageReference: (when: string) => `Âge calculé au ${when}.`,
+    sexes: { any: "Mixte", female: "Féminin", male: "Masculin" },
+    price: "Tarif",
+    free: "Gratuit",
+    places: {
+      left: (n: number) => (n === 1 ? "1 place restante" : `${n} places restantes`),
+      full: "Complet",
+      closed: "Inscriptions closes",
+      progress: (taken: number, quota: number) => `${taken} places prises sur ${quota}`,
+    },
+    categoryDeadline: (when: string) => `Inscription jusqu’au ${when}`,
+    documentsTitle: "Documents à fournir",
+    documentsLead: "Tu les ajoutes pendant l’inscription, depuis ton téléphone.",
+    documentsNone: "Aucun document n’est demandé pour cet événement.",
+    documentsMinors: "pour les mineurs",
+    rulesTitle: "Règlement",
+    rulesOpen: (version: number) => `Lire le règlement (version ${version})`,
+    rulesMissing: "Le règlement sera publié avant l’ouverture des inscriptions.",
+    refundTitle: "Remboursement",
+    faqTitle: "Questions fréquentes",
+    faq: [
+      {
+        question: "Comment est calculée ma catégorie ?",
+        answer:
+          "Selon ton âge à la date de référence de l’événement, indiquée dans la rubrique « Catégories et tarifs ». Le système te propose les catégories qui te correspondent.",
+      },
+      {
+        question: "Comment payer ?",
+        answer:
+          "Par Mobile Money, depuis ton téléphone, au moment de l’inscription. Tu reçois ensuite une confirmation.",
+      },
+      {
+        question: "Que reçois-je après mon inscription ?",
+        answer:
+          "Un billet avec un code QR, à présenter à l’entrée de l’événement. Il reste disponible dans ton espace.",
+      },
+      {
+        question: "Mon enfant est mineur, comment l’inscrire ?",
+        answer:
+          "Le parent ou le tuteur crée le compte, ajoute l’enfant puis l’inscrit, avec une autorisation parentale si elle est demandée.",
+      },
+    ],
+    cta: {
+      register: "S’inscrire",
+      full: "Complet",
+      closed: "Inscriptions closes",
+      soon: "Inscriptions bientôt ouvertes",
+    },
+    opensOn: (when: string) => `Ouverture le ${when}`,
+    closesOn: (when: string) => `Inscriptions jusqu’au ${when}`,
+    closedOn: (when: string) => `Inscriptions closes depuis le ${when}`,
+    countdown: {
+      days: (n: number) => `Plus que ${n} jours pour t’inscrire`,
+      hours: (h: number, m: number) => `Plus que ${h} h ${String(m).padStart(2, "0")} pour t’inscrire`,
+      minutes: (m: number) => `Plus que ${m} min pour t’inscrire`,
+    },
+    share: {
+      title: "Partager",
+      whatsapp: "Partager sur WhatsApp",
+      shortLink: "Lien court",
+      text: (name: string, when: string, url: string) =>
+        [`${name}${when ? ` : ${when}` : ""}.`, `Inscription en ligne : ${url}`].join(" "),
+    },
+    sportTag: (sport: string) => `Sport : ${sport}`,
+    sessions: (n: number) => (n === 1 ? "1 session" : `${n} sessions`),
+  },
+  legal: {
+    provisional:
+      "Texte provisoire : à relire par un juriste avant l’ouverture au public. Les informations entre crochets restent à compléter.",
+    updated: "Dernière mise à jour : décembre 2026",
+    notice: {
+      title: "Mentions légales",
+      sections: [
+        {
+          title: "Éditeur du site",
+          paragraphs: [
+            "Event Sport est édité par Sporting 241, Libreville (Gabon).",
+            "[Forme juridique, numéro d’immatriculation, adresse du siège et nom du responsable de la publication à compléter.]",
+          ],
+        },
+        {
+          title: "Contact",
+          paragraphs: ["Téléphone et e-mail officiels : voir le pied de page de chaque page du site."],
+        },
+        {
+          title: "Hébergement",
+          paragraphs: ["[Nom et adresse de l’hébergeur à compléter au moment du déploiement.]"],
+        },
+        {
+          title: "Propriété intellectuelle",
+          paragraphs: [
+            "Le nom Event Sport, le logo de Sporting 241 et les contenus du site appartiennent à leurs titulaires. Toute reproduction sans autorisation est interdite.",
+          ],
+        },
+        {
+          title: "Responsabilité",
+          paragraphs: [
+            "Les informations d’un événement (dates, lieu, tarifs, règlement) sont fournies par l’organisateur et peuvent évoluer. Les conditions applicables sont celles affichées sur la page de l’événement au moment de l’inscription.",
+          ],
+        },
+      ],
+    },
+    privacy: {
+      title: "Politique de confidentialité",
+      sections: [
+        {
+          title: "Qui est responsable de vos données",
+          paragraphs: ["Sporting 241 est responsable du traitement des données collectées par Event Sport."],
+        },
+        {
+          title: "Données collectées",
+          paragraphs: [
+            "Pour t’inscrire à un événement, nous collectons : ton numéro de téléphone, ton nom, ta date de naissance, ton sexe, une personne à prévenir en cas d’urgence et, selon l’événement, des documents (pièce d’identité, autorisation parentale, certificat médical).",
+            "Pour un enfant mineur, ces données sont fournies et gérées par son parent ou son tuteur légal.",
+          ],
+        },
+        {
+          title: "Pourquoi nous les utilisons",
+          paragraphs: [
+            "Gérer ton inscription et ton paiement, te placer dans la bonne catégorie, vérifier tes documents, contrôler ton billet à l’entrée, te prévenir en cas de changement et respecter nos obligations légales.",
+          ],
+        },
+        {
+          title: "Qui y a accès",
+          paragraphs: [
+            "Seules les personnes de l’organisation qui en ont besoin, pour l’événement concerné et pour une durée limitée. Nous ne vendons pas tes données.",
+          ],
+        },
+        {
+          title: "Combien de temps nous les gardons",
+          paragraphs: ["[Durées de conservation par type de donnée à compléter après validation juridique.]"],
+        },
+        {
+          title: "Tes droits",
+          paragraphs: [
+            "Tu peux demander l’accès à tes données, leur correction ou leur suppression en contactant l’organisation (coordonnées en pied de page).",
+          ],
+        },
+        {
+          title: "Cookies",
+          paragraphs: [
+            "Le site utilise uniquement les cookies nécessaires à la connexion et à la sécurité. Il n’utilise ni publicité ni suivi publicitaire.",
+          ],
+        },
+      ],
+    },
   },
   notFound: {
     title: "Page introuvable",
@@ -594,6 +853,8 @@ export const messages = {
   ui: {
     close: "Fermer",
     loading: "Chargement",
+    errorTitle: "Un problème est survenu",
+    retry: "Réessayer",
     emptyTitle: "Rien à afficher",
   },
   styleguide: {

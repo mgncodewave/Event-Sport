@@ -124,6 +124,18 @@ export function dayAndMonth(instant: Date): { day: string; month: string } {
   return { day: parts.day ?? "", month: parts.month ?? "" };
 }
 
+const timeFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: APP_TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** "09:00" (Libreville). */
+export function formatTime(instant: Date): string {
+  return timeFormatter.format(instant).replace(/\u202f|\u00a0/g, " ");
+}
+
 /** "samedi 5 décembre à 09:00". */
 export function formatDayTime(instant: Date): string {
   return dateTimeFormatter.format(instant);
