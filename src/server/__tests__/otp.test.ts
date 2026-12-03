@@ -2,7 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { AppError } from "@/lib/errors";
 import type { E164 } from "@/lib/phone";
 import { MemoryRateLimiter } from "@/lib/rate-limit";
-import { requestLoginCode, verifyLoginCode, type OtpDeps } from "@/server/auth/otp";
+import {
+  requestEmailLoginCode,
+  requestLoginCode,
+  verifyEmailLoginCode,
+  verifyLoginCode,
+  type OtpDeps,
+} from "@/server/auth/otp";
 
 const phone: E164 = "+24162000001";
 
@@ -24,6 +30,16 @@ function setup(overrides: Partial<OtpDeps> = {}) {
       }),
       // Like Supabase: a code works once.
       verifyCode: vi.fn(async (to: E164, code: string) => {
+        const ok = issued.get(to) === code;
+        if (ok) issued.delete(to);
+        return { ok };
+      }),
+      sendEmailCode: vi.fn(async (to: string) => {
+        issued.set(to, "654321");
+        sent.set("last", new Date(clock));
+        return { ok: true as const };
+      }),
+      verifyEmailCode: vi.fn(async (to: string, code: string) => {
         const ok = issued.get(to) === code;
         if (ok) issued.delete(to);
         return { ok };
@@ -85,7 +101,12 @@ describe("login code request (doc 09 §6.1, T03)", () => {
 
   it("reports SMS unavailability (budget reached) without detail", async () => {
     const { deps } = setup({
-      auth: { sendCode: async () => ({ ok: false, kind: "sms_unavailable" }), verifyCode: async () => ({ ok: false }) },
+      auth: {
+        sendCode: async () => ({ ok: false, kind: "sms_unavailable" }),
+        verifyCode: async () => ({ ok: false }),
+        sendEmailCode: async () => ({ ok: false, kind: "email_unavailable" }),
+        verifyEmailCode: async () => ({ ok: false }),
+      },
     });
     expect(await codeOf(requestLoginCode(deps, { phone, ip: "1.1.1.1" }))).toMatch(/^SERVICE_INDISPONIBLE/);
   });
@@ -126,5 +147,34 @@ describe("login code verification (T01)", () => {
   it("rejects malformed codes before calling Auth", async () => {
     const { deps } = setup();
     expect(await codeOf(verifyLoginCode(deps, { phone, code: "12ab56" }))).toBe("VALIDATION:format");
+  });
+});
+
+describe("sign-in code by e-mail", () => {
+  it("normalizes the address, accepts the code once, then refuses its reuse", async () => {
+    const { deps } = setup();
+    await requestEmailLoginCode(deps, { email: "  Moi@Exemple.TEST ", ip: "1.1.1.1" });
+    expect(deps.auth.sendEmailCode).toHaveBeenCalledWith("moi@exemple.test");
+    expect(await codeOf(verifyEmailLoginCode(deps, { email: "moi@exemple.test", code: "654321" }))).toBe("ok");
+    expect(await codeOf(verifyEmailLoginCode(deps, { email: "moi@exemple.test", code: "654321" }))).toBe(
+      "VALIDATION:code_invalide",
+    );
+  });
+
+  it("applies the 60 s resend delay per address", async () => {
+    const { deps } = setup();
+    await requestEmailLoginCode(deps, { email: "moi@exemple.test", ip: "1.1.1.1" });
+    expect(await codeOf(requestEmailLoginCode(deps, { email: "MOI@exemple.test", ip: "1.1.1.1" }))).toMatch(
+      /^TROP_DE_REQUETES/,
+    );
+  });
+
+  it("refuses a code after its 10 minutes of validity", async () => {
+    const { deps, advance } = setup();
+    await requestEmailLoginCode(deps, { email: "moi@exemple.test", ip: "1.1.1.1" });
+    advance(11 * 60);
+    expect(await codeOf(verifyEmailLoginCode(deps, { email: "moi@exemple.test", code: "654321" }))).toBe(
+      "VALIDATION:code_invalide",
+    );
   });
 });

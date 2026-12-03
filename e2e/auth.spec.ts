@@ -4,7 +4,7 @@ import { expectNoSeriousA11yViolations } from "./a11y";
 test.describe("P02 S04 connexion (without backend)", () => {
   test("S04 renders, checks the number on the device and passes axe", async ({ page }) => {
     await page.goto("/connexion");
-    await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Mon compte" })).toBeVisible();
     await page.getByRole("textbox", { name: /Ton numéro de téléphone/ }).fill("123");
     await page.getByRole("button", { name: "Recevoir mon code" }).click();
     await expect(page.locator("main").getByRole("alert")).toHaveText(/Entre un numéro à 8 chiffres/);
@@ -135,6 +135,26 @@ test.describe("P02 parcours avec Supabase @supabase", () => {
     await expect(page).toHaveURL(/\/$/);
     await page.goto("/profil");
     await expect(page).toHaveURL(/\/connexion/);
+  });
+
+  test("sign up by e-mail: the designed e-mail carries the code and opens the account", async ({ page }) => {
+    const email = `e2e-${Date.now()}@exemple.test`;
+    const inboxUrl = `/api/dev/email?email=${encodeURIComponent(email)}`;
+    await page.goto("/connexion?mode=inscription");
+    await page.getByText("Par e-mail", { exact: true }).click();
+    await page.getByRole("textbox", { name: /Ton adresse e-mail/ }).fill(email);
+    await page.getByRole("button", { name: /Créer mon compte/ }).click();
+    let subject = "";
+    await expect(async () => {
+      const inbox = await page.request.get(inboxUrl);
+      subject = ((await inbox.json()) as { messages: { subject: string }[] }).messages[0]?.subject ?? "";
+      expect(subject).toMatch(/^\d{6} est ton code Event Sport$/);
+    }).toPass({ timeout: 15_000 });
+    const html = await (await page.request.get(`${inboxUrl}&voir=1`)).text();
+    expect(html).toContain("Ne communique jamais ce code");
+    await page.getByRole("textbox", { name: "Code à 6 chiffres" }).fill(subject.slice(0, 6));
+    await page.getByRole("button", { name: "Valider" }).click();
+    await expect(page).toHaveURL(/\/profil\?etape=identite/);
   });
 
   test("an adult cannot be added as a child", async ({ page }) => {

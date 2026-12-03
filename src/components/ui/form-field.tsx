@@ -89,7 +89,8 @@ export function Input({ className, icon: Icon, ...props }: ComponentProps<"input
   );
   if (!Icon) return input;
   return (
-    <div className="relative">
+    // Full width even inside a flex row (e.g. after the "+241" prefix).
+    <div className="relative w-full min-w-0 flex-1">
       {input}
       <Icon aria-hidden className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-muted" />
     </div>
