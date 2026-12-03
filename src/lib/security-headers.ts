@@ -2,10 +2,19 @@
  * Security headers (doc 09 §7.2, annex A). Pure functions so they can be unit-tested;
  * applied by `src/proxy.ts` to every page and API response.
  *
- * CSP rollout: "report-only" first (P01), enforced at the end of P04 once no legitimate
- * resource is blocked. Switch with CSP_MODE (default report-only).
+ * CSP rollout: "report-only" first (P01), enforced since P04 (D-059) now that every page is rendered per request and
+ * carries the nonce. `CSP_MODE=report-only` stays available as an emergency switch.
  */
 export type CspMode = "report-only" | "enforce";
+
+/**
+ * Enforced everywhere except in `next dev`, where the policy only reports (hot reload and error overlays inject
+ * code the policy could block). The production build, the e2e run and every deployment enforce.
+ */
+export function resolveCspMode(value: string | undefined, nodeEnv: string | undefined): CspMode {
+  if (value === "enforce" || value === "report-only") return value;
+  return nodeEnv === "development" ? "report-only" : "enforce";
+}
 
 export function generateNonce(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));

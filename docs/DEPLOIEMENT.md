@@ -22,7 +22,7 @@ La liste complète et les règles de format sont dans `src/lib/env.ts` ; `.env.e
 - `SEND_SMS_HOOK_SECRET` : secret du crochet d'envoi de SMS, au format `v1,whsec_…`. C'est la même valeur dans Supabase (Authentication, Hooks, Send SMS) et dans Vercel. Supabase la génère à la création du crochet.
 - `SESSION_ACTIVITY_SECRET` : signe le cookie d'inactivité du personnel. Chaîne aléatoire de 32 caractères au moins.
 - `SMS_ALLOWED_COUNTRY_CODES` (défaut `241`) et `SMS_DAILY_BUDGET` (défaut 500) : préfixes autorisés et plafond de SMS par jour.
-- `CSP_MODE` : absente = CSP en mode rapport seulement ; `enforce` = CSP appliquée. Passage en `enforce` prévu en P04 (voir D-015).
+- `CSP_MODE` : absente = CSP appliquée (`enforce`) sauf avec `next dev` où elle ne fait que signaler ; `report-only` = signalement seulement (interrupteur de secours) ; `enforce` = forcée (voir D-015 et D-059).
 
 ## 3. Mise en place de la préproduction (une seule fois)
 
@@ -40,7 +40,7 @@ La liste complète et les règles de format sont dans `src/lib/env.ts` ; `.env.e
    pnpm exec supabase db push        # applique supabase/migrations, jamais de reset à distance
    ```
 5. Créer le projet Vercel depuis le dépôt (framework Next.js, `vercel.json` déjà présent), saisir les variables de la section 2.
-6. Vérifier : `curl -I https://<url-preview>` doit montrer `strict-transport-security`, `content-security-policy-report-only`, `x-content-type-options: nosniff`, et aucun `x-powered-by`. La page `/styleguide` doit être accessible en préproduction et répondre 404 en production.
+6. Vérifier : `curl -I https://<url-preview>` doit montrer `strict-transport-security`, `content-security-policy`, `x-content-type-options: nosniff`, et aucun `x-powered-by`. La page `/styleguide` doit être accessible en préproduction et répondre 404 en production.
 
 ## 3 bis. Tâches planifiées
 

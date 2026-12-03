@@ -42,6 +42,8 @@ export default defineConfig({
         timeout: 60_000,
         env: {
           APP_ENV: "test",
+          // Same policy as production: a script or style the policy blocks fails the e2e run (see e2e/public.spec.ts).
+          CSP_MODE: "enforce",
           NEXT_PUBLIC_APP_URL: baseURL,
           NEXT_PUBLIC_SUPABASE_URL: env("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321"),
           NEXT_PUBLIC_SUPABASE_ANON_KEY: env("NEXT_PUBLIC_SUPABASE_ANON_KEY", "fake-anon-key-for-e2e-only-000000"),

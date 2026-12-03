@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Short link of the event (WhatsApp, posters, QR): a real HTTP 307 before any rendering, so crawlers and link previews
+  // reach the event page. A page-level `redirect()` would only become a client-side redirect once streaming started.
+  async redirects() {
+    return [{ source: "/e/:slug([a-z0-9-]{3,80})", destination: "/evenements/:slug", permanent: false }];
+  },
   reactStrictMode: true,
   images: {
     formats: ["image/webp"],

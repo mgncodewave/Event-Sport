@@ -36,7 +36,7 @@ export default function NotFound() {
           </Link>
         </header>
         <div className="relative z-10 m-auto grid w-full max-w-4xl items-center gap-10 px-6 py-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-16">
-          <div className="justify-self-center">
+          <div data-allow-overflow className="justify-self-center">
             <Bib number="404" size="md" />
           </div>
           <div className="flex flex-col items-start">

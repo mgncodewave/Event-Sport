@@ -67,84 +67,88 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
         </p>
       )}
 
-      <ul aria-label={t.detail.statsLabel} className="grid grid-cols-2 gap-3 sm:gap-(--space-stack) lg:grid-cols-4">
-        <StatTile
-          label={t.detail.stats.sessions}
-          value={sessions.length}
-          icon={CalendarDays}
-          color="var(--color-royal)"
-        />
-        <StatTile
-          label={t.detail.stats.categories}
-          value={categories.length}
-          icon={Layers}
-          color="var(--color-green)"
-        />
-        <StatTile label={t.detail.stats.places} value={places} icon={Users} color="var(--color-gold)" />
-        <StatTile label={t.detail.stats.prices} value={priceRange} icon={Ticket} color="var(--color-navy)" compact />
-      </ul>
+      <div className="@container">
+        <ul aria-label={t.detail.statsLabel} className="grid grid-cols-2 gap-3 sm:gap-(--space-stack) @3xl:grid-cols-4">
+          <StatTile
+            label={t.detail.stats.sessions}
+            value={sessions.length}
+            icon={CalendarDays}
+            color="var(--color-royal)"
+          />
+          <StatTile
+            label={t.detail.stats.categories}
+            value={categories.length}
+            icon={Layers}
+            color="var(--color-green)"
+          />
+          <StatTile label={t.detail.stats.places} value={places} icon={Users} color="var(--color-gold)" />
+          <StatTile label={t.detail.stats.prices} value={priceRange} icon={Ticket} color="var(--color-navy)" compact />
+        </ul>
+      </div>
 
-      <div className="grid grid-cols-1 gap-(--space-stack) lg:grid-cols-2">
-        {showChecklist && (
-          <Card>
-            <h2 className="h-sub mb-3">{t.detail.checklistTitle}</h2>
-            {blockers.length === 0 ? (
-              <p className="flex items-center gap-2 font-medium text-green-ink">
-                <CheckCircle2 aria-hidden className="size-5 shrink-0" />
-                {t.detail.checklistReady}
-              </p>
-            ) : (
-              <>
-                <p className="mb-3 text-muted">{t.detail.checklistBlocked}</p>
-                <ul className="flex flex-col gap-2">
-                  {blockers.map((blocker) => (
-                    <li key={blocker} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <AlertTriangle aria-hidden className="size-5 shrink-0 text-warning" />
-                      <span>{t.detail.blockers[blocker as keyof typeof t.detail.blockers] ?? blocker}</span>
-                      {canManage && isPublishBlocker(blocker) && (
-                        <Link
-                          href={`/staff/evenements/${id}/modifier?etape=${blockerStep[blocker]}`}
-                          className="text-royal underline"
-                        >
-                          {t.detail.fix}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </Card>
-        )}
+      <div className="@container">
+        <div className="grid grid-cols-1 gap-(--space-stack) @3xl:grid-cols-2">
+          {showChecklist && (
+            <Card>
+              <h2 className="h-sub mb-3">{t.detail.checklistTitle}</h2>
+              {blockers.length === 0 ? (
+                <p className="flex items-center gap-2 font-medium text-green-ink">
+                  <CheckCircle2 aria-hidden className="size-5 shrink-0" />
+                  {t.detail.checklistReady}
+                </p>
+              ) : (
+                <>
+                  <p className="mb-3 text-muted">{t.detail.checklistBlocked}</p>
+                  <ul className="flex flex-col gap-2">
+                    {blockers.map((blocker) => (
+                      <li key={blocker} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <AlertTriangle aria-hidden className="size-5 shrink-0 text-warning" />
+                        <span>{t.detail.blockers[blocker as keyof typeof t.detail.blockers] ?? blocker}</span>
+                        {canManage && isPublishBlocker(blocker) && (
+                          <Link
+                            href={`/staff/evenements/${id}/modifier?etape=${blockerStep[blocker]}`}
+                            className="text-royal underline"
+                          >
+                            {t.detail.fix}
+                          </Link>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </Card>
+          )}
 
-        <Card className={showChecklist ? undefined : "lg:col-span-2"}>
-          <h2 className="h-sub mb-3">{t.detail.actionsTitle}</h2>
-          <div className="flex flex-col gap-4">
-            <div className="grid gap-3 sm:flex sm:flex-wrap">
-              {canManage && event.status !== "cancelled" && (
+          <Card className={showChecklist ? undefined : "@3xl:col-span-2"}>
+            <h2 className="h-sub mb-3">{t.detail.actionsTitle}</h2>
+            <div className="flex flex-col gap-4">
+              <div className="grid gap-3 sm:flex sm:flex-wrap">
+                {canManage && event.status !== "cancelled" && (
+                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
+                    <Link href={`/staff/evenements/${id}/modifier`}>{t.detail.edit}</Link>
+                  </Button>
+                )}
                 <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                  <Link href={`/staff/evenements/${id}/modifier`}>{t.detail.edit}</Link>
+                  <Link href={`/staff/evenements/${id}/apercu`}>{t.detail.preview}</Link>
                 </Button>
-              )}
-              <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                <Link href={`/staff/evenements/${id}/apercu`}>{t.detail.preview}</Link>
-              </Button>
-              {canManage && (
-                <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                  <Link href={`/staff/evenements/${id}/equipe`}>{t.detail.team}</Link>
-                </Button>
-              )}
+                {canManage && (
+                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
+                    <Link href={`/staff/evenements/${id}/equipe`}>{t.detail.team}</Link>
+                  </Button>
+                )}
+              </div>
+              <EventActions
+                eventId={id}
+                name={event.name}
+                status={event.status}
+                blockers={blockers}
+                canManage={canManage}
+                canCreate={canCreateEvents(context)}
+              />
             </div>
-            <EventActions
-              eventId={id}
-              name={event.name}
-              status={event.status}
-              blockers={blockers}
-              canManage={canManage}
-              canCreate={canCreateEvents(context)}
-            />
-          </div>
-        </Card>
+          </Card>
+        </div>
       </div>
 
       <Card>

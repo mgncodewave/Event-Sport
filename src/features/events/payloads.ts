@@ -68,6 +68,7 @@ export interface EventRow {
   venue_map_url: string | null;
   registration_opens_at: string | null;
   registration_closes_at: string | null;
+  cash_hold_hours: number;
   age_reference_mode: "first_match" | "jan_1";
   age_calculation: "completed_years" | "birth_year";
   refund_cutoff_days: number;
@@ -111,6 +112,7 @@ export function toInfoValues(event: EventRow, sessions: SessionRow[]): InfoValue
     venueMapUrl: event.venue_map_url ?? "",
     registrationOpensAt: event.registration_opens_at ? toLibrevilleWallTime(event.registration_opens_at) : "",
     registrationClosesAt: event.registration_closes_at ? toLibrevilleWallTime(event.registration_closes_at) : "",
+    cashHoldHours: String(event.cash_hold_hours),
     sessions: sessions.map((s) => ({
       key: s.id,
       id: s.id,

@@ -101,6 +101,7 @@ export interface Database {
           registration_opens_at: Timestamp | null;
           registration_closes_at: Timestamp | null;
           registration_override_until: Timestamp | null;
+          cash_hold_hours: number;
           timezone: string;
           cancelled_at: Timestamp | null;
           created_at: Timestamp;
@@ -123,6 +124,7 @@ export interface Database {
           refund_medical_exception?: boolean;
           registration_opens_at?: Timestamp | null;
           registration_closes_at?: Timestamp | null;
+          cash_hold_hours?: number;
           timezone?: string;
         };
         Update: {
@@ -141,6 +143,7 @@ export interface Database {
           refund_medical_exception?: boolean;
           registration_opens_at?: Timestamp | null;
           registration_closes_at?: Timestamp | null;
+          cash_hold_hours?: number;
           timezone?: string;
         };
         Relationships: [];
@@ -205,6 +208,51 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      registrations: {
+        Row: {
+          id: string;
+          event_id: string;
+          participant_id: string;
+          category_id: string;
+          session_id: string | null;
+          created_by: string;
+          status: Database["public"]["Enums"]["registration_status"];
+          reserved_until: Timestamp | null;
+          amount_fcfa: number;
+          age_at_reference: number;
+          rules_id: string | null;
+          rules_accepted_at: Timestamp | null;
+          consent_participation_at: Timestamp | null;
+          consent_image_at: Timestamp | null;
+          consent_health_at: Timestamp | null;
+          duplicate_suspected: boolean;
+          created_at: Timestamp;
+          updated_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      registration_health: {
+        Row: { registration_id: string; info: string; consent_at: Timestamp; updated_at: Timestamp };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      registration_status_history: {
+        Row: {
+          id: number;
+          registration_id: string;
+          from_status: Database["public"]["Enums"]["registration_status"] | null;
+          to_status: Database["public"]["Enums"]["registration_status"];
+          actor_id: string | null;
+          reason: string | null;
+          created_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       notifications: {
         Row: {
           id: number;
@@ -219,7 +267,12 @@ export interface Database {
         Relationships: [];
       };
     };
-    Views: Record<never, never>;
+    Views: {
+      category_places: {
+        Row: { category_id: string; event_id: string; quota: number; taken: number; remaining: number };
+        Relationships: [];
+      };
+    };
     Functions: {
       rate_limit_consume: {
         Args: { p_rule: string; p_key: string; p_limit: number; p_window_seconds: number };
@@ -266,6 +319,10 @@ export interface Database {
       has_staff_grant: { Args: Record<never, never>; Returns: boolean };
       event_publish_blockers: { Args: { p_event_id: string }; Returns: string[] };
       event_registration_state: { Args: { p_event_id: string }; Returns: string };
+      public_stats: {
+        Args: Record<string, never>;
+        Returns: { events_published: number; events_open: number; sports: number; participants: number }[];
+      };
       compute_category: {
         Args: { p_event_id: string; p_birth_date: string; p_sex?: Database["public"]["Enums"]["sex"] };
         Returns: { category_id: string; age: number }[];
@@ -277,6 +334,79 @@ export interface Database {
       };
       extend_registration: { Args: { p_event_id: string; p_until: Timestamp; p_reason: string }; Returns: undefined };
       cancel_event: { Args: { p_event_id: string; p_reason: string }; Returns: undefined };
+      eligible_categories: {
+        Args: { p_event_id: string; p_participant_id: string };
+        Returns: {
+          category_id: string;
+          label: string;
+          price_fcfa: number;
+          age: number;
+          remaining: number;
+          is_open: boolean;
+        }[];
+      };
+      create_registration: {
+        Args: { p_event_id: string; p_participant_id: string; p_category_id: string };
+        Returns: string;
+      };
+      save_registration_draft: {
+        Args: {
+          p_registration_id: string;
+          p_category_id: string;
+          p_accept_rules: boolean;
+          p_consent_participation: boolean;
+          p_consent_image: boolean;
+          p_consent_health: boolean;
+          p_health_info?: string | null;
+        };
+        Returns: undefined;
+      };
+      change_registration_category: {
+        Args: { p_registration_id: string; p_category_id: string };
+        Returns: undefined;
+      };
+      reserve_place: {
+        Args: { p_registration_id: string; p_cash?: boolean };
+        Returns: { ok: boolean; code: string; action: string | null; reserved_until: Timestamp | null }[];
+      };
+      abandon_registration: { Args: { p_registration_id: string }; Returns: undefined };
+      my_registrations: {
+        Args: { p_registration_id?: string | null };
+        Returns: {
+          id: string;
+          status: Database["public"]["Enums"]["registration_status"];
+          effective_status: Database["public"]["Enums"]["registration_status"];
+          reserved_until: Timestamp | null;
+          amount_fcfa: number;
+          age_at_reference: number;
+          event_id: string;
+          event_name: string;
+          event_slug: string;
+          event_sport: string;
+          event_venue: string;
+          event_status: Database["public"]["Enums"]["event_status"];
+          first_session_at: Timestamp | null;
+          category_id: string;
+          category_label: string;
+          participant_id: string;
+          participant_first_name: string;
+          participant_last_name: string;
+          participant_is_minor: boolean;
+          rules_accepted_at: Timestamp | null;
+          consent_participation_at: Timestamp | null;
+          consent_image_at: Timestamp | null;
+          consent_health_at: Timestamp | null;
+          has_health_info: boolean;
+          duplicate_suspected: boolean;
+          created_at: Timestamp;
+          updated_at: Timestamp;
+        }[];
+      };
+      my_registration_health: { Args: { p_registration_id: string }; Returns: string | null };
+      registrations_cleanup: {
+        Args: Record<never, never>;
+        Returns: { expired: number; abandoned: number }[];
+      };
       grant_event_role: {
         Args: {
           p_event_id: string;
@@ -357,6 +487,19 @@ export interface Database {
       sex: "female" | "male";
       guardian_relationship: "mother" | "father" | "legal_guardian" | "other";
       guardian_link_status: "pending_verification" | "verified" | "rejected" | "revoked";
+      registration_status:
+        | "draft"
+        | "pending_payment"
+        | "reserved_cash"
+        | "paid"
+        | "documents_review"
+        | "rejected"
+        | "validated"
+        | "present"
+        | "expired"
+        | "abandoned"
+        | "cancelled"
+        | "refunded";
     };
     CompositeTypes: Record<never, never>;
   };

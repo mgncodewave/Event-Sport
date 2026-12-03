@@ -1,14 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { bigShoulders, poppins } from "./fonts";
 import { ElasticRoot } from "@/components/app/elastic-root";
+import { publicEnv } from "@/lib/env";
 import { messages } from "@/messages/fr";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Base of every absolute URL in link previews (Open Graph, canonical): the public address of the site.
+  metadataBase: new URL(publicEnv().NEXT_PUBLIC_APP_URL),
   title: { default: messages.app.name, template: `%s · ${messages.app.name}` },
   description: messages.home.lead,
   applicationName: messages.app.name,
 };
+
+export const instant = false;
 
 export const viewport: Viewport = {
   themeColor: "#000C30",
@@ -16,7 +22,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  await connection();
   return (
     <html lang="fr" data-scroll-behavior="smooth" className={`${poppins.variable} ${bigShoulders.variable}`}>
       <body className="min-h-dvh">

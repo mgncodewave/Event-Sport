@@ -11,7 +11,7 @@ import type { AuthContext } from "@/server/auth/guards";
 type Client = AuthContext["supabase"];
 
 const EVENT_COLUMNS =
-  "id, organization_id, name, slug, sport, description, venue, venue_map_url, cover_image_path, status, age_reference_mode, age_calculation, refund_cutoff_days, refund_before_cutoff, refund_after_cutoff, refund_medical_exception, registration_opens_at, registration_closes_at, registration_override_until, cancelled_at, created_at";
+  "id, organization_id, name, slug, sport, description, venue, venue_map_url, cover_image_path, status, age_reference_mode, age_calculation, refund_cutoff_days, refund_before_cutoff, refund_after_cutoff, refund_medical_exception, registration_opens_at, registration_closes_at, registration_override_until, cash_hold_hours, cancelled_at, created_at";
 
 export interface EventListItem {
   id: string;

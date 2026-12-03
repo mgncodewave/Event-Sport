@@ -18,6 +18,8 @@ export interface InfoValues {
   venueMapUrl: string;
   registrationOpensAt: string;
   registrationClosesAt: string;
+  /** Hours a seat is held for a payment at the desk (1 to 336). */
+  cashHoldHours: string;
   sessions: SessionValues[];
 }
 

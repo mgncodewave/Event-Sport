@@ -66,6 +66,17 @@ jobs:
       - run: pnpm exec supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
       - run: pnpm exec supabase db reset
       - run: pnpm exec supabase test db
+      # SEC-06: 200 accounts ask for 20 seats at the same instant, one connection each (as many as the server allows).
+      - name: Parallel seat reservation
+        run: |
+          command -v psql >/dev/null || sudo apt-get install -y postgresql-client
+          bash scripts/db/concurrency-test.sh
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "54322"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
       - if: always()
         run: pnpm exec supabase stop --no-backup
 

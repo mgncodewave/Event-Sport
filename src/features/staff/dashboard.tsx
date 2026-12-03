@@ -69,20 +69,20 @@ export function StaffDashboard({
 
   return (
     <StaffShell title={t.homeTitle} lead={t.homeLead}>
-      <Stadium className="rounded-card p-5 shadow-soft sm:p-7 lg:p-8">
+      <Stadium className="@container rounded-card p-5 shadow-soft sm:p-7 lg:p-8">
         <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-white/85">
           <CalendarClock aria-hidden className="size-4" />
           {t.dashboard.nextTitle}
         </p>
         {next && nextStart && nextStub ? (
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-8">
-            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <div className="flex flex-col gap-6 @2xl:flex-row @2xl:items-center @2xl:justify-between @2xl:gap-8">
+            <div className="flex min-w-0 flex-col gap-4 @md:flex-row @md:items-center @md:gap-6">
               <div aria-hidden className="glass flex w-24 shrink-0 flex-col items-center justify-center px-2 py-4">
                 <span className="num-display text-6xl">{nextStub.day}</span>
                 <span className="text-sm font-bold uppercase">{nextStub.month}</span>
               </div>
               <div className="min-w-0">
-                <h2 className="h-sub md:text-2xl">{next.name}</h2>
+                <h2 className="h-sub @2xl:text-2xl">{next.name}</h2>
                 <p className="mt-1 text-white/85 first-letter:uppercase">{formatDay(nextStart)}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <EventStatusBadge status={next.status} />
@@ -90,8 +90,8 @@ export function StaffDashboard({
                 </div>
               </div>
             </div>
-            <div className="flex flex-col gap-3 md:items-end">
-              <p className="num-display text-5xl whitespace-nowrap text-gold md:text-6xl">
+            <div className="flex flex-col gap-3 @2xl:items-end">
+              <p className="num-display text-5xl whitespace-nowrap text-gold @2xl:text-6xl">
                 {t.dashboard.daysLeft(Math.max(daysUntil(nextStart, now), 0))}
               </p>
               <Button asChild>
@@ -112,106 +112,110 @@ export function StaffDashboard({
         )}
       </Stadium>
 
-      <ul aria-label={t.dashboard.kpiLabel} className="grid grid-cols-2 gap-3 sm:gap-(--space-stack) lg:grid-cols-4">
-        {kpis.map(({ key, value, icon, color }) => (
-          <StatTile key={key} label={t.dashboard.kpi[key]} value={value} icon={icon} color={color} />
-        ))}
-      </ul>
-
-      {/* Two columns only from 1280 px: with the side menu, a narrower screen leaves each card too little room. */}
-      <div className="grid grid-cols-1 gap-(--space-stack) xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        {agenda.length > 0 ? (
-          <Card className="@container flex flex-col gap-2">
-            <h2 className="h-sub mb-1">{t.dashboard.agendaTitle}</h2>
-            <ul className="-mx-2 flex flex-col divide-y divide-line">
-              {agenda.map((event) => {
-                const start = new Date(event.firstStart as string);
-                const stub = dayAndMonth(start);
-                return (
-                  <li key={event.id}>
-                    <Link
-                      href={`/staff/evenements/${event.id}`}
-                      className="group flex min-h-16 items-center gap-4 rounded-field px-2 py-3 transition-colors hover:bg-mist/70"
-                    >
-                      <span
-                        aria-hidden
-                        className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-navy py-2 text-white"
-                      >
-                        <span className="num-display text-3xl">{stub.day}</span>
-                        <span className="text-[11px] font-bold tracking-wide text-gold uppercase">{stub.month}</span>
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-1">
-                        <span className="font-bold text-balance text-navy">{event.name}</span>
-                        <span className="text-sm text-muted">
-                          {t.dashboard.daysLeft(Math.max(daysUntil(start, now), 0))}
-                        </span>
-                        {/* Narrow card: the badge goes under the name instead of squeezing it. */}
-                        <span className="@lg:hidden">
-                          <RegistrationBadge state={event.registration} />
-                        </span>
-                      </span>
-                      <span className="hidden shrink-0 @lg:block">
-                        <RegistrationBadge state={event.registration} />
-                      </span>
-                      <ChevronRight
-                        aria-hidden
-                        className="size-5 shrink-0 text-muted transition-transform motion-safe:group-hover:translate-x-0.5"
-                      />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </Card>
-        ) : (
-          <Card>
-            <h2 className="h-sub mb-3">{t.rolesTitle}</h2>
-            <ul className="flex flex-col gap-1">
-              {roles.map((grant) => (
-                <li key={grant.key}>{t.roles[grant.role]}</li>
-              ))}
-            </ul>
-          </Card>
-        )}
-        <Card className="@container flex min-w-0 flex-col gap-5">
-          <h2 className="h-sub">{t.dashboard.breakdownTitle}</h2>
-          {events.length === 0 ? (
-            <p className="text-muted">{t.dashboard.breakdownEmpty}</p>
-          ) : (
-            <Donut slices={slices} total={events.length} totalLabel={t.dashboard.total} />
-          )}
-        </Card>
+      <div className="@container">
+        <ul
+          aria-label={t.dashboard.kpiLabel}
+          className="grid grid-cols-2 gap-3 sm:gap-(--space-stack) @3xl:grid-cols-4"
+        >
+          {kpis.map(({ key, value, icon, color }) => (
+            <StatTile key={key} label={t.dashboard.kpi[key]} value={value} icon={icon} color={color} />
+          ))}
+        </ul>
       </div>
 
-      <div className="grid grid-cols-1 gap-(--space-stack) md:grid-cols-2">
-        {canCreate && (
-          <div className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-card bg-navy p-5 text-white shadow-soft-sm transition-shadow has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold motion-safe:hover:shadow-soft md:p-6">
-            <div>
-              <h2 className="h-sub">
-                <Link href="/staff/evenements/nouveau" className="after:absolute after:inset-0 after:content-['']">
-                  {t.dashboard.createTitle}
-                </Link>
-              </h2>
-              <p className="mt-2 max-w-md text-white/85">{t.dashboard.createHint}</p>
-            </div>
-            <span
-              aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-full bg-cta text-navy transition-transform motion-safe:group-hover:rotate-90"
-            >
-              <Plus className="size-6" />
-            </span>
-          </div>
-        )}
-        {agenda.length > 0 && (
-          <Card className={canCreate ? undefined : "md:col-span-2"}>
-            <h2 className="h-sub mb-3">{t.rolesTitle}</h2>
-            <ul className="flex flex-col gap-1">
-              {roles.map((grant) => (
-                <li key={grant.key}>{t.roles[grant.role]}</li>
-              ))}
-            </ul>
+      <div className="@container">
+        <div className="grid grid-cols-1 gap-(--space-stack) @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          {agenda.length > 0 ? (
+            <Card className="@container flex flex-col gap-2">
+              <h2 className="h-sub mb-1">{t.dashboard.agendaTitle}</h2>
+              <ul className="-mx-2 flex flex-col divide-y divide-line">
+                {agenda.map((event) => {
+                  const start = new Date(event.firstStart as string);
+                  const stub = dayAndMonth(start);
+                  return (
+                    <li key={event.id}>
+                      <Link
+                        href={`/staff/evenements/${event.id}`}
+                        className="group flex min-h-16 items-center gap-4 rounded-field px-2 py-3 transition-colors hover:bg-mist/70"
+                      >
+                        <span
+                          aria-hidden
+                          className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-navy py-2 text-white"
+                        >
+                          <span className="num-display text-3xl">{stub.day}</span>
+                          <span className="text-[11px] font-bold tracking-wide text-gold uppercase">{stub.month}</span>
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="font-bold text-navy">{event.name}</span>
+                          <span className="text-sm text-muted">
+                            {t.dashboard.daysLeft(Math.max(daysUntil(start, now), 0))}
+                          </span>
+                        </span>
+                        <span className="hidden @md:block">
+                          <RegistrationBadge state={event.registration} />
+                        </span>
+                        <ChevronRight
+                          aria-hidden
+                          className="size-5 shrink-0 text-muted transition-transform motion-safe:group-hover:translate-x-0.5"
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          ) : (
+            <Card>
+              <h2 className="h-sub mb-3">{t.rolesTitle}</h2>
+              <ul className="flex flex-col gap-1">
+                {roles.map((grant) => (
+                  <li key={grant.key}>{t.roles[grant.role]}</li>
+                ))}
+              </ul>
+            </Card>
+          )}
+          <Card className="flex flex-col gap-5">
+            <h2 className="h-sub">{t.dashboard.breakdownTitle}</h2>
+            {events.length === 0 ? (
+              <p className="text-muted">{t.dashboard.breakdownEmpty}</p>
+            ) : (
+              <Donut slices={slices} total={events.length} totalLabel={t.dashboard.total} />
+            )}
           </Card>
-        )}
+        </div>
+      </div>
+
+      <div className="@container">
+        <div className="grid grid-cols-1 gap-(--space-stack) @2xl:grid-cols-2">
+          {canCreate && (
+            <div className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-card bg-navy p-5 text-white shadow-soft-sm transition-shadow has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold motion-safe:hover:shadow-soft md:p-6">
+              <div>
+                <h2 className="h-sub">
+                  <Link href="/staff/evenements/nouveau" className="after:absolute after:inset-0 after:content-['']">
+                    {t.dashboard.createTitle}
+                  </Link>
+                </h2>
+                <p className="mt-2 max-w-md text-white/85">{t.dashboard.createHint}</p>
+              </div>
+              <span
+                aria-hidden
+                className="grid size-12 shrink-0 place-items-center rounded-full bg-cta text-navy transition-transform motion-safe:group-hover:rotate-90"
+              >
+                <Plus className="size-6" />
+              </span>
+            </div>
+          )}
+          {agenda.length > 0 && (
+            <Card className={canCreate ? undefined : "@2xl:col-span-2"}>
+              <h2 className="h-sub mb-3">{t.rolesTitle}</h2>
+              <ul className="flex flex-col gap-1">
+                {roles.map((grant) => (
+                  <li key={grant.key}>{t.roles[grant.role]}</li>
+                ))}
+              </ul>
+            </Card>
+          )}
+        </div>
       </div>
       <SignOutButtons />
     </StaffShell>

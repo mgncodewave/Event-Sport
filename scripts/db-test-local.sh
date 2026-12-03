@@ -15,7 +15,7 @@ trap cleanup EXIT
 
 rm -rf "$ROOT/.pg" && mkdir -p "$DATA"
 "$PGBIN/initdb" -D "$DATA" -U postgres --auth=trust >/dev/null
-"$PGBIN/pg_ctl" -D "$DATA" -o "-p $PORT -k $SOCK -c listen_addresses=''" -l "$ROOT/.pg/log" start >/dev/null
+"$PGBIN/pg_ctl" -D "$DATA" -o "-p $PORT -k $SOCK -c listen_addresses='' -c max_connections=400" -l "$ROOT/.pg/log" start >/dev/null
 
 PSQL=(psql -X -q -v ON_ERROR_STOP=1 -h "$SOCK" -p "$PORT" -U postgres)
 "${PSQL[@]}" -d postgres -c "create database event_sport_test" >/dev/null
@@ -31,3 +31,6 @@ if [ -f "$ROOT/supabase/seed.sql" ]; then
 fi
 
 pg_prove -h "$SOCK" -p "$PORT" -U postgres -d event_sport_test "$ROOT"/supabase/tests/*.test.sql
+
+# SEC-06: the real parallel test (200 requests for 20 seats, one connection each).
+PGHOST="$SOCK" PGPORT="$PORT" PGUSER=postgres PGDATABASE=event_sport_test bash "$ROOT/scripts/db/concurrency-test.sh"
