@@ -3,7 +3,7 @@
 -- SEC-06 (no over-booking: the real parallel test is scripts/db/concurrency-test.sh), RG-02, RG-03, RG-04.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(115);
+select plan(125);
 
 -- The local seed also publishes two example events: out of the way for this test (rolled back at the end).
 delete from public.events where organization_id = '00000000-0000-4000-8000-000000000241';
@@ -412,6 +412,44 @@ select is((select status::text from public.registrations), 'pending_payment', 't
 reset role;
 select is((select count(*)::int from public.registration_status_history h join public.registrations r on r.id = h.registration_id
            where r.created_by = 'a1111111-0000-0000-0000-000000000001' and h.to_status = 'expired'), 1, 'one expiry is in A''s history (not two)');
+
+-- ---------------------------------------------------------------- changing category (the first one is full, or was a mistake)
+-- R's file expired at the desk (category "open"): R moves to "adultes". Only the category follows, the price is the database's.
+select set_config('request.jwt.claims', '{"sub":"a7777777-0000-0000-0000-000000000007","role":"authenticated","aal":"aal1"}', true);
+set local role authenticated;
+select is((select status::text from public.registrations), 'expired', 'R''s file is expired');
+select lives_ok($$ select public.change_registration_category((select id from public.registrations), 'cccccccc-0000-0000-0000-0000000005c1') $$,
+  'an expired file moves to another category the person is eligible for');
+select results_eq($$ select category_id, amount_fcfa = (select c.price_fcfa from public.categories c where c.id = 'cccccccc-0000-0000-0000-0000000005c1'), status::text
+                     from public.registrations $$,
+  $$ values ('cccccccc-0000-0000-0000-0000000005c1'::uuid, true, 'expired') $$, 'the price follows the new category, the status does not move');
+select throws_ok($$ select public.change_registration_category((select id from public.registrations), 'cccccccc-0000-0000-0000-0000000005a1') $$,
+  'P0001', 'category_not_eligible', 'a category for another age is refused');
+select throws_ok($$ select public.change_registration_category((select id from public.registrations), 'cccccccc-0000-0000-0000-0000000005c2') $$,
+  'P0001', 'category_not_eligible', 'and so is a category of another event');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"a5555555-0000-0000-0000-000000000005","role":"authenticated","aal":"aal1"}', true);
+set local role authenticated;
+select throws_ok($$ select public.change_registration_category((select id from public.registrations where created_by = 'a7777777-0000-0000-0000-000000000007'), 'cccccccc-0000-0000-0000-0000000005d1') $$,
+  'P0002', 'not_found', 'nobody changes the category of another person''s file');
+reset role;
+-- A holds a live seat: the file does not move; once the hold has run out it does, and the lapse is recorded.
+select set_config('request.jwt.claims', '{"sub":"a1111111-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1"}', true);
+set local role authenticated;
+select throws_ok($$ select public.change_registration_category((select id from public.registrations), 'cccccccc-0000-0000-0000-0000000005d1') $$,
+  'P0001', 'not_a_draft', 'a file that holds a seat does not change category');
+reset role;
+update public.registrations set reserved_until = now() - interval '1 minute' where created_by = 'a1111111-0000-0000-0000-000000000001';
+select set_config('request.jwt.claims', '{"sub":"a1111111-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1"}', true);
+set local role authenticated;
+select lives_ok($$ select public.change_registration_category((select id from public.registrations), 'cccccccc-0000-0000-0000-0000000005d1') $$,
+  'once the hold has run out, the file can move');
+select results_eq($$ select category_id, amount_fcfa, status::text from public.registrations $$,
+  $$ values ('cccccccc-0000-0000-0000-0000000005d1'::uuid, 2000, 'expired') $$, 'and it is expired in its new category');
+reset role;
+set local role anon;
+select throws_ok($$ select public.change_registration_category(gen_random_uuid(), gen_random_uuid()) $$, '42501', null, 'the public cannot change a category');
+reset role;
 
 select * from finish();
 rollback;

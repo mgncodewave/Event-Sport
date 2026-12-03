@@ -397,6 +397,42 @@ end $$;
 revoke all on function public.save_registration_draft(uuid, uuid, boolean, boolean, boolean, boolean, text) from public, anon;
 grant execute on function public.save_registration_draft(uuid, uuid, boolean, boolean, boolean, boolean, text) to authenticated;
 
+-- A draft (or an expired file) moves to another category the person is eligible for, e.g. when the first one is full.
+-- Only the category follows: the price and the age come from the database again (SEC-05, T07), and the acceptances
+-- already given are kept. A file that holds a seat does not move: it would free and take seats at the same time.
+create function public.change_registration_category(p_registration_id uuid, p_category_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  r public.registrations;
+  p public.participants;
+  c public.categories;
+  v_age integer;
+begin
+  select * into r from public.registrations where id = p_registration_id for update;
+  if not found then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
+  p := private.assert_can_register(r.participant_id);
+  if r.status in ('pending_payment', 'reserved_cash') and r.reserved_until <= now() then
+    perform private.transition_registration(r.id, 'expired', 'hold_elapsed'); -- the lapsed hold is recorded, as in reserve_place
+    r.status := 'expired';
+  end if;
+  if r.status not in ('draft', 'expired') then
+    raise exception 'not_a_draft' using errcode = 'P0001';
+  end if;
+  select cc.age into v_age from public.compute_category(r.event_id, p.birth_date, p.sex) cc where cc.category_id = p_category_id;
+  if not found then
+    raise exception 'category_not_eligible' using errcode = 'P0001';
+  end if;
+  select * into c from public.categories where id = p_category_id and event_id = r.event_id;
+  if c.registration_deadline is not null and now() >= c.registration_deadline then
+    raise exception 'registration_closed' using errcode = 'P0001';
+  end if;
+  update public.registrations set category_id = c.id, amount_fcfa = c.price_fcfa, age_at_reference = v_age where id = r.id;
+end $$;
+revoke all on function public.change_registration_category(uuid, uuid) from public, anon;
+grant execute on function public.change_registration_category(uuid, uuid) to authenticated;
+
 -- ---------------------------------------------------------------------
 -- Seat reservation (RG-04, SEC-06). The category row is locked, so two requests for the same category queue up
 -- and the count each one reads includes every hold already granted: no over-booking, whatever the load.
