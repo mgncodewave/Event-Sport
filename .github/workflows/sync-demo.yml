@@ -1,0 +1,37 @@
+# Keeps the `demo` branch (the one the client demo on the Vercel free plan deploys) equal to main,
+# except that every cron of vercel.json runs once a day: the free plan refuses anything more frequent.
+# main is never modified. No secret is used, only the automatic GITHUB_TOKEN. The demo branch is
+# rebuilt from main on every run, so it can never diverge or conflict.
+name: Sync demo branch
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-demo
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: Rebuild demo from main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Apply daily crons on top of main
+        run: |
+          node scripts/demo/daily-crons.mjs vercel.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c demo
+          git add vercel.json
+          git diff --cached --quiet || git commit -m "chore(demo): daily crons for the Vercel free plan (generated from main)"
+      - name: Publish demo
+        run: git push --force origin demo
