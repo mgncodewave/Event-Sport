@@ -6,6 +6,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDayTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
 import { messages } from "@/messages/fr";
+import { PaymentPanel } from "@/features/payments/payment-panel";
+import type { PaymentView } from "@/features/payments/types";
 import { abandonRegistration } from "./actions";
 import { FileForm } from "./file-form";
 import { HoldTimer } from "./hold-timer";
@@ -20,6 +22,10 @@ export interface FileViewData {
   health: string;
   cashHoldHours: number;
   now: Date;
+  /** The latest Mobile Money payment of the file, if any (S08 resumes where the participant left off). */
+  payment: PaymentView | null;
+  /** The mock provider's sandbox panel: offered outside production only. */
+  sandbox: boolean;
 }
 
 /** What is said about the person, the category and the amount (the amount is the database's, never the browser's). */
@@ -117,7 +123,14 @@ export function FileBody({ data }: { data: FileViewData }) {
           <Ticket aria-hidden className="size-5 text-royal" />
           {t.hold.amountDue} : {formatFcfa(file.amountFcfa)}
         </p>
-        <p className="text-muted">{t.hold.payLater}</p>
+        <div className="border-t border-line pt-4">
+          <PaymentPanel
+            registrationId={file.id}
+            amountFcfa={file.amountFcfa}
+            initial={data.payment}
+            sandbox={data.sandbox}
+          />
+        </div>
       </Card>
     );
   }
