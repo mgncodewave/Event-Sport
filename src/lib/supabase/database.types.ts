@@ -267,6 +267,110 @@ export interface Database {
         Update: { read_at?: Timestamp | null };
         Relationships: [];
       };
+      payments: {
+        Row: {
+          id: string;
+          registration_id: string;
+          event_id: string;
+          mode: Database["public"]["Enums"]["payment_mode"];
+          operator: "airtel" | "moov" | null;
+          amount_fcfa: number;
+          currency: "XAF";
+          unique_reference: string;
+          status: Database["public"]["Enums"]["payment_status"];
+          provider: string | null;
+          provider_ref: string | null;
+          payer_masked: string | null;
+          expires_at: Timestamp | null;
+          confirmed_at: Timestamp | null;
+          applied: boolean;
+          late: boolean;
+          failure_code: string | null;
+          received_amount_fcfa: number | null;
+          last_checked_at: Timestamp | null;
+          cash_session_id: string | null;
+          received_by: string | null;
+          created_by: string;
+          created_at: Timestamp;
+          updated_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      receipts: {
+        Row: {
+          id: string;
+          event_id: string;
+          number: number;
+          payment_id: string;
+          registration_id: string;
+          amount_fcfa: number;
+          issued_at: Timestamp;
+          issued_by: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      refund_requests: {
+        Row: {
+          id: string;
+          payment_id: string;
+          registration_id: string;
+          event_id: string;
+          amount_fcfa: number;
+          reason: Database["public"]["Enums"]["refund_reason"];
+          note: string | null;
+          priority: boolean;
+          status: Database["public"]["Enums"]["refund_status"];
+          requested_by: string | null;
+          first_approver: string | null;
+          first_approved_at: Timestamp | null;
+          second_approver: string | null;
+          second_approved_at: Timestamp | null;
+          rejected_by: string | null;
+          rejected_at: Timestamp | null;
+          rejection_note: string | null;
+          refunded_by: string | null;
+          refunded_at: Timestamp | null;
+          refund_reference: string | null;
+          created_at: Timestamp;
+          updated_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      cash_sessions: {
+        Row: {
+          id: string;
+          event_id: string;
+          agent_id: string;
+          opened_at: Timestamp;
+          closed_at: Timestamp | null;
+          closed_by: string | null;
+          expected_fcfa: number | null;
+          counted_fcfa: number | null;
+          note: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      payment_settings: {
+        Row: {
+          organization_id: string;
+          refund_double_validation_fcfa: number;
+          refund_daily_cap_fcfa: number;
+          cash_gap_alert_fcfa: number;
+          updated_by: string | null;
+          updated_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: {
       category_places: {
@@ -558,6 +662,164 @@ export interface Database {
         Returns: number;
       };
       documents_housekeeping: { Args: Record<never, never>; Returns: number };
+      create_payment: {
+        Args: { p_registration_id: string; p_operator: string; p_payer_masked: string; p_provider: string };
+        Returns: {
+          ok: boolean;
+          code: string;
+          payment_id: string | null;
+          unique_reference: string | null;
+          amount_fcfa: number | null;
+          expires_at: Timestamp | null;
+        }[];
+      };
+      confirm_free_registration: {
+        Args: { p_registration_id: string };
+        Returns: { ok: boolean; code: string; payment_id: string | null }[];
+      };
+      apply_webhook_event: {
+        Args: {
+          p_provider: string;
+          p_event_id: string;
+          p_reference: string;
+          p_outcome: string;
+          p_amount: number;
+          p_currency: string;
+          p_provider_ref: string | null;
+          p_payload: Json;
+        };
+        Returns: { decision: string; payment_id: string | null }[];
+      };
+      apply_status_check: {
+        Args: {
+          p_reference: string;
+          p_outcome: string;
+          p_amount: number | null;
+          p_currency: string | null;
+          p_provider_ref: string | null;
+          p_raw: Json;
+        };
+        Returns: { decision: string; payment_id: string | null }[];
+      };
+      record_payment_initiation: {
+        Args: {
+          p_payment_id: string;
+          p_provider_ref: string | null;
+          p_failed: boolean;
+          p_failure_code: string | null;
+          p_raw: Json;
+        };
+        Returns: undefined;
+      };
+      payments_to_reconcile: {
+        Args: { p_limit?: number };
+        Returns: {
+          payment_id: string;
+          unique_reference: string;
+          provider: string;
+          provider_ref: string | null;
+          amount_fcfa: number;
+          status: Database["public"]["Enums"]["payment_status"];
+          created_at: Timestamp;
+        }[];
+      };
+      expire_pending_payments: { Args: Record<never, never>; Returns: number };
+      record_webhook_rejection: {
+        Args: { p_provider: string; p_reason: string };
+        Returns: { alert: boolean }[];
+      };
+      set_payment_settings: {
+        Args: {
+          p_organization_id: string;
+          p_double_validation_fcfa: number;
+          p_daily_cap_fcfa: number;
+          p_cash_gap_alert_fcfa: number;
+        };
+        Returns: undefined;
+      };
+      desk_lookup: {
+        Args: { p_event_id: string; p_query: string };
+        Returns: {
+          registration_id: string;
+          desk_code: string;
+          participant_label: string;
+          category_label: string;
+          amount_fcfa: number;
+          status: Database["public"]["Enums"]["registration_status"];
+          reserved_until: Timestamp | null;
+        }[];
+      };
+      open_cash_session: {
+        Args: { p_event_id: string };
+        Returns: { ok: boolean; code: string; session_id: string }[];
+      };
+      record_cash_payment: {
+        Args: { p_registration_id: string };
+        Returns: {
+          ok: boolean;
+          code: string;
+          payment_id: string | null;
+          receipt_number: number | null;
+          amount_fcfa: number | null;
+        }[];
+      };
+      cash_session_book: {
+        Args: { p_session_id: string };
+        Returns: {
+          receipt_number: number;
+          payment_id: string;
+          amount_fcfa: number;
+          collected_at: Timestamp;
+          participant_label: string;
+          desk_code: string;
+        }[];
+      };
+      receipt_for_print: {
+        Args: { p_payment_id: string };
+        Returns: {
+          number: number;
+          event_name: string;
+          amount_fcfa: number;
+          issued_at: Timestamp;
+          mode: Database["public"]["Enums"]["payment_mode"];
+          unique_reference: string;
+          participant_label: string;
+          category_label: string;
+          desk_code: string;
+        }[];
+      };
+      close_cash_session: {
+        Args: { p_session_id: string; p_counted_fcfa: number; p_note?: string | null };
+        Returns: {
+          ok: boolean;
+          code: string;
+          expected_fcfa: number | null;
+          counted_fcfa: number | null;
+          gap_fcfa: number | null;
+        }[];
+      };
+      finance_settle_payment: {
+        Args: { p_payment_id: string; p_action: string; p_reason: string; p_provider_ref?: string | null };
+        Returns: { ok: boolean; code: string; decision: string | null }[];
+      };
+      request_refund: {
+        Args: {
+          p_payment_id: string;
+          p_reason: Database["public"]["Enums"]["refund_reason"];
+          p_note?: string | null;
+          p_amount?: number | null;
+        };
+        Returns: { ok: boolean; code: string; refund_id: string | null }[];
+      };
+      approve_refund: {
+        Args: { p_refund_id: string };
+        Returns: { ok: boolean; code: string; status: Database["public"]["Enums"]["refund_status"] | null }[];
+      };
+      reject_refund: { Args: { p_refund_id: string; p_note: string }; Returns: { ok: boolean; code: string }[] };
+      mark_refunded: {
+        Args: { p_refund_id: string; p_reference: string };
+        Returns: { ok: boolean; code: string }[];
+      };
     };
     Enums: {
       app_role:
@@ -581,6 +843,18 @@ export interface Database {
       sex: "female" | "male";
       guardian_relationship: "mother" | "father" | "legal_guardian" | "other";
       guardian_link_status: "pending_verification" | "verified" | "rejected" | "revoked";
+      payment_status: "pending" | "confirmed" | "failed" | "expired" | "mismatch";
+      payment_mode: "mobile_money" | "cash" | "free";
+      refund_status: "requested" | "awaiting_second" | "approved" | "rejected" | "refunded";
+      refund_reason:
+        | "late_no_seat"
+        | "double_payment"
+        | "registration_closed"
+        | "amount_mismatch"
+        | "event_cancelled"
+        | "medical"
+        | "error"
+        | "other";
       registration_status:
         | "draft"
         | "pending_payment"

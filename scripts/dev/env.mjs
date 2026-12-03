@@ -63,6 +63,7 @@ writeFileSync(
     `SEND_SMS_HOOK_SECRET=${HOOK_SECRET}`,
     `SESSION_ACTIVITY_SECRET=${random()}`,
     `DOCUMENT_LINK_SECRET=${random()}`,
+    `PAYMENT_WEBHOOK_SECRET=${random()}`,
     "",
   ].join("\n"),
 );

@@ -39,6 +39,8 @@ export const serverEnvSchema = z.object({
   SESSION_ACTIVITY_SECRET: z.string().min(32),
   /** Signs the 5-minute links to open a document (P06). Optional off production: a key is then derived from the one above. */
   DOCUMENT_LINK_SECRET: z.string().min(32).optional(),
+  /** Signs the notifications of the payment provider (HMAC). Optional off production: a key is then derived from SESSION_ACTIVITY_SECRET. */
+  PAYMENT_WEBHOOK_SECRET: z.string().min(32).optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -75,6 +77,9 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
   }
   if (data.APP_ENV === "production" && !data.DOCUMENT_LINK_SECRET) {
     throw new EnvError(["DOCUMENT_LINK_SECRET: required in production (its own secret, 32 characters at least)"]);
+  }
+  if (data.APP_ENV === "production" && !data.PAYMENT_WEBHOOK_SECRET) {
+    throw new EnvError(["PAYMENT_WEBHOOK_SECRET: required in production (its own secret, 32 characters at least)"]);
   }
   return data;
 }

@@ -22,6 +22,7 @@ La liste complète et les règles de format sont dans `src/lib/env.ts` ; `.env.e
 - `SEND_SMS_HOOK_SECRET` : secret du crochet d'envoi de SMS, au format `v1,whsec_…`. C'est la même valeur dans Supabase (Authentication, Hooks, Send SMS) et dans Vercel. Supabase la génère à la création du crochet.
 - `SESSION_ACTIVITY_SECRET` : signe le cookie d'inactivité du personnel. Chaîne aléatoire de 32 caractères au moins.
 - `DOCUMENT_LINK_SECRET` : signe les liens de 5 minutes qui ouvrent un document à un vérificateur. **Obligatoire en production** (l'application refuse de démarrer sans lui), chaîne aléatoire de 32 caractères au moins, différente des autres. Hors production, une clé est dérivée de `SESSION_ACTIVITY_SECRET`.
+- `PAYMENT_WEBHOOK_SECRET` : signe (HMAC) les notifications du fournisseur de paiement. **Obligatoire en production** (l'application refuse de démarrer sans lui), chaîne aléatoire de 32 caractères au moins, différente des autres. Hors production, une clé est dérivée de `SESSION_ACTIVITY_SECRET`. Avec un vrai agrégateur, c'est le secret donné par lui qui s'y met, et le schéma de signature de son adaptateur remplace celui du mock.
 - `SMS_ALLOWED_COUNTRY_CODES` (défaut `241`) et `SMS_DAILY_BUDGET` (défaut 500) : préfixes autorisés et plafond de SMS par jour.
 - `CSP_MODE` : absente = CSP appliquée (`enforce`) sauf avec `next dev` où elle ne fait que signaler ; `report-only` = signalement seulement (interrupteur de secours) ; `enforce` = forcée (voir D-015 et D-059).
 
