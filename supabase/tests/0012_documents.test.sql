@@ -5,7 +5,7 @@
 -- T13 (fake files, EXIF) is checked on the server code, where the bytes are read (src/server/documents/__tests__).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(111);
+select plan(116);
 
 delete from public.events where organization_id = '00000000-0000-4000-8000-000000000241';
 
@@ -74,10 +74,15 @@ create temp table t_docs (label text primary key, id uuid);
 grant all on t_docs to public;
 
 -- ---------------------------------------------------------------- nothing is open to the data API
-select is((select public from storage.buckets where id = 'documents'), false, 'the bucket is private');
-select is((select file_size_limit from storage.buckets where id = 'documents'), 8388608::bigint, 'the bucket stops a file over 8 MiB');
-select is((select count(*)::int from pg_policies where schemaname = 'storage' and tablename = 'objects'), 0,
-  'no storage policy: the bytes only move through the server');
+select case when to_regclass('storage.buckets') is null
+  then skip('this stack runs without the storage service: the server creates the bucket on first use', 3)
+  else collect_tap(
+    results_eq($$ select public from storage.buckets where id = 'documents' $$, $$ values (false) $$, 'the bucket is private'),
+    results_eq($$ select file_size_limit from storage.buckets where id = 'documents' $$, $$ values (8388608::bigint) $$,
+      'the bucket stops a file over 8 MiB'),
+    is_empty($$ select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' $$,
+      'no storage policy: the bytes only move through the server')
+  ) end;
 
 set local role anon;
 select throws_ok($$ select * from public.documents $$, '42501', null, 'the public reads no document row');
@@ -235,6 +240,23 @@ select set_config('request.jwt.claims', '{"role":"authenticated"}', true);
 set local role authenticated;
 select throws_ok($$ select * from public.document_view_grant('00000000-0000-0000-0000-000000000000') $$, '42501', 'not_authenticated',
   'a call without an account is refused');
+reset role;
+
+-- A signed link that did not hold is logged too (T14), by the server only.
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+set local role service_role;
+select lives_ok($$ select public.log_document_link_refused((select id from t_docs where label = 'a1'), 'b4444444-0000-0000-0000-000000000004', 'link_expired') $$,
+  'the server logs an expired link');
+select throws_ok($$ select public.log_document_link_refused((select id from t_docs where label = 'a1'), 'b4444444-0000-0000-0000-000000000004', 'whatever') $$,
+  'P0001', 'invalid_reason', 'only the known reasons are accepted');
+select lives_ok($$ select public.log_document_link_refused(gen_random_uuid(), 'b4444444-0000-0000-0000-000000000004', 'link_invalid') $$,
+  'an unknown document writes nothing and says nothing');
+reset role;
+select is((select count(*)::int from public.document_access_log where flag = 'link_expired' and action = 'denied'), 1, 'the refusal of the link is in the log');
+select set_config('request.jwt.claims', '{"sub":"b4444444-0000-0000-0000-000000000004","role":"authenticated","aal":"aal2"}', true);
+set local role authenticated;
+select throws_ok($$ select public.log_document_link_refused(gen_random_uuid(), 'b4444444-0000-0000-0000-000000000004', 'link_invalid') $$, '42501', null,
+  'a signed-in user cannot write to the log themselves');
 reset role;
 
 -- ---------------------------------------------------------------- V: the queue, the viewer, the decisions

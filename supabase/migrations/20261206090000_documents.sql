@@ -11,12 +11,19 @@
 -- ---------------------------------------------------------------------
 -- Private bucket. No policy on storage.objects for anon or authenticated: with row-level security on and no policy
 -- nobody reads or writes through the API. The server uses signed upload addresses (short) and the service key.
+-- A local stack started without the storage service has no storage tables yet: the bucket is then created by the
+-- server on first use (src/server/documents/storage.ts), with the same settings.
 -- ---------------------------------------------------------------------
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('documents', 'documents', false, 8388608, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
-on conflict (id) do update
-  set public = false, file_size_limit = 8388608,
-      allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+do $$
+begin
+  if to_regclass('storage.buckets') is not null then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('documents', 'documents', false, 8388608, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
+    on conflict (id) do update
+      set public = false, file_size_limit = 8388608,
+          allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+  end if;
+end $$;
 
 -- ---------------------------------------------------------------------
 -- documents: one row per deposited file. `uploading` = the incoming object waits for the server checks; `pending` =
@@ -68,8 +75,8 @@ create table public.document_access_log (
   event_id uuid not null,
   actor_id uuid not null,
   action text not null check (action in ('view', 'approve', 'reject', 'denied', 'quota_exceeded')),
-  -- 'out_of_hours' = outside the service hours (06:00 to 22:00 in Libreville).
-  flag text check (flag is null or flag in ('out_of_hours')),
+  -- 'out_of_hours' = outside the service hours (06:00 to 22:00 in Libreville); 'link_*' = the signed link was refused.
+  flag text check (flag is null or flag in ('out_of_hours', 'link_expired', 'link_invalid', 'link_mismatch')),
   device text check (device is null or char_length(device) <= 200)
 );
 create index document_access_log_actor_idx on public.document_access_log (actor_id, at desc);
@@ -504,6 +511,30 @@ begin
 end $$;
 revoke all on function public.document_view_grant(uuid, text) from public, anon;
 grant execute on function public.document_view_grant(uuid, text) to authenticated;
+
+-- A signed link that did not hold (expired, altered, made for someone else or another document) is a refusal too
+-- (T14): the server tells the database, which writes it down. Nothing is learned about the file from the answer.
+create function public.log_document_link_refused(p_document_id uuid, p_actor_id uuid, p_reason text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  d public.documents;
+  v_org uuid;
+begin
+  if p_reason not in ('link_expired', 'link_invalid', 'link_mismatch') then
+    raise exception 'invalid_reason' using errcode = 'P0001';
+  end if;
+  select * into d from public.documents where id = p_document_id;
+  if not found then
+    return;
+  end if;
+  select e.organization_id into v_org from public.events e where e.id = d.event_id;
+  insert into public.document_access_log (document_id, registration_id, event_id, actor_id, action, flag)
+  values (d.id, d.registration_id, d.event_id, p_actor_id, 'denied', p_reason);
+  perform private.write_audit('security', 'document.link_refused', 'document', d.id::text, null,
+    jsonb_build_object('reason', p_reason), v_org, p_actor_id);
+end $$;
+revoke all on function public.log_document_link_refused(uuid, uuid, text) from public, anon, authenticated;
+grant execute on function public.log_document_link_refused(uuid, uuid, text) to service_role;
 
 -- A decision on one deposit. Approving the last asked paper validates the file; one refusal sends it back to the
 -- parent (seat kept, D-065); the third refusal passes the file to a manager (RG-14). A filiation paper of a minor can
