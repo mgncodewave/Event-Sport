@@ -98,7 +98,7 @@ export function FileBody({ data }: { data: FileViewData }) {
           {file.status === "draft" && (
             <form action={abandonRegistration} className="border-t border-line pt-3">
               <input type="hidden" name="registrationId" value={file.id} />
-              <Button type="submit" variant="ghost" size="sm" className="-ml-4">
+              <Button type="submit" variant="ghost" size="sm">
                 {t.file.abandon}
               </Button>
             </form>

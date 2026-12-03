@@ -40,7 +40,8 @@ async function historyOf(registrationId: string): Promise<string[]> {
   return (data ?? []).map((row) => row.to_status as string);
 }
 
-const main = (page: Page) => page.locator("main");
+// The router keeps the pages already visited in the document (hidden), so only the visible `main` is the screen.
+const main = (page: Page) => page.locator("main:visible");
 const acceptRules = (page: Page) => page.getByRole("checkbox", { name: /J’ai lu et j’accepte le règlement/ });
 
 /** The screen must fit a 360 px phone and pass axe at every step the person sees. */
