@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 3 décembre 2026 (fin de P04).
-Phase en cours : **P04 terminée, en attente de validation de Richard (ARRÊT P04)**. Prochaine phase : P05 Inscription adulte et mineur, réservation.
+Dernière mise à jour : 4 décembre 2026 (fin de P05).
+Phase en cours : **P05 codée, en attente de validation de Richard (ARRÊT P05)** ; P04 attend aussi sa validation (PR #8). Prochaine phase : P06 Documents et vérification d'âge.
 
 ## Tableau des phases
 
@@ -12,7 +12,7 @@ Phase en cours : **P04 terminée, en attente de validation de Richard (ARRÊT P0
 | P02 | Comptes, authentification, rôles | R1 | Validé | 02/12/2026 | PR #5 fusionnée. Fournisseur SMS (Q13) : comparaison livrée, rien de branché ; préfixes diaspora (Q12) |
 | P03 | Événements, back-office de création (S20) | R1 | Validé | 02/12/2026 | PR #7 fusionnée. Grille d'âge (Q7), multi-sessions (Q3), chronomètre humain des 10 minutes restent ouverts |
 | P04 | Vitrine publique (S01 à S03) | R1 | Terminé (ARRÊT) | 03/12/2026 | Validation visuelle, photos et logos partenaires, textes réels « comment ça marche », décisions D-060 et D-064 |
-| P05 | Inscription adulte et mineur, réservation | R1 | À faire | | Définition de l'âge (Q1), ordre documents / paiement (Q4) |
+| P05 | Inscription adulte et mineur, réservation | R1 | Terminé (ARRÊT) | 04/12/2026 | Définition de l'âge (RG-01), catégories de l'annexe B, durée de tenue au guichet (D-068, D-072) ; ordre documents / paiement (Q4) |
 | P06 | Documents et vérification d'âge (S11, S13, S14) | R1 | À faire | | Textes juridiques à relire ; X1 périmètre R1 |
 | P07 | Paiement Mobile Money (mock), espèces, rapprochement | R2 | À faire | | Agrégateur non choisi, société non formalisée (bloquant pour le réel, pas pour le mock) |
 | P08 | Billets QR et espace participant (S09, S10) | R2 | À faire | | |
@@ -63,9 +63,16 @@ Phase en cours : **P04 terminée, en attente de validation de Richard (ARRÊT P0
 - Correctifs de mise en page du back-office (débordement de la carte « Répartition » signalé par Richard, panneau de l'assistant, pastilles, tuiles) et contrôle automatique de débordement `e2e/layout.ts`. D-063.
 - Images de couverture : toujours reportées (D-039). Le visuel du hero est un visuel de remplacement dessiné ; les vraies photos se déposent dans `public/hero/` (voir son `README.md`).
 
+### Phase P05
+- Migration `20261205120000_registrations.sql` : `registrations`, `registration_health` (santé, lisible par le seul propriétaire), `registration_status_history` ; machine d'états à un seul chemin (`private.transition_registration`, déclencheur de garde), décompte des places (`category_taken`), réservation atomique `reserve_place`, `create_registration`, `save_registration_draft`, `change_registration_category`, `eligible_categories`, `my_registrations`, `abandon_registration`, rangement horaire `registrations_cleanup` ; `events.cash_hold_hours`. D-065 à D-070.
+- Écrans (S06) : démarrage (`/evenements/{slug}/inscription` : qui participe, quelle catégorie, parent et enfants), dossier (`/inscriptions/{id}` : règlement, autorisation parentale, photo, santé, réservation en ligne ou au guichet, compte à rebours, délai dépassé), liste (`/inscriptions`). Appel de réservation relancé jusqu'à trois fois et répétable de bout en bout ; message « Connexion lente, nouvel essai… ».
+- Tâche horaire `/api/cron/registrations` (Bearer `CRON_SECRET`, `vercel.json`) ; champ « durée de tenue au guichet » dans l'assistant de création d'événement.
+- Tests : pgTAP 125 assertions pour P05 (matrice complète des statuts, T05, T07, RG-02, RG-03, RG-04, limitation, rangement, nouvelle version du règlement, changement de catégorie) ; **200 connexions simultanées pour 20 places** (`scripts/db/concurrency-test.sh`, aussi dans la CI : exactement 20, contrôle négatif sans verrou : 53) ; 235 unitaires ; e2e `@supabase` à 360 px : adulte, parent et enfant, accès croisé refusé, délai dépassé (deux voies), catégorie qui se remplit pendant que le formulaire est ouvert, réponse perdue, **200 comptes réels via l'API HTTP** et refus T05/T07 côté API. Audit visuel de huit états à cinq largeurs, axe et contrôle de débordement sans défaut.
+- Limites (D-071) : paiement, événements gratuits et documents arrivent avec P07 et P06 ; événements privés non ouverts ; lecture par le personnel avec P06 et P11.
+
 ## Reste à faire
 
-P05 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
+P06 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
 
 ## Points bloquants
 
@@ -75,7 +82,7 @@ P05 à P12. Écran de régénération des codes de secours : avec la console du 
 
 ## Questions pour Richard
 
-Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P04 : validation visuelle (maquette et modèle de site), photos et logos des partenaires, textes réels du « comment ça marche », événements clos visibles par lien (D-060), budget de JavaScript (D-064). Restent ouvertes de l'ARRÊT P03 : Q7 (grille d'âge de l'annexe B validée par la Direction des opérations ?), Q3 (Weekend Cup : un billet par session, inscription à l'événement ?), chronomètre humain du critère « moins de 10 minutes ». Toujours ouvertes : Q12 (préfixes de la diaspora), Q13 (fournisseur SMS).
+Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P05 : définition de l'âge (RG-01), catégories de l'annexe B, durée de tenue des places payées au guichet, `rejected` garde sa place (D-072). Questions de l'ARRÊT P04 : validation visuelle (maquette et modèle de site), photos et logos des partenaires, textes réels du « comment ça marche », événements clos visibles par lien (D-060), budget de JavaScript (D-064). Restent ouvertes de l'ARRÊT P03 : Q7 (grille d'âge de l'annexe B validée par la Direction des opérations ?), Q3 (Weekend Cup : un billet par session, inscription à l'événement ?), chronomètre humain du critère « moins de 10 minutes ». Toujours ouvertes : Q12 (préfixes de la diaspora), Q13 (fournisseur SMS).
 
 ## Commandes pour reprendre
 
@@ -83,4 +90,4 @@ Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P04 : validation visuelle 
 claude
 > Lis docs/prompts/X3_Reprise_de_session.md et exécute-le.
 ```
-Après validation de l'ARRÊT P04 : `> Lis docs/prompts/P05_Inscription.md et exécute-le.`
+Après validation de l'ARRÊT P05 : `> Lis docs/prompts/P06_Documents_et_verification.md et exécute-le.`
