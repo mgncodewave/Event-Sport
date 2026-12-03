@@ -219,7 +219,12 @@ export interface Database {
         Relationships: [];
       };
     };
-    Views: Record<never, never>;
+    Views: {
+      category_places: {
+        Row: { category_id: string; event_id: string; quota: number; taken: number; remaining: number };
+        Relationships: [];
+      };
+    };
     Functions: {
       rate_limit_consume: {
         Args: { p_rule: string; p_key: string; p_limit: number; p_window_seconds: number };
@@ -266,6 +271,10 @@ export interface Database {
       has_staff_grant: { Args: Record<never, never>; Returns: boolean };
       event_publish_blockers: { Args: { p_event_id: string }; Returns: string[] };
       event_registration_state: { Args: { p_event_id: string }; Returns: string };
+      public_stats: {
+        Args: Record<string, never>;
+        Returns: { events_published: number; events_open: number; sports: number; participants: number }[];
+      };
       compute_category: {
         Args: { p_event_id: string; p_birth_date: string; p_sex?: Database["public"]["Enums"]["sex"] };
         Returns: { category_id: string; age: number }[];
