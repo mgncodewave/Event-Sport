@@ -105,7 +105,10 @@ export default async function EventsPage({ searchParams }: PageProps<"/staff/eve
           }
         />
       ) : (
-        <ul aria-label={t.list.caption} className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <ul
+          aria-label={t.list.caption}
+          className="grid gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3"
+        >
           {events.map((e) => (
             <EventTicket key={e.id} event={{ ...e, datesLabel: datesLabel(e) }} />
           ))}

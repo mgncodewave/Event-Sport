@@ -118,9 +118,10 @@ export function StaffDashboard({
         ))}
       </ul>
 
-      <div className="grid grid-cols-1 gap-(--space-stack) lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      {/* Two columns only from 1280 px: with the side menu, a narrower screen leaves each card too little room. */}
+      <div className="grid grid-cols-1 gap-(--space-stack) xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {agenda.length > 0 ? (
-          <Card className="flex flex-col gap-2">
+          <Card className="@container flex flex-col gap-2">
             <h2 className="h-sub mb-1">{t.dashboard.agendaTitle}</h2>
             <ul className="-mx-2 flex flex-col divide-y divide-line">
               {agenda.map((event) => {
@@ -139,13 +140,17 @@ export function StaffDashboard({
                         <span className="num-display text-3xl">{stub.day}</span>
                         <span className="text-[11px] font-bold tracking-wide text-gold uppercase">{stub.month}</span>
                       </span>
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="font-bold text-navy">{event.name}</span>
+                      <span className="flex min-w-0 flex-1 flex-col gap-1">
+                        <span className="font-bold text-balance text-navy">{event.name}</span>
                         <span className="text-sm text-muted">
                           {t.dashboard.daysLeft(Math.max(daysUntil(start, now), 0))}
                         </span>
+                        {/* Narrow card: the badge goes under the name instead of squeezing it. */}
+                        <span className="@lg:hidden">
+                          <RegistrationBadge state={event.registration} />
+                        </span>
                       </span>
-                      <span className="hidden sm:block">
+                      <span className="hidden shrink-0 @lg:block">
                         <RegistrationBadge state={event.registration} />
                       </span>
                       <ChevronRight
@@ -168,7 +173,7 @@ export function StaffDashboard({
             </ul>
           </Card>
         )}
-        <Card className="flex flex-col gap-5">
+        <Card className="@container flex min-w-0 flex-col gap-5">
           <h2 className="h-sub">{t.dashboard.breakdownTitle}</h2>
           {events.length === 0 ? (
             <p className="text-muted">{t.dashboard.breakdownEmpty}</p>

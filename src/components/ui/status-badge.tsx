@@ -58,12 +58,13 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs leading-6 font-bold whitespace-nowrap",
+        // Never wider than its container: on a very narrow card the label wraps instead of spilling out.
+        "inline-flex min-h-6 max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs leading-tight font-bold",
         tones[tone],
         className,
       )}
     >
-      <Icon aria-hidden className="size-3.5" />
+      <Icon aria-hidden className="size-3.5 shrink-0" />
       {children}
     </span>
   );
