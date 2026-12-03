@@ -62,6 +62,7 @@ writeFileSync(
     `RATE_LIMIT_PEPPER=${random()}`,
     `SEND_SMS_HOOK_SECRET=${HOOK_SECRET}`,
     `SESSION_ACTIVITY_SECRET=${random()}`,
+    `DOCUMENT_LINK_SECRET=${random()}`,
     "",
   ].join("\n"),
 );

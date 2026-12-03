@@ -35,6 +35,15 @@ export function canManageEvent(context: AuthContext, eventId: string): boolean {
   );
 }
 
+/** Who decides on documents of one event: its verifiers, and its managers (from the third refusal, RG-14). */
+export function canReviewDocuments(context: AuthContext, eventId: string): boolean {
+  return context.roles.some(
+    (grant) =>
+      (grant.role === "document_verifier" || grant.role === "event_manager") &&
+      (grant.eventId === null || grant.eventId === eventId),
+  );
+}
+
 /** Creating or duplicating an event is an organisation-wide right. */
 export function canCreateEvents(context: AuthContext): boolean {
   return context.roles.some(

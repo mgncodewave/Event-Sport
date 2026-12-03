@@ -37,6 +37,8 @@ export const serverEnvSchema = z.object({
   SEND_SMS_HOOK_SECRET: z.string().regex(/^v1,whsec_[A-Za-z0-9+/=]{24,}$/, "format v1,whsec_<base64>"),
   /** Signs the staff activity cookie used for inactivity timeouts (doc 09 §6.3). */
   SESSION_ACTIVITY_SECRET: z.string().min(32),
+  /** Signs the 5-minute links to open a document (P06). Optional off production: a key is then derived from the one above. */
+  DOCUMENT_LINK_SECRET: z.string().min(32).optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -70,6 +72,9 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
   const data = result.data;
   if (data.APP_ENV === "production" && (data.SMS_PROVIDER === "console" || data.EMAIL_PROVIDER === "console")) {
     throw new EnvError(["SMS_PROVIDER/EMAIL_PROVIDER: 'console' is forbidden in production"]);
+  }
+  if (data.APP_ENV === "production" && !data.DOCUMENT_LINK_SECRET) {
+    throw new EnvError(["DOCUMENT_LINK_SECRET: required in production (its own secret, 32 characters at least)"]);
   }
   return data;
 }

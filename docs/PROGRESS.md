@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 4 décembre 2026 (fin de P05).
-Phase en cours : **P05 codée, en attente de validation de Richard (ARRÊT P05)** ; P04 attend aussi sa validation (PR #8). Prochaine phase : P06 Documents et vérification d'âge.
+Dernière mise à jour : 4 décembre 2026 (fin de P06 et revue X1).
+Phase en cours : **P06 codée et revue X1 (périmètre R1) faite, en attente de validation de Richard (ARRÊT P06)** ; P04 (PR #8) et P05 attendent aussi leur validation. Prochaine phase : P07 Paiement Mobile Money (mock).
 
 ## Tableau des phases
 
@@ -13,7 +13,7 @@ Phase en cours : **P05 codée, en attente de validation de Richard (ARRÊT P05)*
 | P03 | Événements, back-office de création (S20) | R1 | Validé | 02/12/2026 | PR #7 fusionnée. Grille d'âge (Q7), multi-sessions (Q3), chronomètre humain des 10 minutes restent ouverts |
 | P04 | Vitrine publique (S01 à S03) | R1 | Terminé (ARRÊT) | 03/12/2026 | Validation visuelle, photos et logos partenaires, textes réels « comment ça marche », décisions D-060 et D-064 |
 | P05 | Inscription adulte et mineur, réservation | R1 | Terminé (ARRÊT) | 04/12/2026 | Définition de l'âge (RG-01), catégories de l'annexe B, durée de tenue au guichet (D-068, D-072) ; ordre documents / paiement (Q4) |
-| P06 | Documents et vérification d'âge (S11, S13, S14) | R1 | À faire | | Textes juridiques à relire ; X1 périmètre R1 |
+| P06 | Documents et vérification d'âge (S11, S13, S14) | R1 | Terminé (ARRÊT) | 04/12/2026 | Textes juridiques à relire ; X1 périmètre R1 faite : 2 failles élevées et 4 moyennes corrigées, 7 faibles ouvertes (`docs/securite/REVUE_2026-12-04_R1.md`) |
 | P07 | Paiement Mobile Money (mock), espèces, rapprochement | R2 | À faire | | Agrégateur non choisi, société non formalisée (bloquant pour le réel, pas pour le mock) |
 | P08 | Billets QR et espace participant (S09, S10) | R2 | À faire | | |
 | P09 | Accueil hors ligne (S21, S22) | R2 | À faire | | Test sur vrais téléphones (ARRÊT obligatoire) |
@@ -70,9 +70,17 @@ Phase en cours : **P05 codée, en attente de validation de Richard (ARRÊT P05)*
 - Tests : pgTAP 125 assertions pour P05 (matrice complète des statuts, T05, T07, RG-02, RG-03, RG-04, limitation, rangement, nouvelle version du règlement, changement de catégorie) ; **200 connexions simultanées pour 20 places** (`scripts/db/concurrency-test.sh`, aussi dans la CI : exactement 20, contrôle négatif sans verrou : 53) ; 235 unitaires ; e2e `@supabase` à 360 px : adulte, parent et enfant, accès croisé refusé, délai dépassé (deux voies), catégorie qui se remplit pendant que le formulaire est ouvert, réponse perdue, **200 comptes réels via l'API HTTP** et refus T05/T07 côté API. Audit visuel de huit états à cinq largeurs, axe et contrôle de débordement sans défaut.
 - Limites (D-071) : paiement, événements gratuits et documents arrivent avec P07 et P06 ; événements privés non ouverts ; lecture par le personnel avec P06 et P11.
 
+### Phase P06
+- Migrations `20261206090000_documents.sql` (table `documents`, bucket privé sans politique, journal de consultation en ajout seul, rapports de suppression, `start_document_upload`, `finalize_document_upload`, `review_document`, file et dossier de vérification, accord de lecture avec quota, suppression à J+30, escalade à trois refus) et `20261206100000_consent_texts_version.sql` (version des textes de consentement). D-074 à D-082.
+- Serveur : `/api/documents/upload-url`, `/finalize`, `/{id}/view`, tâche quotidienne `/api/cron/documents` ; contrôle du fichier (type réel, JPEG réencodé sans métadonnées, PDF reconstruit), filigrane nominatif, liens signés de 5 minutes.
+- Écrans : **S11** dépôt (photo directe ou fichier, compression, reprise après coupure, états, motif de refus) et ligne « Documents » du dossier d'inscription ; **S13** file de vérification (filtres, escalade, choix de l'événement) ; **S14** dossier (document avec zoom et rotation, données saisies à côté, contrôles à cocher, comparaison de la date lue, valider, refuser avec motif, raccourcis clavier). Audit visuel aux cinq largeurs, axe et débordement sans défaut.
+- Tests : pgTAP 123 assertions pour P06 (492 sur 12 fichiers) ; 314 unitaires dont la matrice des règles de vérification ; e2e `@supabase` en 5 scénarios (dépôt, file, validation chronométrée ; refus, nouveau dépôt, escalade ; T14 six refus journalisés ; T13 faux fichiers et métadonnées ; T36 suppression et rapport). **Ces e2e n'ont pas encore tourné** : la CI est leur première exécution.
+- Revue de sécurité X1 (périmètre R1, `docs/securite/REVUE_2026-12-04_R1.md`) : 0 critique, 2 élevées et 4 moyennes corrigées avec leur test (migrations `20261207090000`, `20261207100000`, `20261208090000` ; pgTAP `0013` à `0015`), 7 faibles ouvertes (X1-07 à X1-13). Après correctifs : pgTAP 528 assertions sur 15 fichiers, 323 tests unitaires.
+- Reste pour clore P06 : première exécution CI (les e2e `@supabase` n'ont pas encore tourné), démonstration à Richard. Textes juridiques provisoires (D-081).
+
 ## Reste à faire
 
-P06 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
+P07 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
 
 ## Points bloquants
 
@@ -90,4 +98,4 @@ Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P05 : définition de l'âg
 claude
 > Lis docs/prompts/X3_Reprise_de_session.md et exécute-le.
 ```
-Après validation de l'ARRÊT P05 : `> Lis docs/prompts/P06_Documents_et_verification.md et exécute-le.`
+Après validation de l'ARRÊT P06 : `> Lis docs/prompts/P07_Paiement.md et exécute-le.`

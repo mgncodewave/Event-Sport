@@ -239,6 +239,7 @@ Chaque point porte une **proposition** ; ceux qui demandent une décision sont r
 | Q5 | Le football de la Weekend Cup se joue par équipes : faut-il une saisie d'équipe minimale au MVP (inscription d'équipe en V1) ? | Champ « équipe / club » texte + saisie en lot par l'organisateur | P05 |
 | Q6 | Valider S17 minimal en MVP (D-010) ? | Oui | P11 |
 | Q7 | Catégories de l'annexe B validées par la Direction des opérations ? | Grille annexe B préremplie, modifiable | P03 |
+| | **Réponse partielle (D-073)** : la grille annoncée par Sporting 241 (U7 à U9 = 7 à 9 ans, jusqu'à U19 à U23 = 19 à 23) remplace l'annexe B | | |
 | Q8 | Durée de réservation au guichet (`reserved_cash`) ? | 48 h, sans dépasser la clôture | P05 |
 | Q9 | Seuil de double validation des remboursements et plafond journalier ? | 25 000 FCFA ; plafond 250 000 FCFA/jour | P07 |
 | Q10 | Frais de service inclus ou ajoutés (M05-05) ? | Inclus dans le prix | P07 |

@@ -21,6 +21,7 @@ La liste complète et les règles de format sont dans `src/lib/env.ts` ; `.env.e
 - `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `RATE_LIMIT_PEPPER` : à saisir dans Vercel (Settings, Environment Variables), portée « Preview » pour la préproduction et « Production » séparément. Valeurs différentes par environnement, générées avec `openssl rand -base64 48`.
 - `SEND_SMS_HOOK_SECRET` : secret du crochet d'envoi de SMS, au format `v1,whsec_…`. C'est la même valeur dans Supabase (Authentication, Hooks, Send SMS) et dans Vercel. Supabase la génère à la création du crochet.
 - `SESSION_ACTIVITY_SECRET` : signe le cookie d'inactivité du personnel. Chaîne aléatoire de 32 caractères au moins.
+- `DOCUMENT_LINK_SECRET` : signe les liens de 5 minutes qui ouvrent un document à un vérificateur. **Obligatoire en production** (l'application refuse de démarrer sans lui), chaîne aléatoire de 32 caractères au moins, différente des autres. Hors production, une clé est dérivée de `SESSION_ACTIVITY_SECRET`.
 - `SMS_ALLOWED_COUNTRY_CODES` (défaut `241`) et `SMS_DAILY_BUDGET` (défaut 500) : préfixes autorisés et plafond de SMS par jour.
 - `CSP_MODE` : absente = CSP appliquée (`enforce`) sauf avec `next dev` où elle ne fait que signaler ; `report-only` = signalement seulement (interrupteur de secours) ; `enforce` = forcée (voir D-015 et D-059).
 
@@ -50,7 +51,7 @@ La liste complète et les règles de format sont dans `src/lib/env.ts` ; `.env.e
 
 Guide pas à pas pour Windows : `docs/GUIDE_LOCAL_WINDOWS.md`. En résumé, avec Docker lancé :
 
-1. `pnpm db:start` : écrit `supabase/.env` (secret factice du crochet SMS) et démarre la pile locale allégée (Studio inclus, sans realtime, storage ni imgproxy).
+1. `pnpm db:start` : écrit `supabase/.env` (secret factice du crochet SMS) et démarre la pile locale allégée (Studio et stockage inclus, sans realtime ni imgproxy).
 2. `pnpm db:reset` : migrations et données « Exemple ».
 3. `pnpm dev:env` : écrit `.env.local` (clés locales lues dans `supabase status`, secrets aléatoires).
 4. `pnpm dev` sur le port 3000 : le crochet appelle `http://host.docker.internal:3000/api/hooks/send-sms`.

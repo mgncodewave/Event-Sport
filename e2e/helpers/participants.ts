@@ -137,7 +137,14 @@ export interface OpenEvent {
 /** A public event whose registrations are open, in the organisation of the seed, with the given categories. */
 export async function createOpenEvent(
   categories: CategorySpec[],
-  options: { cashHoldHours?: number } = {},
+  options: {
+    cashHoldHours?: number;
+    /** Papers asked of every category, by type (identity for everybody, parental_authorization for minors only). */
+    requiredDocuments?: {
+      type: "identity" | "parental_authorization" | "medical_certificate" | "photo";
+      appliesTo?: "all" | "minors";
+    }[];
+  } = {},
 ): Promise<OpenEvent> {
   const admin = adminClient();
   const suffix = randomBytes(4).toString("hex");
@@ -186,6 +193,20 @@ export async function createOpenEvent(
     )
     .select("id, label");
   if (created.error || !created.data) throw new Error(`categories not created: ${created.error?.message}`);
+
+  if (options.requiredDocuments?.length) {
+    const asked = await admin.from("required_documents").insert(
+      created.data.flatMap((category) =>
+        options.requiredDocuments!.map((document) => ({
+          event_id: eventId,
+          category_id: category.id,
+          type: document.type,
+          applies_to: document.appliesTo ?? "all",
+        })),
+      ),
+    );
+    if (asked.error) throw new Error(`required documents not created: ${asked.error.message}`);
+  }
 
   const rules = await admin
     .from("event_rules")

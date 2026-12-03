@@ -225,6 +225,7 @@ export interface Database {
           consent_participation_at: Timestamp | null;
           consent_image_at: Timestamp | null;
           consent_health_at: Timestamp | null;
+          consent_texts_version: string | null;
           duplicate_suspected: boolean;
           created_at: Timestamp;
           updated_at: Timestamp;
@@ -465,6 +466,98 @@ export interface Database {
       };
       otp_send_record: { Args: { p_phone_hash: string }; Returns: undefined };
       otp_last_sent: { Args: { p_phone_hash: string }; Returns: string | null };
+      start_document_upload: {
+        Args: {
+          p_registration_id: string;
+          p_type: Database["public"]["Enums"]["document_type"];
+          p_claimed_content_type: string;
+          p_claimed_size_bytes: number;
+        };
+        Returns: { document_id: string; upload_path: string }[];
+      };
+      document_upload_info: {
+        Args: { p_document_id: string };
+        Returns: {
+          document_id: string;
+          registration_id: string;
+          type: Database["public"]["Enums"]["document_type"];
+          status: Database["public"]["Enums"]["document_status"];
+          storage_path: string | null;
+        }[];
+      };
+      finalize_document_upload: {
+        Args: {
+          p_document_id: string;
+          p_actor_id: string;
+          p_final_path: string;
+          p_content_type: string;
+          p_size_bytes: number;
+        };
+        Returns: Database["public"]["Enums"]["registration_status"];
+      };
+      discard_document_upload: { Args: { p_document_id: string; p_actor_id: string }; Returns: string | null };
+      registration_documents: {
+        Args: { p_registration_id: string };
+        Returns: {
+          type: Database["public"]["Enums"]["document_type"];
+          document_id: string | null;
+          status: Database["public"]["Enums"]["document_status"] | null;
+          rejection_code: string | null;
+          rejection_comment: string | null;
+          uploaded_at: Timestamp | null;
+        }[];
+      };
+      document_review_queue: {
+        Args: { p_event_id: string };
+        Returns: {
+          registration_id: string;
+          participant_name: string;
+          category_label: string;
+          is_minor: boolean;
+          age_at_reference: number;
+          pending_count: number;
+          refusals: number;
+          waiting_since: Timestamp | null;
+        }[];
+      };
+      document_review_file: { Args: { p_registration_id: string }; Returns: Json };
+      log_document_link_refused: {
+        Args: { p_document_id: string; p_actor_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      document_view_grant: {
+        Args: { p_document_id: string; p_device?: string | null };
+        Returns: {
+          ok: boolean;
+          code: string;
+          storage_path: string | null;
+          content_type: string | null;
+          reviewer_name: string | null;
+          registration_id: string | null;
+          doc_type: Database["public"]["Enums"]["document_type"] | null;
+        }[];
+      };
+      review_document: {
+        Args: {
+          p_document_id: string;
+          p_decision: string;
+          p_reason_code?: string | null;
+          p_comment?: string | null;
+          p_confirm_guardian?: boolean;
+          p_device?: string | null;
+        };
+        Returns: Json;
+      };
+      documents_due_for_deletion: {
+        Args: { p_limit?: number };
+        Returns: { id: string; storage_path: string | null; delete_after: Timestamp }[];
+      };
+      mark_documents_deleted: { Args: { p_ids: string[] }; Returns: number };
+      record_documents_purge: {
+        Args: { p_due: number; p_deleted: number; p_failed: number; p_oldest_due: Timestamp | null };
+        Returns: number;
+      };
+      documents_housekeeping: { Args: Record<never, never>; Returns: number };
     };
     Enums: {
       app_role:
@@ -482,6 +575,7 @@ export interface Database {
       refund_rule: "full" | "minus_operator_fees" | "none";
       document_type: "identity" | "parental_authorization" | "medical_certificate" | "photo";
       document_applies_to: "all" | "minors";
+      document_status: "uploading" | "pending" | "approved" | "rejected";
       age_calculation: "completed_years" | "birth_year";
       age_reference_mode: "first_match" | "jan_1";
       sex: "female" | "male";
