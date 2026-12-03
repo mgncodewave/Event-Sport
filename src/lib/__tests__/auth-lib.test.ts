@@ -83,6 +83,12 @@ describe("session policy (doc 09 §6.3, T04)", () => {
     expect(checkSession(rule, t0, t0 + 100, t0 + 100 + 16 * 60)).toEqual({ ok: false, reason: "idle" });
     expect(checkSession(rule, t0, t0 + 8 * 3600, t0 + 8 * 3600 + 1)).toEqual({ ok: false, reason: "expired" });
   });
+  it("a fresh sign-in is activity: a stale stamp from a previous session does not end the new one", () => {
+    const rule = strictestRule(["event_manager"]);
+    const previousSession = t0 - 3 * 3600;
+    expect(checkSession(rule, t0, previousSession, t0 + 5).ok).toBe(true);
+    expect(checkSession(rule, t0, previousSession, t0 + 31 * 60)).toEqual({ ok: false, reason: "idle" });
+  });
   it("the strictest role wins", () => {
     expect(strictestRule(["event_manager", "platform_admin"])).toEqual({
       maxAgeSeconds: sessionRules.platform_admin.maxAgeSeconds,
