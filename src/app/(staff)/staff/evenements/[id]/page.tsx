@@ -13,7 +13,13 @@ import { blockerStep, isPublishBlocker } from "@/features/events/status";
 import { formatDay, formatDayTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
 import { loadEvent } from "@/server/events/queries";
-import { canCreateEvents, canManageEvent, guardStaffPage, READ_ROLES } from "@/server/events/page-guard";
+import {
+  canCreateEvents,
+  canManageEvent,
+  canReviewDocuments,
+  guardStaffPage,
+  READ_ROLES,
+} from "@/server/events/page-guard";
 import { messages } from "@/messages/fr";
 
 const t = messages.events;
@@ -38,6 +44,7 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
 
   const { event, sessions, categories, rules, blockers, registration } = detail;
   const canManage = canManageEvent(context, id);
+  const canReview = canReviewDocuments(context, id);
   const prices = categories.map((c) => c.price_fcfa);
   const places = categories.reduce((sum, c) => sum + c.quota, 0);
   const priceRange =
@@ -135,6 +142,11 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
                 {canManage && (
                   <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
                     <Link href={`/staff/evenements/${id}/equipe`}>{t.detail.team}</Link>
+                  </Button>
+                )}
+                {canReview && (
+                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
+                    <Link href={`/staff/evenements/${id}/documents`}>{t.detail.documents}</Link>
                   </Button>
                 )}
               </div>

@@ -90,7 +90,8 @@ export function textPath(text: string, unit: number): { d: string; width: number
     const rows = GLYPHS[char] ?? GLYPHS["?"]!;
     rows.forEach((bits, row) => {
       for (let column = 0; column < 5; column++) {
-        if (bits & (1 << (4 - column))) d += `M${(index * CELL + column) * unit} ${row * unit}h${unit}v${unit}h-${unit}z`;
+        if (bits & (1 << (4 - column)))
+          d += `M${(index * CELL + column) * unit} ${row * unit}h${unit}v${unit}h-${unit}z`;
       }
     });
   });

@@ -42,7 +42,10 @@ describe("drawing", () => {
 
 describe("the document leaves the server marked", () => {
   it("burns the text into the pixels of a photo, same size, still a JPEG", async () => {
-    const stored = await sharp(await jpegWithExif(800, 600)).removeAlpha().jpeg().toBuffer();
+    const stored = await sharp(await jpegWithExif(800, 600))
+      .removeAlpha()
+      .jpeg()
+      .toBuffer();
     const marked = await watermarkImage(stored, watermarkText("Vérificateur Exemple", AT));
     const [before, after] = await Promise.all(
       [stored, Buffer.from(marked)].map((bytes) => sharp(bytes).raw().toBuffer({ resolveWithObject: true })),

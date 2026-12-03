@@ -22,7 +22,9 @@ export interface DocumentsDb {
     contentType: string;
     size: number;
   }): Promise<DbResult<{ document_id: string; upload_path: string }>>;
-  uploadInfo(documentId: string): Promise<
+  uploadInfo(
+    documentId: string,
+  ): Promise<
     DbResult<{ registration_id: string; type: DocumentType; status: string; storage_path: string | null } | null>
   >;
   finalize(input: {
@@ -33,7 +35,10 @@ export interface DocumentsDb {
     size: number;
   }): Promise<DbResult<RegistrationStatus>>;
   discard(input: { documentId: string; actorId: string }): Promise<DbResult<string | null>>;
-  grant(documentId: string, device: string | null): Promise<
+  grant(
+    documentId: string,
+    device: string | null,
+  ): Promise<
     DbResult<{
       ok: boolean;
       code: string;
@@ -44,7 +49,11 @@ export interface DocumentsDb {
       doc_type: DocumentType | null;
     }>
   >;
-  linkRefused(input: { documentId: string; actorId: string; reason: "link_expired" | "link_invalid" | "link_mismatch" }): Promise<DbResult<null>>;
+  linkRefused(input: {
+    documentId: string;
+    actorId: string;
+    reason: "link_expired" | "link_invalid" | "link_mismatch";
+  }): Promise<DbResult<null>>;
   review(input: {
     documentId: string;
     decision: "approve" | "reject";
@@ -55,7 +64,12 @@ export interface DocumentsDb {
   }): Promise<DbResult<Json>>;
   dueForDeletion(limit: number): Promise<DbResult<{ id: string; storage_path: string | null; delete_after: string }[]>>;
   markDeleted(ids: string[]): Promise<DbResult<number>>;
-  recordPurge(input: { due: number; deleted: number; failed: number; oldestDue: string | null }): Promise<DbResult<number>>;
+  recordPurge(input: {
+    due: number;
+    deleted: number;
+    failed: number;
+    oldestDue: string | null;
+  }): Promise<DbResult<number>>;
   housekeeping(): Promise<DbResult<number>>;
 }
 

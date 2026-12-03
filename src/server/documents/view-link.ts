@@ -22,13 +22,21 @@ export function linkKey(env: { DOCUMENT_LINK_SECRET?: string; SESSION_ACTIVITY_S
 }
 
 export function signViewLink(key: Buffer, documentId: string, userId: string, nowSeconds: number): string {
-  const payload = b64(JSON.stringify({ d: documentId, u: userId, e: nowSeconds + VIEW_LINK_SECONDS } satisfies Payload));
+  const payload = b64(
+    JSON.stringify({ d: documentId, u: userId, e: nowSeconds + VIEW_LINK_SECONDS } satisfies Payload),
+  );
   return `${payload}.${b64(createHmac("sha256", key).update(payload).digest())}`;
 }
 
 export type LinkCheck = { ok: true } | { ok: false; reason: "malformed" | "signature" | "expired" | "mismatch" };
 
-export function verifyViewLink(key: Buffer, link: string, documentId: string, userId: string, nowSeconds: number): LinkCheck {
+export function verifyViewLink(
+  key: Buffer,
+  link: string,
+  documentId: string,
+  userId: string,
+  nowSeconds: number,
+): LinkCheck {
   const [payload, signature, extra] = link.split(".");
   if (!payload || !signature || extra !== undefined) return { ok: false, reason: "malformed" };
   const expected = createHmac("sha256", key).update(payload).digest();

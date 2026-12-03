@@ -422,6 +422,7 @@ declare
   r public.registrations;
   p public.participants;
   c public.categories;
+  e public.events;
   v_guardian jsonb;
   v_docs jsonb;
 begin
@@ -429,6 +430,7 @@ begin
   if not found or not private.document_reviewer(r.id) then
     raise exception 'forbidden' using errcode = '42501';
   end if;
+  select * into e from public.events where id = r.event_id;
   select * into p from public.participants where id = r.participant_id;
   select * into c from public.categories where id = r.category_id;
   select jsonb_build_object('name', gp.first_name || ' ' || gp.last_name, 'relationship', g.relationship, 'status', g.status)
@@ -450,6 +452,10 @@ begin
       'first_name', p.first_name, 'last_name', p.last_name, 'birth_date', p.birth_date,
       'is_minor', private.is_minor(p.birth_date), 'age_at_reference', r.age_at_reference),
     'category', jsonb_build_object('label', c.label, 'age_min', c.age_min, 'age_max', c.age_max),
+    -- What the event uses to turn a birth date into an age, so the screen can test the date read on a paper.
+    'age_rule', jsonb_build_object(
+      'reference_date', private.reference_date(e.age_reference_mode, private.event_first_day(e.id)),
+      'calculation', e.age_calculation),
     'guardian', v_guardian,
     'required_types', coalesce((select jsonb_agg(t.type order by t.type) from private.required_document_types(r.id) as t(type)), '[]'::jsonb),
     'documents', v_docs,

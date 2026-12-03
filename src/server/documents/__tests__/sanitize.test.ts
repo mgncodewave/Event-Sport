@@ -8,7 +8,10 @@ import { sanitizeDocument } from "../sanitize";
 import { detectKind } from "../sniff";
 import { cleanPdf, jpegWithExif, pdfWithJavascript, pdfWithLink, plainPng, text } from "./fixtures";
 
-const refusalOf = async (bytes: Uint8Array, scanner: ScanProvider = noopScanProvider): Promise<RefusalReason | null> => {
+const refusalOf = async (
+  bytes: Uint8Array,
+  scanner: ScanProvider = noopScanProvider,
+): Promise<RefusalReason | null> => {
   try {
     await sanitizeDocument(bytes, scanner);
     return null;
@@ -22,7 +25,13 @@ describe("what a file really is (T13)", () => {
   it("recognizes the four kinds from their first bytes", async () => {
     expect(detectKind(await jpegWithExif())).toBe("jpeg");
     expect(detectKind(await plainPng())).toBe("png");
-    expect(detectKind(await sharp({ create: { width: 8, height: 8, channels: 3, background: "#fff" } }).webp().toBuffer())).toBe("webp");
+    expect(
+      detectKind(
+        await sharp({ create: { width: 8, height: 8, channels: 3, background: "#fff" } })
+          .webp()
+          .toBuffer(),
+      ),
+    ).toBe("webp");
     expect(detectKind(await cleanPdf())).toBe("pdf");
   });
 
@@ -94,7 +103,9 @@ describe("photos are rewritten, nothing of the original container survives (T13,
   });
 
   it("refuses a picture so large that decoding it would use the whole memory (decompression bomb)", async () => {
-    const bomb = await sharp({ create: { width: 7000, height: 7000, channels: 3, background: "#ffffff" } }).png({ compressionLevel: 9 }).toBuffer();
+    const bomb = await sharp({ create: { width: 7000, height: 7000, channels: 3, background: "#ffffff" } })
+      .png({ compressionLevel: 9 })
+      .toBuffer();
     expect(bomb.length).toBeLessThan(DOCUMENT_MAX_BYTES);
     expect(await refusalOf(new Uint8Array(bomb))).toBe("unreadable");
   }, 30_000);
@@ -132,7 +143,9 @@ describe("PDF: kept only when short, readable and without anything active (T13)"
     const hidden = await pdfWithJavascript(); // saved with compressed object streams: a text search finds nothing
     expect(Buffer.from(hidden).includes("JavaScript")).toBe(false);
     expect(await refusalOf(hidden)).toBe("pdf_active");
-    const disguised = text("%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R /Open#41ction << /S /Java#53cript /JS (x) >> >> endobj\n%%EOF");
+    const disguised = text(
+      "%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R /Open#41ction << /S /Java#53cript /JS (x) >> >> endobj\n%%EOF",
+    );
     expect(await refusalOf(disguised)).toBe("pdf_active");
   });
 

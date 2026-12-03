@@ -19,8 +19,14 @@ describe("signed link to open a document (doc 09 §7.3)", () => {
 
   it("is useless for another document or another account", () => {
     const link = signViewLink(key, DOC, USER, NOW);
-    expect(verifyViewLink(key, link, "33333333-3333-4333-8333-333333333333", USER, NOW)).toEqual({ ok: false, reason: "mismatch" });
-    expect(verifyViewLink(key, link, DOC, "44444444-4444-4444-8444-444444444444", NOW)).toEqual({ ok: false, reason: "mismatch" });
+    expect(verifyViewLink(key, link, "33333333-3333-4333-8333-333333333333", USER, NOW)).toEqual({
+      ok: false,
+      reason: "mismatch",
+    });
+    expect(verifyViewLink(key, link, DOC, "44444444-4444-4444-8444-444444444444", NOW)).toEqual({
+      ok: false,
+      reason: "mismatch",
+    });
   });
 
   it("is refused when anything was changed", () => {
@@ -35,7 +41,10 @@ describe("signed link to open a document (doc 09 §7.3)", () => {
 
   it("is refused when signed with another key", () => {
     const other = linkKey({ SESSION_ACTIVITY_SECRET: "x".repeat(32) });
-    expect(verifyViewLink(key, signViewLink(other, DOC, USER, NOW), DOC, USER, NOW)).toEqual({ ok: false, reason: "signature" });
+    expect(verifyViewLink(key, signViewLink(other, DOC, USER, NOW), DOC, USER, NOW)).toEqual({
+      ok: false,
+      reason: "signature",
+    });
   });
 
   it("uses its own secret when there is one, and a derived key (never the raw secret) when there is not", () => {

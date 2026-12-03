@@ -29,7 +29,9 @@ export async function jpegWithExif(width = 900, height = 600, orientation = 1): 
 }
 
 export async function plainPng(width = 700, height = 500): Promise<Uint8Array> {
-  const buffer = await sharp({ create: { width, height, channels: 3, background: "#d9c9a3" } }).png().toBuffer();
+  const buffer = await sharp({ create: { width, height, channels: 3, background: "#d9c9a3" } })
+    .png()
+    .toBuffer();
   return new Uint8Array(buffer);
 }
 

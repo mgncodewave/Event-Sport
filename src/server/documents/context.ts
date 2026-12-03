@@ -18,5 +18,8 @@ export function documentDeps(context: Pick<AuthContext, "supabase" | "userId">) 
 
 export function documentLinkKey(): Buffer {
   const env = serverEnv();
-  return linkKey({ DOCUMENT_LINK_SECRET: env.DOCUMENT_LINK_SECRET, SESSION_ACTIVITY_SECRET: env.SESSION_ACTIVITY_SECRET });
+  return linkKey({
+    DOCUMENT_LINK_SECRET: env.DOCUMENT_LINK_SECRET,
+    SESSION_ACTIVITY_SECRET: env.SESSION_ACTIVITY_SECRET,
+  });
 }

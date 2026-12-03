@@ -878,6 +878,7 @@ export const messages = {
       edit: "Modifier",
       preview: "Prévisualiser",
       team: "Équipe organisatrice",
+      documents: "Vérifier les documents",
       publish: "Publier",
       publishPrivate: "Publier en privé",
       publishHint: "Un événement privé n’apparaît pas dans la liste publique.",
@@ -1122,7 +1123,7 @@ export const messages = {
             : minutes < 1440
               ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`
               : `${Math.floor(minutes / 1440)} j`,
-      open: "Ouvrir le dossier",
+      open: "Ouvrir",
       openFor: (name: string) => `Ouvrir le dossier de ${name}`,
       filters: { label: "Filtrer les dossiers", all: "Tous", minors: "Mineurs", refused: "Déjà refusés" },
       escalationNote:
@@ -1165,6 +1166,7 @@ export const messages = {
         zoomIn: "Agrandir",
         zoomOut: "Réduire",
         reset: "Taille d’origine",
+        reload: "Recharger le document",
         rotate: "Pivoter",
         keys: "Raccourcis : + et − pour zoomer, R pour pivoter, 0 pour revenir, A pour valider, X pour refuser.",
       },
@@ -1173,6 +1175,7 @@ export const messages = {
         readDate: "Date de naissance lue sur le document",
         readDateHint: "Facultatif : saisissez-la pour détecter un écart.",
         match: "La date correspond à la fiche.",
+        invalid: "Cette date n’est pas valide ou se situe après le jour de référence.",
         mismatch: (read: string, declared: string) =>
           `Écart : le document indique ${read}, la fiche indique ${declared}.`,
         outOfCategory: (age: number, label: string) =>
@@ -1207,8 +1210,19 @@ export const messages = {
         queueEmpty: "File vide. Beau travail.",
         failed: "La décision n’a pas pu être enregistrée. Rechargez la page.",
         notYours: "Ce dossier n’est plus de votre ressort.",
+        alreadyDecided: "Ce document a déjà reçu une décision. Rechargez la page.",
+        sessionLost: "Votre session a expiré. Reconnectez-vous pour continuer.",
       },
       escalatedBanner: "Dossier escaladé : trois refus ont déjà été prononcés.",
+      events: {
+        title: "Vérification des documents",
+        lead: "Choisissez l’événement dont vous vérifiez les dossiers.",
+        empty: "Aucun événement à vérifier pour le moment.",
+        open: "Ouvrir la file",
+        openFor: (name: string) => `Ouvrir la file des documents de ${name}`,
+        columns: { event: "Événement", status: "État", action: "Action" },
+        caption: "Événements dont vous vérifiez les documents",
+      },
       statusLabel: "État du dossier",
     },
     consent: {

@@ -32,29 +32,56 @@ const refusedWith = async (promise: Promise<unknown>) => {
 describe("deposit, step 1", () => {
   it("returns an upload-only address for the path the database reserved", async () => {
     const { deps, storage } = setup(null);
-    const started = await startUpload(deps, { registrationId: "reg-1", type: "identity", contentType: "image/jpeg", size: 1000 });
+    const started = await startUpload(deps, {
+      registrationId: "reg-1",
+      type: "identity",
+      contentType: "image/jpeg",
+      size: 1000,
+    });
     expect(started).toEqual({ documentId: "doc-1", path: INCOMING, token: "upload-token" });
     expect(storage.ensureBucket).toHaveBeenCalled();
   });
 
   it("turns a refusal of the database into a sentence for the parent", async () => {
-    const { deps } = setup(null, { startUpload: vi.fn(async () => ({ data: null, error: { message: "too_many_files", code: "P0001" } })) });
-    const error = await refusedWith(startUpload(deps, { registrationId: "reg-1", type: "identity", contentType: "image/jpeg", size: 1 }));
+    const { deps } = setup(null, {
+      startUpload: vi.fn(async () => ({ data: null, error: { message: "too_many_files", code: "P0001" } })),
+    });
+    const error = await refusedWith(
+      startUpload(deps, { registrationId: "reg-1", type: "identity", contentType: "image/jpeg", size: 1 }),
+    );
     expect(error.code).toBe("VALIDATION");
     expect(error.message).toBe(messages.documents.errors.too_many_files);
   });
 
   it("keeps rate limiting and unknown files apart from validation errors", async () => {
-    const limited = setup(null, { startUpload: vi.fn(async () => ({ data: null, error: { message: "rate_limited", code: "P0001" } })) });
-    expect((await refusedWith(startUpload(limited.deps, { registrationId: "r", type: "identity", contentType: "image/jpeg", size: 1 }))).code).toBe("TROP_DE_REQUETES");
-    const unknown = setup(null, { startUpload: vi.fn(async () => ({ data: null, error: { message: "not_found", code: "P0002" } })) });
-    expect((await refusedWith(startUpload(unknown.deps, { registrationId: "r", type: "identity", contentType: "image/jpeg", size: 1 }))).code).toBe("INTROUVABLE");
+    const limited = setup(null, {
+      startUpload: vi.fn(async () => ({ data: null, error: { message: "rate_limited", code: "P0001" } })),
+    });
+    expect(
+      (
+        await refusedWith(
+          startUpload(limited.deps, { registrationId: "r", type: "identity", contentType: "image/jpeg", size: 1 }),
+        )
+      ).code,
+    ).toBe("TROP_DE_REQUETES");
+    const unknown = setup(null, {
+      startUpload: vi.fn(async () => ({ data: null, error: { message: "not_found", code: "P0002" } })),
+    });
+    expect(
+      (
+        await refusedWith(
+          startUpload(unknown.deps, { registrationId: "r", type: "identity", contentType: "image/jpeg", size: 1 }),
+        )
+      ).code,
+    ).toBe("INTROUVABLE");
   });
 
   it("drops the reserved row when no address could be made", async () => {
     const { deps, db, storage } = setup(null);
     vi.mocked(storage.signedUpload).mockRejectedValueOnce(new Error("store down"));
-    await expect(startUpload(deps, { registrationId: "reg-1", type: "identity", contentType: "image/jpeg", size: 1 })).rejects.toThrow("store down");
+    await expect(
+      startUpload(deps, { registrationId: "reg-1", type: "identity", contentType: "image/jpeg", size: 1 }),
+    ).rejects.toThrow("store down");
     expect(db.discard).toHaveBeenCalledWith({ documentId: "doc-1", actorId: "user-1" });
   });
 });
@@ -68,7 +95,13 @@ describe("deposit, step 2 (T13)", () => {
     expect(files.has(finalPath)).toBe(true);
     expect(removed).toContain(INCOMING);
     expect(files.has(INCOMING)).toBe(false);
-    expect(db.finalize).toHaveBeenCalledWith({ documentId: "doc-1", actorId: "user-1", path: finalPath, contentType: "image/jpeg", size: files.get(finalPath)!.length });
+    expect(db.finalize).toHaveBeenCalledWith({
+      documentId: "doc-1",
+      actorId: "user-1",
+      path: finalPath,
+      contentType: "image/jpeg",
+      size: files.get(finalPath)!.length,
+    });
     expect((await sharp(files.get(finalPath)!).metadata()).exif).toBeUndefined();
   });
 
@@ -124,7 +157,10 @@ describe("deposit, step 2 (T13)", () => {
 
   it("is harmless when called twice (a lost answer)", async () => {
     const { deps, storage } = setup(null, {
-      uploadInfo: vi.fn(async () => ({ data: { registration_id: "reg-1", type: "identity" as const, status: "pending", storage_path: "x.jpg" }, error: null })),
+      uploadInfo: vi.fn(async () => ({
+        data: { registration_id: "reg-1", type: "identity" as const, status: "pending", storage_path: "x.jpg" },
+        error: null,
+      })),
     });
     expect(await finalizeUpload(deps, "doc-1")).toEqual({ state: "done" });
     expect(storage.download).not.toHaveBeenCalled();
@@ -139,15 +175,28 @@ describe("deposit, step 2 (T13)", () => {
 describe("opening a document (T14)", () => {
   const grantAs = (code: string) =>
     vi.fn(async () => ({
-      data: { ok: code === "OK", code, storage_path: "user-1/reg-1/final.jpg", content_type: "image/jpeg", reviewer_name: "Vérificateur Exemple", registration_id: "reg-1", doc_type: "identity" as const },
+      data: {
+        ok: code === "OK",
+        code,
+        storage_path: "user-1/reg-1/final.jpg",
+        content_type: "image/jpeg",
+        reviewer_name: "Vérificateur Exemple",
+        registration_id: "reg-1",
+        doc_type: "identity" as const,
+      },
       error: null,
     }));
 
   it("sends the document with the reviewer's name burned in, and nothing else of the original", async () => {
-    const stored = await sharp(await jpegWithExif(800, 600)).jpeg().toBuffer();
+    const stored = await sharp(await jpegWithExif(800, 600))
+      .jpeg()
+      .toBuffer();
     const { storage } = fakeStorage({ "user-1/reg-1/final.jpg": new Uint8Array(stored) });
     const db = fakeDb();
-    const opened = await openDocument({ db, storage, now: () => new Date("2026-12-03T08:41:00Z") }, { documentId: "doc-1", device: "Tablette" });
+    const opened = await openDocument(
+      { db, storage, now: () => new Date("2026-12-03T08:41:00Z") },
+      { documentId: "doc-1", device: "Tablette" },
+    );
     expect(opened.contentType).toBe("image/jpeg");
     expect(Buffer.from(opened.bytes).equals(stored)).toBe(false);
     expect(db.grant).toHaveBeenCalledWith("doc-1", "Tablette");
@@ -159,7 +208,9 @@ describe("opening a document (T14)", () => {
     ["NOT_FOUND", "INTROUVABLE"],
   ])("answers %s without touching the store", async (code, expected) => {
     const { storage } = fakeStorage();
-    const error = await refusedWith(openDocument({ db: fakeDb({ grant: grantAs(code) }), storage }, { documentId: "doc-1", device: null }));
+    const error = await refusedWith(
+      openDocument({ db: fakeDb({ grant: grantAs(code) }), storage }, { documentId: "doc-1", device: null }),
+    );
     expect(error.code).toBe(expected);
     expect(storage.download).not.toHaveBeenCalled();
   });
@@ -176,7 +227,12 @@ describe("deletion 30 days after the event (T36)", () => {
 
   it("removes the files, tells the database, and writes the report", async () => {
     const { storage, files } = fakeStorage({ "a/1.jpg": new Uint8Array([1]), "a/2.pdf": new Uint8Array([2]) });
-    const db = fakeDb({ dueForDeletion: vi.fn().mockResolvedValueOnce({ data: [due("d1", "a/1.jpg"), due("d2", "a/2.pdf"), due("d3", null)], error: null }).mockResolvedValue({ data: [], error: null }) });
+    const db = fakeDb({
+      dueForDeletion: vi
+        .fn()
+        .mockResolvedValueOnce({ data: [due("d1", "a/1.jpg"), due("d2", "a/2.pdf"), due("d3", null)], error: null })
+        .mockResolvedValue({ data: [], error: null }),
+    });
     const report = await purgeDocuments({ db, storage });
     expect(report).toMatchObject({ due: 3, deleted: 3, failed: 0, oldestDue: "2026-11-01T00:00:00Z", reportId: 1 });
     expect(files.size).toBe(0);
@@ -187,7 +243,12 @@ describe("deletion 30 days after the event (T36)", () => {
   it("leaves a file due when its removal failed, and says so in the report", async () => {
     const { storage, failingPaths } = fakeStorage({ "a/1.jpg": new Uint8Array([1]), "a/2.pdf": new Uint8Array([2]) });
     failingPaths.add("a/2.pdf");
-    const db = fakeDb({ dueForDeletion: vi.fn().mockResolvedValueOnce({ data: [due("d1", "a/1.jpg"), due("d2", "a/2.pdf")], error: null }).mockResolvedValue({ data: [], error: null }) });
+    const db = fakeDb({
+      dueForDeletion: vi
+        .fn()
+        .mockResolvedValueOnce({ data: [due("d1", "a/1.jpg"), due("d2", "a/2.pdf")], error: null })
+        .mockResolvedValue({ data: [], error: null }),
+    });
     const report = await purgeDocuments({ db, storage });
     expect(report).toMatchObject({ due: 2, deleted: 1, failed: 1 });
     expect(db.markDeleted).toHaveBeenCalledWith(["d1"]);
@@ -204,7 +265,9 @@ describe("deletion 30 days after the event (T36)", () => {
 
   it("fails loudly when the list cannot be read", async () => {
     const { storage } = fakeStorage();
-    const db = fakeDb({ dueForDeletion: vi.fn(async () => ({ data: null, error: { message: "boom", code: "XX000" } })) });
+    const db = fakeDb({
+      dueForDeletion: vi.fn(async () => ({ data: null, error: { message: "boom", code: "XX000" } })),
+    });
     await expect(purgeDocuments({ db, storage })).rejects.toThrow("documents_purge_list_failed");
   });
 });

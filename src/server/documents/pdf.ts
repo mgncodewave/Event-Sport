@@ -60,7 +60,11 @@ export async function sanitizePdf(bytes: Uint8Array): Promise<{ bytes: Uint8Arra
 
   let source: PDFDocument;
   try {
-    source = await PDFDocument.load(bytes, { ignoreEncryption: false, updateMetadata: false, throwOnInvalidObject: true });
+    source = await PDFDocument.load(bytes, {
+      ignoreEncryption: false,
+      updateMetadata: false,
+      throwOnInvalidObject: true,
+    });
   } catch (error) {
     if (error instanceof Error && /encrypt/i.test(error.message)) throw new DocumentRefusal("pdf_encrypted");
     throw new DocumentRefusal("pdf_invalid");

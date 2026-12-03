@@ -40,7 +40,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const link = new URL(request.url).searchParams.get("t") ?? "";
   const checked = verifyViewLink(documentLinkKey(), link, id, context.userId, Math.floor(Date.now() / 1000));
   if (!checked.ok) {
-    const reason = checked.reason === "expired" ? "link_expired" : checked.reason === "mismatch" ? "link_mismatch" : "link_invalid";
+    const reason =
+      checked.reason === "expired" ? "link_expired" : checked.reason === "mismatch" ? "link_mismatch" : "link_invalid";
     await deps.db.linkRefused({ documentId: id, actorId: context.userId, reason });
     log.warn("document_link_refused", { reason });
     return refuse(403);

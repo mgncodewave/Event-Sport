@@ -5,7 +5,7 @@
 -- T13 (fake files, EXIF) is checked on the server code, where the bytes are read (src/server/documents/__tests__).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(116);
+select plan(117);
 
 delete from public.events where organization_id = '00000000-0000-4000-8000-000000000241';
 
@@ -268,6 +268,9 @@ select is((select jsonb_array_length(public.document_review_file('d0000000-0000-
   'the file shows the papers asked');
 select is((public.document_review_file('d0000000-0000-0000-0000-0000000006b1') -> 'guardian' ->> 'name'), 'Exemple Adulte 2',
   'the file shows the parent who acts, to compare with the papers');
+select ok((public.document_review_file('d0000000-0000-0000-0000-0000000006b1') -> 'age_rule' ->> 'reference_date') is not null
+  and (public.document_review_file('d0000000-0000-0000-0000-0000000006b1') -> 'age_rule' ->> 'calculation') in ('completed_years', 'birth_year'),
+  'the file carries the event age rule, to test the birth date read on a paper');
 select results_eq($$ select ok, code, reviewer_name, doc_type::text, content_type from public.document_view_grant((select id from t_docs where label = 'a1'), 'Tablette 1') $$,
   $$ values (true, 'OK', 'Vérificateur Exemple', 'identity', 'image/jpeg') $$, 'the verifier opens a document: the answer carries their name for the watermark');
 reset role;

@@ -36,7 +36,12 @@ export function fakeDb(overrides: Partial<DocumentsDb> = {}): DocumentsDb {
   return {
     startUpload: vi.fn(async () => ok({ document_id: "doc-1", upload_path: "user-1/reg-1/doc-1.part" })),
     uploadInfo: vi.fn(async () =>
-      ok({ registration_id: "reg-1", type: "identity" as const, status: "uploading", storage_path: "user-1/reg-1/doc-1.part" }),
+      ok({
+        registration_id: "reg-1",
+        type: "identity" as const,
+        status: "uploading",
+        storage_path: "user-1/reg-1/doc-1.part",
+      }),
     ),
     finalize: vi.fn(async () => ok("documents_review" as const)),
     discard: vi.fn(async () => ok<string | null>("user-1/reg-1/doc-1.part")),
