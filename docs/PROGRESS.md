@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 2 décembre 2026 (fin de P03).
-Phase en cours : **P03 terminée, en attente de validation de Richard (ARRÊT P03)**. Prochaine phase : P04 Vitrine publique.
+Dernière mise à jour : 3 décembre 2026 (fin de P04).
+Phase en cours : **P04 terminée, en attente de validation de Richard (ARRÊT P04)**. Prochaine phase : P05 Inscription adulte et mineur, réservation.
 
 ## Tableau des phases
 
@@ -10,8 +10,8 @@ Phase en cours : **P03 terminée, en attente de validation de Richard (ARRÊT P0
 | 00 | Lancement : lecture, plan, décisions | — | Validé | 02/12/2026 | Propositions appliquées (D-014) |
 | P01 | Fondations (projet, design system, base, audit, en-têtes, CI) | R1 | Validé | 02/12/2026 | Dépôt GitHub mgncodewave/Event-Sport, CI verte |
 | P02 | Comptes, authentification, rôles | R1 | Validé | 02/12/2026 | PR #5 fusionnée. Fournisseur SMS (Q13) : comparaison livrée, rien de branché ; préfixes diaspora (Q12) |
-| P03 | Événements, back-office de création (S20) | R1 | Terminé (ARRÊT) | 02/12/2026 | Grille d'âge (Q7), multi-sessions (Q3), chronomètre humain des 10 minutes |
-| P04 | Vitrine publique (S01 à S03) | R1 | À faire | | Photos, logos partenaires, textes réels |
+| P03 | Événements, back-office de création (S20) | R1 | Validé | 02/12/2026 | PR #7 fusionnée. Grille d'âge (Q7), multi-sessions (Q3), chronomètre humain des 10 minutes restent ouverts |
+| P04 | Vitrine publique (S01 à S03) | R1 | Terminé (ARRÊT) | 03/12/2026 | Validation visuelle, photos et logos partenaires, textes réels « comment ça marche », décisions D-060 et D-064 |
 | P05 | Inscription adulte et mineur, réservation | R1 | À faire | | Définition de l'âge (Q1), ordre documents / paiement (Q4) |
 | P06 | Documents et vérification d'âge (S11, S13, S14) | R1 | À faire | | Textes juridiques à relire ; X1 périmètre R1 |
 | P07 | Paiement Mobile Money (mock), espèces, rapprochement | R2 | À faire | | Agrégateur non choisi, société non formalisée (bloquant pour le réel, pas pour le mock) |
@@ -53,9 +53,19 @@ Phase en cours : **P03 terminée, en attente de validation de Richard (ARRÊT P0
 - Tests : 145 tests unitaires (catégories des deux modes d'âge et des deux définitions, schémas, montants entiers, heures de Libreville) ; e2e avec Supabase : parcours de création complet à 360 px (axe, sans défilement horizontal), brouillon invisible au public, accès croisé refusé (404) ; captures des vrais écrans en artefact CI `connected-screens`.
 - Défaut trouvé et corrigé en passant : `parseFcfa` lisait « 5000.50 » comme 500 050 FCFA (D-042). Décisions D-032 à D-045.
 
+### Phase P04
+- Migration `20261205090000_public_catalog.sql` : vue `category_places` (places restantes par catégorie, `SECURITY INVOKER`) et `public_stats()` (compteurs de l'accueil, jamais inventés) ; 13 assertions pgTAP (0010). D-058.
+- Écrans : S01 accueil (hero à CTA unique, compteurs honnêtes, « comment ça marche » en 3 étapes, prochains événements, partenaires, contact officiel), S02 liste filtrable (sport, disponibilité, lieu, dates, âge, recherche, pagination ; formulaire GET, adresse partageable), S03 fiche événement (sessions, itinéraire, catégories et tarifs, places restantes, compte à rebours, règlement, documents, FAQ, états complet et clos, bouton S'inscrire), pages légales provisoires, pied de page, 404 et erreurs en français.
+- Partage : lien court `/e/{slug}` (307), balises Open Graph et Twitter, image de partage générée, bouton WhatsApp. `sitemap.xml` et `robots.txt` (le personnel et l'API ne sont pas indexés). D-062.
+- **CSP imposée** (SEC-08), zéro violation sur les pages publiques ; tous les écrans sont rendus à chaque requête. D-059.
+- Lecture publique en cache partagé de 60 s, invalidé par chaque action d'organisateur ; panne de base : message immédiat, jamais d'attente de 7 s. D-061.
+- Tests : 203 unitaires (dont rendu XSS T10 sur noms, descriptions et lieux), 47 e2e sans base (accueil, CSP, axe, filtres, lien court, 404, robots, mise en page à 5 largeurs), parcours `@supabase` (fiche et balises de partage, compteurs, mise en page de la vitrine et du back-office) joués par la CI.
+- Correctifs de mise en page du back-office (débordement de la carte « Répartition » signalé par Richard, panneau de l'assistant, pastilles, tuiles) et contrôle automatique de débordement `e2e/layout.ts`. D-063.
+- Images de couverture : toujours reportées (D-039). Le visuel du hero est un visuel de remplacement dessiné ; les vraies photos se déposent dans `public/hero/` (voir son `README.md`).
+
 ## Reste à faire
 
-P04 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : avec la vitrine (P04, D-039).
+P05 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
 
 ## Points bloquants
 
@@ -65,7 +75,7 @@ P04 à P12. Écran de régénération des codes de secours : avec la console du 
 
 ## Questions pour Richard
 
-Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P03 : Q7 (grille d'âge de l'annexe B validée par la Direction des opérations ?), Q3 (Weekend Cup : un billet par session, inscription à l'événement ?), chronomètre humain du critère « moins de 10 minutes ». Toujours ouvertes : Q12 (préfixes de la diaspora), Q13 (fournisseur SMS).
+Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P04 : validation visuelle (maquette et modèle de site), photos et logos des partenaires, textes réels du « comment ça marche », événements clos visibles par lien (D-060), budget de JavaScript (D-064). Restent ouvertes de l'ARRÊT P03 : Q7 (grille d'âge de l'annexe B validée par la Direction des opérations ?), Q3 (Weekend Cup : un billet par session, inscription à l'événement ?), chronomètre humain du critère « moins de 10 minutes ». Toujours ouvertes : Q12 (préfixes de la diaspora), Q13 (fournisseur SMS).
 
 ## Commandes pour reprendre
 
@@ -73,4 +83,4 @@ Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P03 : Q7 (grille d'âge de
 claude
 > Lis docs/prompts/X3_Reprise_de_session.md et exécute-le.
 ```
-Après validation de l'ARRÊT P03 : `> Lis docs/prompts/P04_Vitrine.md et exécute-le.`
+Après validation de l'ARRÊT P04 : `> Lis docs/prompts/P05_Inscription.md et exécute-le.`
