@@ -15,7 +15,7 @@ export default async function NewEventPage() {
   if (!canCreateEvents(context)) redirect("/staff/evenements");
   return (
     <StaffShell title={t.create.title} lead={t.create.lead} back={{ href: "/staff/evenements", label: t.back }}>
-      <div className="grid grid-cols-1 gap-(--space-stack) lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-(--space-stack) xl:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] xl:items-start">
         <Card>
           <CreateEventForm />
         </Card>
