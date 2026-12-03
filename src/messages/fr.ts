@@ -388,6 +388,7 @@ export const messages = {
       consentHealth: "Je veux signaler une information de santé à l’organisation",
       consentHealthHint:
         "Facultatif : allergie, asthme, traitement… Seules les personnes qui en ont besoin y accèdent.",
+      consentsDraftNote: "Textes provisoires, à relire par un juriste avant tout usage réel.",
       healthLabel: "Information de santé",
       healthHint: "500 caractères au maximum.",
       reserveOnline: "Réserver ma place",
@@ -1224,9 +1225,6 @@ export const messages = {
         caption: "Événements dont vous vérifiez les documents",
       },
       statusLabel: "État du dossier",
-    },
-    consent: {
-      imageNote: "Textes provisoires, à relire par un juriste avant tout usage réel.",
     },
   },
   form: {

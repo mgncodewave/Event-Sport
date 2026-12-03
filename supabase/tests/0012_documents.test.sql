@@ -5,7 +5,7 @@
 -- T13 (fake files, EXIF) is checked on the server code, where the bytes are read (src/server/documents/__tests__).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(117);
+select plan(123);
 
 delete from public.events where organization_id = '00000000-0000-4000-8000-000000000241';
 
@@ -477,6 +477,23 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"b7777777-0000-0000-0000-000000000007","role":"authenticated","aal":"aal1"}', true);
 set local role authenticated;
 select is((select count(*)::int from public.document_purge_reports), 0, 'not without the second factor');
+reset role;
+
+-- ---------------------------------------------------------------- consents are tied to the version of the texts
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-00000000000b","role":"authenticated","aal":"aal1"}', true);
+set local role authenticated;
+select is((select consent_texts_version from public.registrations where id = 'd0000000-0000-0000-0000-0000000006e1'), null,
+  'a file without any consent has no texts version');
+select lives_ok($$ select public.save_registration_draft('d0000000-0000-0000-0000-0000000006e1', 'cccccccc-0000-0000-0000-0000000006a1', false, false, true, false, null) $$,
+  'the image consent is saved');
+select is((select consent_texts_version from public.registrations where id = 'd0000000-0000-0000-0000-0000000006e1'), '2026-12-provisoire-1',
+  'the version of the texts shown is recorded with it (stamped by the server)');
+select lives_ok($$ select public.save_registration_draft('d0000000-0000-0000-0000-0000000006e1', 'cccccccc-0000-0000-0000-0000000006a1', false, false, false, false, null) $$,
+  'unticking everything is saved');
+select is((select consent_texts_version from public.registrations where id = 'd0000000-0000-0000-0000-0000000006e1'), null,
+  'no consent left, no version kept');
+select throws_ok($$ update public.registrations set consent_texts_version = 'x' where id = 'd0000000-0000-0000-0000-0000000006e1' $$, '42501',
+  null, 'the person cannot write the version themself');
 reset role;
 
 -- ---------------------------------------------------------------- the consultation log is append-only

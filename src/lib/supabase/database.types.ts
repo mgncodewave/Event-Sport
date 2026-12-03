@@ -225,6 +225,7 @@ export interface Database {
           consent_participation_at: Timestamp | null;
           consent_image_at: Timestamp | null;
           consent_health_at: Timestamp | null;
+          consent_texts_version: string | null;
           duplicate_suspected: boolean;
           created_at: Timestamp;
           updated_at: Timestamp;
