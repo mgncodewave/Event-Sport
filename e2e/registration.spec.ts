@@ -144,7 +144,9 @@ test.describe("P05 inscription avec Supabase @supabase", () => {
     await page.getByRole("checkbox", { name: /J’autorise mon enfant à participer/ }).check();
     await page.getByRole("checkbox", { name: /photos et vidéos/ }).check();
     await page.getByRole("checkbox", { name: /information de santé à l’organisation/ }).check();
-    await page.getByLabel(t.file.healthLabel).fill("Exemple : asthme léger, inhalateur dans le sac.");
+    await page
+      .getByRole("textbox", { name: t.file.healthLabel })
+      .fill("Exemple : asthme léger, inhalateur dans le sac.");
     await expectSound(page);
     await page.getByRole("button", { name: t.file.reserveOnline }).click();
     await expect(page.getByRole("heading", { name: t.hold.onlineTitle })).toBeVisible({ timeout: 20_000 });
