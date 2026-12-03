@@ -996,7 +996,8 @@ export const messages = {
       photo: "Photo d’identité",
     },
     hints: {
-      identity: "Carte d’identité, passeport ou acte de naissance. Le nom et la date de naissance doivent être lisibles.",
+      identity:
+        "Carte d’identité, passeport ou acte de naissance. Le nom et la date de naissance doivent être lisibles.",
       parental_authorization: "Autorisation signée par le parent ou le tuteur légal.",
       medical_certificate: "Certificat d’aptitude au sport, signé par un médecin.",
       photo: "Photo du visage, de face, sur fond uni.",
@@ -1023,7 +1024,7 @@ export const messages = {
     },
     progress: {
       preparing: "Préparation de l’image…",
-      sending: (percent: number) => `Envoi… ${percent} %`,
+      sending: "Envoi en cours…",
       checking: "Contrôle du fichier…",
       received: "Document reçu.",
       offline: "Pas de connexion. L’envoi reprend tout seul dès que le réseau revient.",
@@ -1042,6 +1043,19 @@ export const messages = {
     allDone: "Tous les documents demandés sont validés.",
     open: "Documents",
     openFile: (done: number, total: number) => `${done} sur ${total} validés`,
+    card: {
+      title: "Documents",
+      deposit: "Déposer mes documents",
+      follow: "Voir mes documents",
+      reviewing: "Tes documents sont reçus, un vérificateur les regarde.",
+      early: "Tu peux déjà les déposer, ils seront regardés une fois l’inscription payée.",
+      refused: (count: number) =>
+        count === 1
+          ? "Un document est refusé, à déposer à nouveau."
+          : `${count} documents sont refusés, à déposer à nouveau.`,
+      toSend: (count: number) =>
+        count === 1 ? "Il reste un document à déposer." : `Il reste ${count} documents à déposer.`,
+    },
     refusals: {
       empty: "Le fichier est vide. Choisis-en un autre.",
       too_large: "Le fichier dépasse 8 Mo. Prends plutôt le document en photo avec ton téléphone.",
@@ -1141,7 +1155,8 @@ export const messages = {
         imageAlt: (type: string) => `Document déposé : ${type}`,
         noDownload: "Document protégé : ni téléchargement ni copie. Votre nom et l’heure sont inscrits dessus.",
         loadFailed: "Le document n’a pas pu s’afficher. Rechargez la page.",
-        quota: "Vous avez atteint la limite de documents ouverts cette heure. Réessayez plus tard ou contactez un gestionnaire.",
+        quota:
+          "Vous avez atteint la limite de documents ouverts cette heure. Réessayez plus tard ou contactez un gestionnaire.",
         denied: "Vous n’avez pas accès à ce document. Cette tentative est enregistrée.",
         gone: "Ce document n’est plus disponible.",
         pdfFallback: "Votre navigateur n’affiche pas ce PDF.",
@@ -1158,7 +1173,8 @@ export const messages = {
         readDate: "Date de naissance lue sur le document",
         readDateHint: "Facultatif : saisissez-la pour détecter un écart.",
         match: "La date correspond à la fiche.",
-        mismatch: (read: string, declared: string) => `Écart : le document indique ${read}, la fiche indique ${declared}.`,
+        mismatch: (read: string, declared: string) =>
+          `Écart : le document indique ${read}, la fiche indique ${declared}.`,
         outOfCategory: (age: number, label: string) =>
           `Avec cette date, la personne aurait ${age} ans au jour de référence : hors de la catégorie ${label}.`,
         refuseForDate: "Refuser pour cette date",
