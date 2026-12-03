@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, FileCheck2, LayoutDashboard, Wallet, type LucideIcon } from "lucide-react";
+import { Banknote, CalendarDays, FileCheck2, LayoutDashboard, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
@@ -10,6 +10,9 @@ const t = messages.staff.nav;
 
 /** The review queue and files live under an event's address but belong to "Documents", not to "Événements". */
 const REVIEW_PATH = /^\/staff\/(documents|evenements\/[^/]+\/documents)(\/|$)/;
+/** The cash desk and the money pages also live under an event's address but belong to their own entries. */
+const DESK_PATH = /^\/staff\/(guichet|evenements\/[^/]+\/guichet)(\/|$)/;
+const MONEY_PATH = /^\/staff\/(paiements|evenements\/[^/]+\/paiements)(\/|$)/;
 
 const links: { href: string; label: string; icon: LucideIcon; exact?: boolean; match?: (path: string) => boolean }[] = [
   { href: "/staff", label: t.home, icon: LayoutDashboard, exact: true },
@@ -17,12 +20,16 @@ const links: { href: string; label: string; icon: LucideIcon; exact?: boolean; m
     href: "/staff/evenements",
     label: t.events,
     icon: CalendarDays,
-    match: (path) => path.startsWith("/staff/evenements") && !REVIEW_PATH.test(path),
+    match: (path) =>
+      path.startsWith("/staff/evenements") &&
+      !REVIEW_PATH.test(path) &&
+      !DESK_PATH.test(path) &&
+      !MONEY_PATH.test(path),
   },
   { href: "/staff/documents", label: t.documents, icon: FileCheck2, match: (path) => REVIEW_PATH.test(path) },
+  { href: "/staff/guichet", label: t.desk, icon: Banknote, match: (path) => DESK_PATH.test(path) },
+  { href: "/staff/paiements", label: t.finance, icon: Wallet, match: (path) => MONEY_PATH.test(path) },
 ];
-/** Announced steps of the roadmap: shown so the team sees what comes, but not links yet. */
-const upcoming: { label: string; icon: LucideIcon }[] = [{ label: t.finance, icon: Wallet }];
 
 /**
  * Navigation of the back-office. `side` is the left column on laptops, `top` the row of pills under the brand on
@@ -59,19 +66,6 @@ export function StaffNav({ variant }: { variant: "side" | "top" }) {
             </li>
           );
         })}
-        {side &&
-          upcoming.map(({ label, icon: Icon }) => (
-            <li
-              key={label}
-              className="flex min-h-11 items-center gap-3 rounded-full px-4 text-sm font-medium text-white/70"
-            >
-              <Icon aria-hidden className="size-[1.15rem]" />
-              {label}
-              <span className="ml-auto rounded-full bg-white/12 px-2 py-0.5 text-xs font-semibold text-white/85">
-                {t.soon}
-              </span>
-            </li>
-          ))}
       </ul>
     </nav>
   );
