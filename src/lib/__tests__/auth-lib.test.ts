@@ -128,10 +128,9 @@ describe("staff paths and redirects", () => {
     expect(isStaffPath("/staff/connexion")).toBe(false);
     expect(isStaffPath("/profil")).toBe(false);
   });
-  it("also gates the route that serves the papers of minors to a verifier (X1-05)", () => {
-    expect(isStaffPath("/api/documents/0b000000-0000-4000-8000-000000000001/view")).toBe(true);
-    expect(isStaffPath("/api/documents/upload-url")).toBe(false); // a parent deposits papers: not a staff route
-    expect(isStaffPath("/api/documents/finalize")).toBe(false);
+  it("leaves the document routes to their own refusal and log: the inactivity of the staff is checked in getAuthContext (X1-05)", () => {
+    expect(isStaffPath("/api/documents/0b000000-0000-4000-8000-000000000001/view")).toBe(false);
+    expect(isStaffPath("/api/documents/upload-url")).toBe(false);
   });
   it("refuses open redirects", () => {
     expect(safeNextPath("/staff/evenements")).toBe("/staff/evenements");

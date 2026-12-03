@@ -1,15 +1,13 @@
 /** Staff console paths: TOTP and the stricter session rules apply (doc 09 §6.2, §6.3). */
 export const STAFF_LOGIN_PATH = "/staff/connexion";
 
-/** The one document route a verifier uses: it serves the papers of minors, so it is held to the staff rules (X1-05). */
-const DOCUMENT_VIEW_PATH = /^\/api\/documents\/[^/]+\/view\/?$/;
-
+/**
+ * `/api/documents/*` is deliberately NOT here: a refusal there must reach the route, which logs it (T14). Their
+ * inactivity limit for the staff is enforced in `getAuthContext()` instead (X1-05).
+ */
 export function isStaffPath(pathname: string): boolean {
   return (
-    (pathname === "/staff" ||
-      pathname.startsWith("/staff/") ||
-      pathname.startsWith("/api/staff/") ||
-      DOCUMENT_VIEW_PATH.test(pathname)) &&
+    (pathname === "/staff" || pathname.startsWith("/staff/") || pathname.startsWith("/api/staff/")) &&
     !pathname.startsWith(STAFF_LOGIN_PATH)
   );
 }
