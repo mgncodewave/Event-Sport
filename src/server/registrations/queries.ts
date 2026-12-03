@@ -70,11 +70,10 @@ export interface StartData {
  * come from the database (`eligible_categories`): the page never computes a category itself (SEC-05).
  */
 export async function loadStartData(supabase: Supabase, userId: string, eventId: string): Promise<StartData> {
-  const readParticipants = () =>
-    supabase.from("participants").select("id, first_name, last_name, birth_date, profile_id").order("created_at");
-
-  let { data: participants } = await readParticipants();
-  if (!(participants ?? []).some((p) => p.profile_id === userId)) {
+  const columns = "id, first_name, last_name, birth_date, profile_id";
+  const { data: found } = await supabase.from("participants").select(columns).order("created_at");
+  let participants = found ?? [];
+  if (!participants.some((p) => p.profile_id === userId)) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("first_name, last_name, birth_date, sex")
@@ -82,13 +81,20 @@ export async function loadStartData(supabase: Supabase, userId: string, eventId:
       .single();
     const complete = Boolean(profile?.first_name && profile.last_name && profile.birth_date && profile.sex);
     if (!complete) return { profileComplete: false, options: [] };
-    await supabase.rpc("ensure_self_participant");
-    ({ data: participants } = await readParticipants());
+    const ensured = await supabase.rpc("ensure_self_participant");
+    if (ensured.error || !ensured.data) {
+      log.warn("ensure_self_participant_failed", { reason: ensured.error?.code ?? "no_row" });
+    } else {
+      // Read the new row by its id, not the whole list again: Next.js answers a second identical GET of the same
+      // render from memory, so the list would come back without it (found by the e2e test of a first visit).
+      const { data: self } = await supabase.from("participants").select(columns).eq("id", ensured.data).maybeSingle();
+      if (self) participants = [self, ...participants];
+    }
   }
 
   const files = await loadMyRegistrations(supabase);
   const options = await Promise.all(
-    (participants ?? []).map(async (p): Promise<StartOption> => {
+    participants.map(async (p): Promise<StartOption> => {
       const { data, error } = await supabase.rpc("eligible_categories", {
         p_event_id: eventId,
         p_participant_id: p.id,

@@ -40,7 +40,8 @@ async function historyOf(registrationId: string): Promise<string[]> {
   return (data ?? []).map((row) => row.to_status as string);
 }
 
-const main = (page: Page) => page.locator("main");
+// The router keeps the pages already visited in the document (hidden), so only the visible `main` is the screen.
+const main = (page: Page) => page.locator("main:visible");
 const acceptRules = (page: Page) => page.getByRole("checkbox", { name: /J’ai lu et j’accepte le règlement/ });
 
 /** The screen must fit a 360 px phone and pass axe at every step the person sees. */
@@ -143,7 +144,9 @@ test.describe("P05 inscription avec Supabase @supabase", () => {
     await page.getByRole("checkbox", { name: /J’autorise mon enfant à participer/ }).check();
     await page.getByRole("checkbox", { name: /photos et vidéos/ }).check();
     await page.getByRole("checkbox", { name: /information de santé à l’organisation/ }).check();
-    await page.getByLabel(t.file.healthLabel).fill("Exemple : asthme léger, inhalateur dans le sac.");
+    await page
+      .getByRole("textbox", { name: t.file.healthLabel })
+      .fill("Exemple : asthme léger, inhalateur dans le sac.");
     await expectSound(page);
     await page.getByRole("button", { name: t.file.reserveOnline }).click();
     await expect(page.getByRole("heading", { name: t.hold.onlineTitle })).toBeVisible({ timeout: 20_000 });

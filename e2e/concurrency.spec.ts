@@ -1,4 +1,4 @@
-import { randomInt } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import {
   api,
@@ -146,9 +146,18 @@ test.describe("P05 réservation simultanée par l’API @supabase", () => {
     );
     await addSelfParticipant(stranger.id);
 
+    // PostgREST maps the "not_found" of the functions to an HTTP error whose class we do not pin down: what matters
+    // is that a file of someone else answers EXACTLY like a file that does not exist, so nothing leaks its existence.
+    const missing = randomUUID();
+    const sameAsMissing = async (call: (id: string) => Promise<{ status: number; body: unknown }>) => {
+      const theirs = await call(registrationId);
+      const nothing = await call(missing);
+      expect(theirs.status).toBeGreaterThanOrEqual(400);
+      expect((theirs.body as { message?: string } | null)?.message).toBe("not_found");
+      expect(theirs).toEqual(nothing);
+    };
     const refused = (answer: { status: number; body: unknown }, message: string) => {
-      expect(answer.status).toBeGreaterThanOrEqual(400);
-      expect(answer.status).toBeLessThan(500);
+      expect(answer.status).toBe(400);
       expect((answer.body as { message?: string } | null)?.message).toBe(message);
     };
 
@@ -163,17 +172,13 @@ test.describe("P05 réservation simultanée par l’API @supabase", () => {
       status: 200,
       body: [],
     });
-    refused(await reservePlace(strangerToken, registrationId), "not_found");
-    refused(
-      await api(strangerToken, "POST", "rpc/abandon_registration", { p_registration_id: registrationId }),
-      "not_found",
-    );
-    refused(
-      await api(strangerToken, "POST", "rpc/change_registration_category", {
-        p_registration_id: registrationId,
+    await sameAsMissing((id) => reservePlace(strangerToken, id));
+    await sameAsMissing((id) => api(strangerToken, "POST", "rpc/abandon_registration", { p_registration_id: id }));
+    await sameAsMissing((id) =>
+      api(strangerToken, "POST", "rpc/change_registration_category", {
+        p_registration_id: id,
         p_category_id: event.categories["Adultes"],
       }),
-      "not_found",
     );
     expect(await api(strangerToken, "GET", `registration_health?registration_id=eq.${registrationId}`)).toMatchObject({
       status: 200,

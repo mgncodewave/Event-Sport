@@ -164,8 +164,10 @@ export async function createOpenEvent(
   const session = await admin.from("event_sessions").insert({
     event_id: eventId,
     name: "Samedi",
-    starts_at: new Date(Date.now() + 8 * day).toISOString(),
-    ends_at: new Date(Date.now() + 8 * day + 6 * 3_600_000).toISOString(),
+    // After every event of the seed (30 and 31 days away): the home page lists "the next events" by date and a test
+    // event that sorted before them would push the seed ones out of that list.
+    starts_at: new Date(Date.now() + 60 * day).toISOString(),
+    ends_at: new Date(Date.now() + 60 * day + 6 * 3_600_000).toISOString(),
   });
   if (session.error) throw new Error(`session not created: ${session.error.message}`);
 
