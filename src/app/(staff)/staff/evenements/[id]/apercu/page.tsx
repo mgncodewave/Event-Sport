@@ -34,44 +34,46 @@ export default async function EventPreviewPage({ params }: PageProps<"/staff/eve
         ) : undefined
       }
     >
-      <div className="grid grid-cols-1 gap-(--space-stack) xl:grid-cols-[minmax(0,38rem)_minmax(15rem,1fr)] xl:items-start">
-        <EventPreview
-          model={previewFromRows({
-            event: detail.event,
-            sessions: detail.sessions,
-            categories: detail.categories,
-            documents: detail.documents,
-            rules: detail.rules,
-            status: detail.event.status,
-            registration: detail.registration,
-          })}
-        />
-        <Card className="xl:sticky xl:top-5">
-          <h2 className="h-sub mb-4">{t.preview.side.title}</h2>
-          <dl className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <dt className="text-sm text-muted">{t.preview.side.status}</dt>
-              <dd>
-                <EventStatusBadge status={detail.event.status} />
-              </dd>
-            </div>
-            {detail.event.status !== "draft" && (
+      <div className="@container">
+        <div className="grid grid-cols-1 gap-(--space-stack) @[56rem]:grid-cols-[minmax(0,38rem)_minmax(15rem,1fr)] @[56rem]:items-start">
+          <EventPreview
+            model={previewFromRows({
+              event: detail.event,
+              sessions: detail.sessions,
+              categories: detail.categories,
+              documents: detail.documents,
+              rules: detail.rules,
+              status: detail.event.status,
+              registration: detail.registration,
+            })}
+          />
+          <Card className="@[56rem]:sticky @[56rem]:top-5">
+            <h2 className="h-sub mb-4">{t.preview.side.title}</h2>
+            <dl className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <dt className="text-sm text-muted">{t.preview.side.registration}</dt>
+                <dt className="text-sm text-muted">{t.preview.side.status}</dt>
                 <dd>
-                  <RegistrationBadge state={detail.registration} />
+                  <EventStatusBadge status={detail.event.status} />
                 </dd>
               </div>
-            )}
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-sm text-muted">{t.preview.side.link}</dt>
-              <dd className="font-mono font-medium break-all">/e/{detail.event.slug}</dd>
-            </div>
-          </dl>
-          <p className="mt-4 text-sm text-muted">
-            {detail.event.status === "public" ? t.preview.side.liveNote : t.preview.side.draftNote}
-          </p>
-        </Card>
+              {detail.event.status !== "draft" && (
+                <div className="flex flex-col gap-1.5">
+                  <dt className="text-sm text-muted">{t.preview.side.registration}</dt>
+                  <dd>
+                    <RegistrationBadge state={detail.registration} />
+                  </dd>
+                </div>
+              )}
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-sm text-muted">{t.preview.side.link}</dt>
+                <dd className="font-mono font-medium break-all">/e/{detail.event.slug}</dd>
+              </div>
+            </dl>
+            <p className="mt-4 text-sm text-muted">
+              {detail.event.status === "public" ? t.preview.side.liveNote : t.preview.side.draftNote}
+            </p>
+          </Card>
+        </div>
       </div>
     </StaffShell>
   );

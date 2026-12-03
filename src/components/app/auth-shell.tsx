@@ -56,7 +56,7 @@ export function AuthShell({
             </Link>
             <div className="flex flex-col gap-6 lg:gap-8">
               {/* Height tiers: on a laptop screen the picture must never push the form out of the frame. */}
-              <div aria-hidden className="hidden justify-end lg:[@media(min-height:740px)]:flex">
+              <div aria-hidden className="hidden justify-end pr-3 lg:[@media(min-height:740px)]:flex">
                 <Bib size="md" />
               </div>
               <ul aria-hidden className="hidden flex-col gap-3 lg:[@media(min-height:920px)]:flex">

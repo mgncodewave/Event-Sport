@@ -21,8 +21,13 @@ export function TricolorRule({ className, onDark = false }: { className?: string
 }
 
 /** Loading placeholder. Hidden from assistive tech: announce loading with text elsewhere. */
-export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("animate-pulse rounded-card bg-neutral-bg", className)} />;
+export function Skeleton({ className, onDark = false }: { className?: string; onDark?: boolean }) {
+  return (
+    <div
+      aria-hidden
+      className={cn("animate-pulse rounded-card", onDark ? "bg-white/10" : "bg-neutral-bg", className)}
+    />
+  );
 }
 
 export function EmptyState({

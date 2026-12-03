@@ -21,6 +21,8 @@ export function PageShell({
   badges,
   actions,
   width = "wide",
+  header,
+  footer,
   children,
 }: {
   title: string;
@@ -29,13 +31,17 @@ export function PageShell({
   badges?: ReactNode;
   actions?: ReactNode;
   width?: keyof typeof widths;
+  /** Replaces the plain navy header (the public site brings its own, with navigation). */
+  header?: ReactNode;
+  /** Closes the frame under the working area (the public footer). */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const container = widths[width];
   return (
     <div className="min-h-dvh bg-royal p-2 sm:p-3">
       <div className="flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-white sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
-        <SiteHeader width={width} />
+        {header ?? <SiteHeader width={width} />}
         <PageEnter as="main" id="contenu" className="flex flex-1 flex-col">
           <Stadium band sports>
             <div className={cn(container, "flex flex-col gap-3 py-7 md:py-10 lg:py-12")}>
@@ -64,6 +70,7 @@ export function PageShell({
             <div className={cn(container, "flex flex-col gap-(--space-stack) py-8 md:py-10 lg:py-12")}>{children}</div>
           </div>
         </PageEnter>
+        {footer}
       </div>
     </div>
   );

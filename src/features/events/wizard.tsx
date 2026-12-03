@@ -144,114 +144,119 @@ export function EventWizard({
   );
 
   return (
-    <div className="grid grid-cols-1 gap-(--space-stack) xl:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="flex min-w-0 flex-col gap-6">
-        <nav aria-label={t.stepLabel(step, 3)} className="flex flex-col gap-2">
-          <ol className="grid grid-cols-3 gap-2">
-            {t.steps.map((label, index) => {
-              const number = (index + 1) as Step;
-              const current = number === step;
-              return (
-                <li key={label}>
-                  <button
-                    type="button"
-                    onClick={() => goTo(number)}
-                    aria-current={current ? "step" : undefined}
-                    className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-field border-2 px-2 text-[13px] sm:justify-start sm:px-3 ${
-                      current ? "border-navy bg-navy font-bold text-white" : "border-line bg-white"
-                    }`}
-                  >
-                    <span
-                      aria-hidden
-                      className={`flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                        current ? "bg-gold text-navy" : "bg-mist text-navy"
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-(--space-stack) @[52rem]:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <nav aria-label={t.stepLabel(step, 3)} className="flex flex-col gap-2">
+            <ol className="grid grid-cols-3 gap-2">
+              {t.steps.map((label, index) => {
+                const number = (index + 1) as Step;
+                const current = number === step;
+                return (
+                  <li key={label}>
+                    <button
+                      type="button"
+                      onClick={() => goTo(number)}
+                      aria-current={current ? "step" : undefined}
+                      className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-field border-2 px-2 text-[13px] sm:justify-start sm:px-3 ${
+                        current ? "border-navy bg-navy font-bold text-white" : "border-line bg-white"
                       }`}
                     >
-                      {number}
-                    </span>
-                    <span className="sr-only text-left leading-tight sm:not-sr-only">{label}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <p aria-hidden className="text-sm sm:hidden">
-            <span className="text-muted">{t.stepLabel(step, 3)} : </span>
-            <span className="font-bold">{t.steps[step - 1]}</span>
-          </p>
-        </nav>
+                      <span
+                        aria-hidden
+                        className={`flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                          current ? "bg-gold text-navy" : "bg-mist text-navy"
+                        }`}
+                      >
+                        {number}
+                      </span>
+                      <span className="sr-only text-left leading-tight sm:not-sr-only">{label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+            <p aria-hidden className="text-sm sm:hidden">
+              <span className="text-muted">{t.stepLabel(step, 3)} : </span>
+              <span className="font-bold">{t.steps[step - 1]}</span>
+            </p>
+          </nav>
 
-        {locked && (
-          <p role="note" className="rounded-field bg-warning-bg px-4 py-3 text-sm font-medium text-warning">
-            {t.lockedNotice}
-          </p>
-        )}
-
-        <div className="rounded-card border border-line bg-white p-4 shadow-soft-sm md:p-6 [&_section]:border-t [&_section]:border-line [&_section]:pt-8 [&_section:first-child]:border-t-0 [&_section:first-child]:pt-0">
-          {step === 1 && <StepInfo values={info} onChange={setInfo} errors={infoSave.errors} locked={locked} />}
-          {step === 2 && (
-            <StepCategories
-              values={categories}
-              onChange={setCategories}
-              errors={categoriesSave.errors}
-              locked={locked}
-            />
+          {locked && (
+            <p role="note" className="rounded-field bg-warning-bg px-4 py-3 text-sm font-medium text-warning">
+              {t.lockedNotice}
+            </p>
           )}
-          {step === 3 && (
-            <StepDocuments
-              categories={categories}
-              rules={rules}
-              onCategories={setCategories}
-              onRules={setRules}
-              errors={{ categories: categoriesSave.errors, rules: rulesSave.errors }}
-              rulesVersion={rulesVersion}
-            />
-          )}
-        </div>
 
-        <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur sm:bottom-3 sm:mx-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:rounded-[2rem] sm:border sm:px-5 sm:shadow-soft">
-          <SaveIndicator state={state} failure={failure} />
-          <div className="flex gap-3">
-            {step > 1 && (
-              <Button
-                variant="secondary"
-                aria-label={t.previous}
-                className="w-12 shrink-0 px-0! sm:w-auto sm:px-6!"
-                onClick={() => goTo((step - 1) as Step)}
-              >
-                <ArrowLeft aria-hidden className="size-5" />
-                <span className="hidden sm:inline">{t.previous}</span>
-              </Button>
+          <div className="rounded-card border border-line bg-white p-4 shadow-soft-sm md:p-6 [&_section]:border-t [&_section]:border-line [&_section]:pt-8 [&_section:first-child]:border-t-0 [&_section:first-child]:pt-0">
+            {step === 1 && <StepInfo values={info} onChange={setInfo} errors={infoSave.errors} locked={locked} />}
+            {step === 2 && (
+              <StepCategories
+                values={categories}
+                onChange={setCategories}
+                errors={categoriesSave.errors}
+                locked={locked}
+              />
             )}
-            <Button onClick={() => void next()} loading={state === "saving"} className="grow sm:grow-0">
-              {step === 3 ? t.finish : t.next}
-            </Button>
+            {step === 3 && (
+              <StepDocuments
+                categories={categories}
+                rules={rules}
+                onCategories={setCategories}
+                onRules={setRules}
+                errors={{ categories: categoriesSave.errors, rules: rulesSave.errors }}
+                rulesVersion={rulesVersion}
+              />
+            )}
+          </div>
+
+          <div
+            data-allow-overflow
+            className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur sm:bottom-3 sm:mx-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:rounded-[2rem] sm:border sm:px-5 sm:shadow-soft"
+          >
+            <SaveIndicator state={state} failure={failure} />
+            <div className="flex gap-3">
+              {step > 1 && (
+                <Button
+                  variant="secondary"
+                  aria-label={t.previous}
+                  className="w-12 shrink-0 px-0! sm:w-auto sm:px-6!"
+                  onClick={() => goTo((step - 1) as Step)}
+                >
+                  <ArrowLeft aria-hidden className="size-5" />
+                  <span className="hidden sm:inline">{t.previous}</span>
+                </Button>
+              )}
+              <Button onClick={() => void next()} loading={state === "saving"} className="grow sm:grow-0">
+                {step === 3 ? t.finish : t.next}
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <aside aria-label={t.preview} className="min-w-0 xl:sticky xl:top-4 xl:self-start">
-        <div className="xl:hidden">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setPreviewOpen((open) => !open)}
-            aria-expanded={previewOpen}
-          >
-            {previewOpen ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
-            {previewOpen ? t.previewHide : t.previewToggle}
-          </Button>
-          {previewOpen && (
-            <div className="mt-3">
-              <EventPreview model={model} idPrefix="preview-mobile" />
-            </div>
-          )}
-        </div>
-        <div className="hidden xl:block">
-          <p className="h-sub mb-2 text-base">{t.preview}</p>
-          <EventPreview model={model} idPrefix="preview-desktop" />
-        </div>
-      </aside>
+        <aside aria-label={t.preview} className="min-w-0 @[52rem]:sticky @[52rem]:top-4 @[52rem]:self-start">
+          <div className="@[52rem]:hidden">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setPreviewOpen((open) => !open)}
+              aria-expanded={previewOpen}
+            >
+              {previewOpen ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
+              {previewOpen ? t.previewHide : t.previewToggle}
+            </Button>
+            {previewOpen && (
+              <div className="mt-3">
+                <EventPreview model={model} idPrefix="preview-mobile" />
+              </div>
+            )}
+          </div>
+          <div className="hidden @[52rem]:block">
+            <p className="h-sub mb-2 text-base">{t.preview}</p>
+            <EventPreview model={model} idPrefix="preview-desktop" />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
