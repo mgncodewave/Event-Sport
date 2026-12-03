@@ -772,7 +772,7 @@ export const messages = {
         },
       },
       title: "Catégories et tarifs",
-      lead: "Grille proposée par le cahier des charges (annexe B), à valider par la Direction des opérations. Chaque borne est modifiable.",
+      lead: "Grille de la Weekend Cup 2026, reprise des annonces de Sporting 241 (de U7 à U23). Chaque borne est modifiable.",
       useDefaults: "Pré-remplir avec la grille proposée",
       add: "Ajouter une catégorie",
       remove: (label: string) => `Retirer la catégorie ${label || "sans nom"}`,

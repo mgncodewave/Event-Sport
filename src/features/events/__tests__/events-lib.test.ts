@@ -30,9 +30,19 @@ describe("categoriesFor (twin of compute_category, same cases as pgTAP 0008)", (
   });
 });
 
-describe("annexe B defaults", () => {
-  it("covers every age from 5 without hole or overlap, ending open", () => {
-    let next = 5;
+describe("default age grid (Weekend Cup 2026)", () => {
+  it("is the announced one: U7 à U9 means 7 to 9 years, and so on up to 23", () => {
+    expect(defaultCategories.slice(0, 5).map((c) => [c.label, c.ageMin, c.ageMax])).toEqual([
+      ["U7 à U9", 7, 9],
+      ["U10 à U12", 10, 12],
+      ["U13 à U15", 13, 15],
+      ["U16 à U18", 16, 18],
+      ["U19 à U23", 19, 23],
+    ]);
+  });
+
+  it("covers every age from 7 without hole or overlap, ending open", () => {
+    let next = 7;
     for (const category of defaultCategories) {
       expect(category.ageMin).toBe(next);
       if (category.ageMax === null) {
