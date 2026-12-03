@@ -207,6 +207,17 @@ export function StepInfo({ values, onChange, errors, locked }: StepProps<InfoVal
               />
             )}
           </FormField>
+          <FormField label={t.info.cashHold} hint={t.info.cashHoldHint} error={errors.cashHoldHours} required>
+            {(p) => (
+              <Input
+                {...p}
+                type="text"
+                inputMode="numeric"
+                value={values.cashHoldHours}
+                onChange={(e) => set({ cashHoldHours: e.target.value })}
+              />
+            )}
+          </FormField>
         </div>
       </section>
     </div>

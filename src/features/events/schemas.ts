@@ -97,6 +97,7 @@ export const infoSchema = z
       .transform((value) => (value === "" ? null : value)),
     registrationOpensAt: optionalWallTime,
     registrationClosesAt: optionalWallTime,
+    cashHoldHours: requiredInteger(1, 336),
     sessions: z.array(sessionSchema).max(20, e.tooManySessions),
   })
   .superRefine((info, ctx) => {

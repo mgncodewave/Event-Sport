@@ -170,6 +170,7 @@ export async function saveInfo(
       venue_map_url: info.venueMapUrl,
       registration_opens_at: toInstant(info.registrationOpensAt),
       registration_closes_at: toInstant(info.registrationClosesAt),
+      cash_hold_hours: info.cashHoldHours,
       // The public link is frozen at publication (links are shared and printed).
       ...(status === "draft" ? { slug: info.slug } : {}),
     })

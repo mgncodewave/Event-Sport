@@ -347,7 +347,7 @@ describe("share helpers", () => {
     expect(eventPath("tournoi-jeunes")).toBe("/evenements/tournoi-jeunes");
     expect(shortPath("tournoi-jeunes")).toBe("/e/tournoi-jeunes");
     expect(absoluteUrl(shortPath("a-b"), "https://event.example")).toBe("https://event.example/e/a-b");
-    expect(registrationPath("tournoi-jeunes")).toBe("/connexion?suite=%2Fevenements%2Ftournoi-jeunes");
+    expect(registrationPath("tournoi-jeunes")).toBe("/evenements/tournoi-jeunes/inscription");
   });
 
   it("accepts real slugs only", () => {

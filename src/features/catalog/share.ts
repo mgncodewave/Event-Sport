@@ -7,11 +7,8 @@ export const eventPath = (slug: string): string => `/evenements/${slug}`;
 /** Short link to share (WhatsApp, posters): redirects to the event page. */
 export const shortPath = (slug: string): string => `/e/${slug}`;
 
-/**
- * Where "S'inscrire" leads. Registration itself is P05: until then the visitor signs in (or creates an account) and
- * comes back to the event page. P05 replaces this one function with the registration route of the event.
- */
-export const registrationPath = (slug: string): string => `/connexion?suite=${encodeURIComponent(eventPath(slug))}`;
+/** Where "S'inscrire" leads: the registration screen of the event (it asks the visitor to sign in first, then comes back). */
+export const registrationPath = (slug: string): string => `${eventPath(slug)}/inscription`;
 
 /** Slug as the database stores it (`^[a-z0-9]+(-[a-z0-9]+)*$`, 3 to 80 characters). Anything else is never looked up. */
 export function isSlug(value: string): boolean {
