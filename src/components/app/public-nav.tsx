@@ -25,7 +25,7 @@ export function PublicNav({ current }: { current: PublicSection }) {
           aria-current={item.current ? "page" : undefined}
           className={
             item.current
-              ? "flex min-h-11 items-center rounded-full bg-white px-3 text-sm font-bold whitespace-nowrap text-navy xl:px-5"
+              ? "flex min-h-11 items-center rounded-full bg-white px-3 text-sm font-bold whitespace-nowrap text-ink xl:px-5"
               : "flex min-h-11 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-white/90 hover:bg-white/10 xl:px-5"
           }
         >

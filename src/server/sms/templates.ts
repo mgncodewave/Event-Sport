@@ -4,7 +4,7 @@
  */
 export function loginCodeSms(code: string, organization = "Sporting 241"): string {
   if (!/^\d{6}$/.test(code)) throw new Error("login code must be 6 digits");
-  return `${organization} - Event Sport : ton code de connexion est ${code}. Valable 10 min. Ne le communique jamais, a personne.`;
+  return `${organization} - Events Sporting : ton code de connexion est ${code}. Valable 10 min. Ne le communique jamais, a personne.`;
 }
 
 /** GSM-7 basic charset check (a non-GSM character turns the SMS into UCS-2: 70 chars per segment instead of 160). */

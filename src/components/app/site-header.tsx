@@ -1,7 +1,6 @@
-import Image from "next/image";
+import { BrandLogo, BrandStripe } from "@/components/app/brand-logo";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
 
 const containers = { wide: "page-wide", page: "page", narrow: "page-narrow" } as const;
 
@@ -23,26 +22,14 @@ export function SiteHeader({
   logoAlt?: string;
 }) {
   return (
-    <header className={cn("relative text-white", tone === "solid" && "bg-navy")}>
+    <header className={cn("relative text-white", tone === "solid" && "bg-ink")}>
       <div className={cn("flex min-h-16 items-center justify-between gap-4 md:min-h-20", containers[width])}>
         <Link href="/" className="flex min-h-11 items-center gap-3">
-          <Image src="/logo-sporting241.png" alt={logoAlt} width={40} height={40} className="size-9 md:size-10" />
-          <span className="font-display text-[1.65rem] leading-none font-extrabold tracking-wide uppercase md:text-3xl">
-            {messages.app.name}
-          </span>
+          <BrandLogo alt={logoAlt} size="md" />
         </Link>
         {children}
       </div>
-      {tone === "solid" && (
-        <span
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 h-[3px]"
-          style={{
-            background:
-              "linear-gradient(90deg, var(--color-green) 0 33.3%, var(--color-gold) 33.3% 66.6%, #5b8def 66.6%)",
-          }}
-        />
-      )}
+      {tone === "solid" && <BrandStripe />}
     </header>
   );
 }

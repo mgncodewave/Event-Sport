@@ -114,7 +114,7 @@ export function FileBody({ data }: { data: FileViewData }) {
         <h2 className="h-sub">{t.hold.onlineTitle}</h2>
         <HoldTimer initialSeconds={secondsLeft(file.reservedUntil, now)} />
         <p className="flex items-center gap-2 font-medium">
-          <Ticket aria-hidden className="size-5 text-royal" />
+          <Ticket aria-hidden className="size-5 text-forest" />
           {t.hold.amountDue} : {formatFcfa(file.amountFcfa)}
         </p>
         <p className="text-muted">{t.hold.payLater}</p>

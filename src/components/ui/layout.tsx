@@ -14,8 +14,8 @@ export function TricolorRule({ className, onDark = false }: { className?: string
   return (
     <span aria-hidden className={cn("my-4 flex h-1.5 w-28 -skew-x-[24deg] gap-1", className)}>
       <span className="flex-1 bg-green" />
-      <span className="flex-1 bg-gold" />
-      <span className={cn("flex-1", onDark ? "bg-[#5b8def]" : "bg-royal")} />
+      <span className="flex-1 bg-coral" />
+      <span className={cn("flex-1", onDark ? "bg-lime" : "bg-forest")} />
     </span>
   );
 }
@@ -43,8 +43,8 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line bg-white/70 px-6 py-12 text-center">
-      <span aria-hidden className="hop mb-1 grid size-16 place-items-center rounded-full bg-royal-bg">
-        <Icon className="size-8 text-royal" />
+      <span aria-hidden className="hop mb-1 grid size-16 place-items-center rounded-full bg-forest-bg">
+        <Icon className="size-8 text-forest" />
       </span>
       <p className="h-sub">{title}</p>
       {description && <p className="max-w-prose text-muted">{description}</p>}
@@ -98,7 +98,7 @@ export function Bib({
     <div
       aria-hidden
       className={cn(
-        "relative flex aspect-[4/5] -rotate-3 flex-col justify-between overflow-hidden bg-white text-navy shadow-lift motion-safe:animate-[bib-in_1s_cubic-bezier(0.2,0.8,0.2,1)_0.35s_both]",
+        "relative flex aspect-[4/5] -rotate-3 flex-col justify-between overflow-hidden bg-white text-ink shadow-lift motion-safe:animate-[bib-in_1s_cubic-bezier(0.2,0.8,0.2,1)_0.35s_both]",
         sizing.box,
         className,
       )}
@@ -106,15 +106,15 @@ export function Bib({
       {["top-2 left-2", "top-2 right-2", "bottom-2 left-2", "bottom-2 right-2"].map((position) => (
         <span
           key={position}
-          className={cn("absolute rounded-full bg-navy/15 ring-2 ring-navy/10", sizing.hole, position)}
+          className={cn("absolute rounded-full bg-ink/15 ring-2 ring-ink/10", sizing.hole, position)}
         />
       ))}
       <span className={cn("mt-2 flex -skew-x-[24deg] gap-1", sizing.rule)}>
         <span className="flex-1 bg-green" />
-        <span className="flex-1 bg-gold" />
-        <span className="flex-1 bg-royal" />
+        <span className="flex-1 bg-coral" />
+        <span className="flex-1 bg-forest" />
       </span>
-      <span className={cn("num-display -ml-1 text-royal", sizing.number)}>{number}</span>
+      <span className={cn("num-display -ml-1 text-forest", sizing.number)}>{number}</span>
       <span className="flex items-end justify-between">
         <span className={cn("font-display leading-none font-extrabold uppercase", sizing.brand)}>Sporting 241</span>
         <QrCode className={sizing.qr} strokeWidth={1.6} />

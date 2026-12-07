@@ -165,7 +165,7 @@ export function DocumentSlot({ registrationId, slot }: { registrationId: string;
 
       <div role="status" aria-live="polite" className="min-h-6 text-sm">
         {state && (
-          <p className={failed ? "font-medium text-danger" : "flex items-center gap-2 text-navy"}>
+          <p className={failed ? "font-medium text-danger" : "flex items-center gap-2 text-ink"}>
             {state.step === "offline" && <WifiOff aria-hidden className="size-4 shrink-0" />}
             {busy && state.step !== "offline" && <Loader2 aria-hidden className="size-4 shrink-0 animate-spin" />}
             {state.step === "done" && <CheckCircle2 aria-hidden className="size-4 shrink-0 text-green-ink" />}

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { bigShoulders, poppins } from "./fonts";
+import { inter, sora } from "./fonts";
 import { ElasticRoot } from "@/components/app/elastic-root";
 import { publicEnv } from "@/lib/env";
 import { messages } from "@/messages/fr";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export const viewport: Viewport = {
-  themeColor: "#000C30",
+  themeColor: "#0B1714",
   width: "device-width",
   initialScale: 1,
 };
@@ -25,11 +25,11 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
   return (
-    <html lang="fr" data-scroll-behavior="smooth" className={`${poppins.variable} ${bigShoulders.variable}`}>
+    <html lang="fr" data-scroll-behavior="smooth" className={`${inter.variable} ${sora.variable}`}>
       <body className="min-h-dvh">
         <a
           href="#contenu"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-cta focus:px-4 focus:py-2 focus:font-bold focus:text-navy"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-lime focus:px-4 focus:py-2 focus:font-bold focus:text-ink"
         >
           {messages.app.skipToContent}
         </a>

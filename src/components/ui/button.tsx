@@ -9,9 +9,9 @@ type Size = "md" | "sm";
 
 const variants: Record<Variant, string> = {
   // One primary per screen (doc 03 §3.4). Navy focus ring: gold would be invisible on yellow.
-  primary: "bg-cta text-navy hover:bg-cta-hover focus-navy",
-  secondary: "border-2 border-navy text-navy bg-transparent hover:bg-mist",
-  ghost: "text-royal hover:bg-royal-bg",
+  primary: "bg-lime text-ink hover:bg-lime-hover focus-ink",
+  secondary: "border-2 border-ink text-ink bg-transparent hover:bg-paper",
+  ghost: "text-forest hover:bg-forest-bg",
   danger: "bg-danger text-white hover:brightness-110",
   // For dark stadium surfaces: white outline, white text.
   light: "border-2 border-white/70 bg-transparent text-white hover:bg-white/10",

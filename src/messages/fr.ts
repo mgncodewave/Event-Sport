@@ -4,15 +4,19 @@
  */
 export const messages = {
   app: {
-    name: "Event Sport",
+    name: "Events Sporting",
     organization: "Sporting 241",
     tagline: "Le sport au service de la jeunesse gabonaise",
     skipToContent: "Aller au contenu",
+    brandTop: "Events",
+    brandBottom: "Sporting",
+    brandSlogan: "Anticiper. Organiser. Réussir.",
+    brandBaseline: "La performance de vos événements",
   },
   home: {
-    title: "Event Sport",
+    title: "Events Sporting",
     lead: "Inscris-toi à un événement, paie en Mobile Money et reçois ton billet QR.",
-    logoAlt: "Logo de Sporting 241",
+    logoAlt: "Logo Events Sporting",
     headline: ["Ton événement.", "Ton dossard."],
     cta: "Voir les événements",
     staffArea: "Espace organisateur",
@@ -54,7 +58,7 @@ export const messages = {
       title: "Partenaires",
       empty: "Les partenaires de Sporting 241 seront présentés ici.",
       cta: "Devenir partenaire",
-      ctaSubject: "Devenir partenaire d’Event Sport",
+      ctaSubject: "Devenir partenaire d’Events Sporting",
     },
   },
   footer: {
@@ -218,7 +222,7 @@ export const messages = {
         {
           title: "Éditeur du site",
           paragraphs: [
-            "Event Sport est édité par Sporting 241, Libreville (Gabon).",
+            "Events Sporting est édité par Sporting 241, Libreville (Gabon).",
             "[Forme juridique, numéro d’immatriculation, adresse du siège et nom du responsable de la publication à compléter.]",
           ],
         },
@@ -233,7 +237,7 @@ export const messages = {
         {
           title: "Propriété intellectuelle",
           paragraphs: [
-            "Le nom Event Sport, le logo de Sporting 241 et les contenus du site appartiennent à leurs titulaires. Toute reproduction sans autorisation est interdite.",
+            "Le nom Events Sporting, le logo de Sporting 241 et les contenus du site appartiennent à leurs titulaires. Toute reproduction sans autorisation est interdite.",
           ],
         },
         {
@@ -249,7 +253,7 @@ export const messages = {
       sections: [
         {
           title: "Qui est responsable de vos données",
-          paragraphs: ["Sporting 241 est responsable du traitement des données collectées par Event Sport."],
+          paragraphs: ["Sporting 241 est responsable du traitement des données collectées par Events Sporting."],
         },
         {
           title: "Données collectées",
@@ -521,7 +525,7 @@ export const messages = {
     relationship: "Votre lien avec l’enfant",
     relationships: { mother: "Mère", father: "Père", legal_guardian: "Tuteur légal", other: "Autre responsable légal" },
     consent:
-      "Je suis le parent ou le tuteur légal de cet enfant et j’accepte de gérer ses inscriptions et ses données pour les événements Event Sport.",
+      "Je suis le parent ou le tuteur légal de cet enfant et j’accepte de gérer ses inscriptions et ses données pour les événements Events Sporting.",
     consentRequired: "Ce consentement est nécessaire pour ajouter l’enfant.",
     childAdded: "Enfant ajouté. Le lien sera vérifié avec un justificatif lors de l’inscription.",
     childNotMinor: "Cette personne est majeure : elle doit créer son propre compte.",
@@ -634,13 +638,13 @@ export const messages = {
     scheduled: (date: string) =>
       `Pour les comptes de l’équipe, le changement est appliqué après 24 heures, le ${date}. Ton ancien numéro a été prévenu.`,
     smsOld: (code: string) =>
-      `Sporting 241 - Event Sport : code ${code} pour confirmer le changement de ton numero. Si ce n'est pas toi, ignore ce message et contacte-nous.`,
+      `Sporting 241 - Events Sporting : code ${code} pour confirmer le changement de ton numero. Si ce n'est pas toi, ignore ce message et contacte-nous.`,
     smsNew: (code: string) =>
-      `Sporting 241 - Event Sport : code ${code} pour valider ton nouveau numero. Ne le communique jamais.`,
+      `Sporting 241 - Events Sporting : code ${code} pour valider ton nouveau numero. Ne le communique jamais.`,
     smsNoticeApplied:
-      "Sporting 241 - Event Sport : le numero de ton compte vient d'etre change. Si ce n'est pas toi, appelle le +241 62 97 86 04.",
+      "Sporting 241 - Events Sporting : le numero de ton compte vient d'etre change. Si ce n'est pas toi, appelle le +241 62 97 86 04.",
     smsNoticeScheduled:
-      "Sporting 241 - Event Sport : un changement de numero de ton compte est prevu dans 24 h. Si ce n'est pas toi, appelle le +241 62 97 86 04.",
+      "Sporting 241 - Events Sporting : un changement de numero de ton compte est prevu dans 24 h. Si ce n'est pas toi, appelle le +241 62 97 86 04.",
   },
   events: {
     title: "Événements",
@@ -1242,7 +1246,7 @@ export const messages = {
   },
   styleguide: {
     title: "Guide de style",
-    intro: "Composants du design system Event Sport. Page interne, non indexée.",
+    intro: "Composants du design system Events Sporting. Page interne, non indexée.",
   },
 } as const;
 

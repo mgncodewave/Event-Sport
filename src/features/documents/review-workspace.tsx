@@ -295,8 +295,8 @@ export function ReviewWorkspace({
                   data-testid={`doc-tab-${doc.type}`}
                   className={`flex min-h-11 flex-col items-start gap-1 rounded-xl border-2 px-3 py-2 text-left text-sm font-semibold ${
                     doc.id === activeId
-                      ? "border-royal bg-royal-bg text-navy"
-                      : "border-line bg-white text-navy hover:bg-mist"
+                      ? "border-forest bg-forest-bg text-ink"
+                      : "border-line bg-white text-ink hover:bg-paper"
                   }`}
                 >
                   {typeLabel(doc.type)}

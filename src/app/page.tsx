@@ -77,7 +77,7 @@ function HeroArt() {
         aria-hidden
         className="absolute -right-4 bottom-2 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-right-6"
       >
-        <span className="grid size-10 place-items-center rounded-full bg-cta text-navy">
+        <span className="grid size-10 place-items-center rounded-full bg-lime text-ink">
           <QrCode className="size-6" />
         </span>
         <span className="leading-tight">
@@ -125,7 +125,10 @@ async function LiveStatus() {
   if (!stats) return null;
   return (
     <p className="glass mt-6 flex items-center gap-3 px-4 py-3 text-sm text-white/90">
-      <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${stats.eventsOpen > 0 ? "bg-green" : "bg-gold"}`} />
+      <span
+        aria-hidden
+        className={`size-2.5 shrink-0 rounded-full ${stats.eventsOpen > 0 ? "bg-green" : "bg-coral"}`}
+      />
       {stats.eventsOpen > 0 ? t.live.open(stats.eventsOpen) : t.live.none}
     </p>
   );
@@ -150,7 +153,7 @@ async function Stats() {
       <ul className="grid gap-3 sm:gap-4" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
         {tiles.map(({ label, value, icon: Icon }) => (
           <li key={label} className="glass reveal flex flex-col items-center gap-1 px-2 py-4 text-center md:py-6">
-            <Icon aria-hidden className="size-5 text-gold" />
+            <Icon aria-hidden className="size-5 text-coral" />
             <span className="num-display text-5xl text-white md:text-6xl">{value}</span>
             <span className="text-sm text-white/85 md:text-base">{label}</span>
           </li>
@@ -264,7 +267,7 @@ function Partners() {
 /** S01 Accueil: hero, live figures, how it works, next events, partners (all from the database or the config). */
 export default function HomePage() {
   return (
-    <PageEnter className="min-h-dvh bg-royal p-2 sm:p-3">
+    <PageEnter className="min-h-dvh bg-forest p-2 sm:p-3">
       <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
         <SportScene net />
         <PublicHeader current="home" tone="clear" logoAlt={t.logoAlt} />
@@ -305,7 +308,7 @@ export default function HomePage() {
                   <li
                     key={step.title}
                     data-allow-overflow
-                    className="glass lift reveal group relative overflow-hidden p-6 hover:border-gold/60 md:after:absolute md:after:top-1/2 md:after:-right-4 md:after:z-10 md:after:w-4 md:after:border-t-2 md:after:border-dashed md:after:border-white/40 md:last:after:hidden"
+                    className="glass lift reveal group relative overflow-hidden p-6 hover:border-coral/60 md:after:absolute md:after:top-1/2 md:after:-right-4 md:after:z-10 md:after:w-4 md:after:border-t-2 md:after:border-dashed md:after:border-white/40 md:last:after:hidden"
                   >
                     <span
                       aria-hidden
@@ -313,7 +316,7 @@ export default function HomePage() {
                     >
                       {index + 1}
                     </span>
-                    <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-cta text-navy">
+                    <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-lime text-ink">
                       <Icon aria-hidden className="size-6" />
                     </span>
                     <p className="text-xl font-bold">{step.title}</p>

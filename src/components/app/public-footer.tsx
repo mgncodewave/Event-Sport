@@ -1,5 +1,5 @@
+import { BrandLogo } from "@/components/app/brand-logo";
 import { Mail, Phone } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { officialContact } from "@/config/contact";
 import { cn } from "@/lib/cn";
@@ -21,10 +21,8 @@ export function PublicFooter({ tone = "solid" }: { tone?: "solid" | "overlay" })
     >
       <div className="page-wide grid gap-8 py-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div className="flex flex-col items-start gap-3">
-          <span className="flex items-center gap-3 font-display text-2xl leading-none font-extrabold tracking-wide uppercase">
-            <Image src="/logo-sporting241.png" alt="" width={36} height={36} className="size-9" />
-            {messages.app.organization}
-          </span>
+          <BrandLogo size="lg" />
+          <p className="font-display text-sm font-bold tracking-wide text-lime uppercase">{messages.app.brandSlogan}</p>
           <p className="max-w-xs text-white/80">{messages.app.tagline}</p>
         </div>
         <nav aria-label={t.explore} className="flex flex-col items-start">

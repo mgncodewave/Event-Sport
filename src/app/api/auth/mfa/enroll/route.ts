@@ -14,8 +14,8 @@ export const POST = route({ name: "auth.mfa.enroll" }, async () => {
 
   const { data, error } = await supabase.auth.mfa.enroll({
     factorType: "totp",
-    issuer: "Event Sport",
-    friendlyName: `Event Sport ${new Date().toISOString().slice(0, 10)}`,
+    issuer: "Events Sporting",
+    friendlyName: `Events Sporting ${new Date().toISOString().slice(0, 10)}`,
   });
   if (error || !data) throw new AppError("ERREUR_INTERNE", { cause: error });
   return {

@@ -4,15 +4,15 @@ import { cn } from "@/lib/cn";
 
 /** Lane colors: green, gold and blue are the Gabonese flag; white keeps it calm. */
 const lanes: { color: string; time: number; delay: number }[] = [
-  { color: "#00c455", time: 9, delay: 0.5 },
+  { color: "#b8f23b", time: 9, delay: 0.5 },
   { color: "#ffffff", time: 12, delay: 2.2 },
-  { color: "#fcab0a", time: 10, delay: 1.1 },
-  { color: "#5b8def", time: 13, delay: 3.6 },
-  { color: "#00c455", time: 11, delay: 5.2 },
-  { color: "#fcab0a", time: 9.5, delay: 4.1 },
+  { color: "#ff704d", time: 10, delay: 1.1 },
+  { color: "#6fcf5f", time: 13, delay: 3.6 },
+  { color: "#b8f23b", time: 11, delay: 5.2 },
+  { color: "#ff704d", time: 9.5, delay: 4.1 },
   { color: "#ffffff", time: 14, delay: 6.8 },
-  { color: "#5b8def", time: 10.5, delay: 7.6 },
-  { color: "#00c455", time: 12.5, delay: 8.9 },
+  { color: "#6fcf5f", time: 10.5, delay: 7.6 },
+  { color: "#b8f23b", time: 12.5, delay: 8.9 },
 ];
 
 /**

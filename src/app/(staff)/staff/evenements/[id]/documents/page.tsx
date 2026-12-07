@@ -122,7 +122,7 @@ export default async function DocumentQueuePage({
                     }
                     aria-current={current ? "page" : undefined}
                     className={`inline-flex min-h-11 items-center rounded-full border-2 px-4 text-sm font-semibold ${
-                      current ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:bg-mist"
+                      current ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:bg-paper"
                     }`}
                   >
                     {filterLabels[value]}

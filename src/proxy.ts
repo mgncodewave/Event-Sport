@@ -124,6 +124,6 @@ async function staffGate(
 export const config = {
   matcher: [
     // Everything but static assets. No `missing` header condition: the sender picks headers (X1-05).
-    "/((?!_next/static|_next/image|favicon.ico|fonts/|logo-sporting241.png).*)",
+    "/((?!_next/static|_next/image|favicon.ico|fonts/|logo-sporting241.png|brand/).*)",
   ],
 };

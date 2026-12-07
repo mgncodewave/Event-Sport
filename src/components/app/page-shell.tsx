@@ -39,7 +39,7 @@ export function PageShell({
 }) {
   const container = widths[width];
   return (
-    <div className="min-h-dvh bg-royal p-2 sm:p-3">
+    <div className="min-h-dvh bg-forest p-2 sm:p-3">
       <div className="flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-white sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
         {header ?? <SiteHeader width={width} />}
         <PageEnter as="main" id="contenu" className="flex flex-1 flex-col">
