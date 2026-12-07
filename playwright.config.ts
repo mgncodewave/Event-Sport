@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { E2E_CRON_SECRET, E2E_WEBHOOK_SECRET } from "./e2e/helpers/secrets";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const HOST = process.env.E2E_HOST ?? "127.0.0.1";
@@ -51,12 +52,12 @@ export default defineConfig({
           PAYMENT_PROVIDER: "mock",
           SMS_PROVIDER: "mock",
           EMAIL_PROVIDER: "mock",
-          CRON_SECRET: "fake-cron-secret-for-e2e-only-0000000",
+          CRON_SECRET: E2E_CRON_SECRET,
           RATE_LIMIT_PEPPER: "fake-pepper-for-e2e-only-00000000000",
           SEND_SMS_HOOK_SECRET: "v1,whsec_ZmFrZS1zZWNyZXQtZm9yLWxvY2FsLWRldi1vbmx5",
           SESSION_ACTIVITY_SECRET: "fake-activity-secret-for-e2e-only-00",
           DOCUMENT_LINK_SECRET: "fake-document-link-secret-for-e2e-only-0",
-          PAYMENT_WEBHOOK_SECRET: "fake-payment-webhook-secret-for-e2e-only",
+          PAYMENT_WEBHOOK_SECRET: E2E_WEBHOOK_SECRET,
         },
       },
 });
