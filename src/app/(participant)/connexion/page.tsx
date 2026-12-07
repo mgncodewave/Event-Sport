@@ -9,12 +9,13 @@ import { messages } from "@/messages/fr";
 export const metadata: Metadata = { title: messages.auth.loginTitle, robots: { index: false } };
 export const instant = false;
 
-/** S04 Connexion par téléphone. */
+/** S04 Connexion ou inscription, par téléphone ou par e-mail. `?mode=inscription` ouvre directement l'inscription. */
 export default async function LoginPage({ searchParams }: PageProps<"/connexion">) {
   const params = await searchParams;
   const next = typeof params.suite === "string" ? safeNextPath(params.suite, "/profil") : null;
   if (await getAuthContext()) redirect(next ?? "/profil");
   const ended = params.raison === "session";
+  const initialMode = params.mode === "inscription" ? "signup" : "login";
 
   return (
     <AuthShell
@@ -29,7 +30,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/connexion"
         )
       }
     >
-      <LoginForm next={next} />
+      <LoginForm next={next} initialMode={initialMode} />
     </AuthShell>
   );
 }

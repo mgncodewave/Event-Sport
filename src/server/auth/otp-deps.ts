@@ -34,6 +34,19 @@ export async function otpDeps(): Promise<OtpDeps> {
         const { error } = await supabase.auth.verifyOtp({ phone, token: code, type: "sms" });
         return { ok: !error };
       },
+      async sendEmailCode(email: string) {
+        // shouldCreateUser: the same screen signs people in and creates accounts (neutral answer, doc 09 §6.1).
+        const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+        if (!error) return { ok: true };
+        return {
+          ok: false,
+          kind: (error.status ?? 500) >= 500 || /hook/i.test(error.code ?? "") ? "email_unavailable" : "other",
+        };
+      },
+      async verifyEmailCode(email: string, code: string) {
+        const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+        return { ok: !error };
+      },
     },
   };
 }
