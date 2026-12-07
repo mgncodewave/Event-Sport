@@ -95,6 +95,11 @@ begin
         v_done := false;
       end;
       insert into t_matrix values (s1::text, s2::text, private.registration_transition_allowed(s1, s2), v_done);
+      -- P08: a paid file has a ticket, and a ticket is never deleted: this clean-up alone steps around that guard.
+      alter table public.tickets disable trigger tickets_guard;
+      delete from public.ticket_revocations where ticket_id in (select id from public.tickets where registration_id = v_id);
+      delete from public.tickets where registration_id = v_id;
+      alter table public.tickets enable trigger tickets_guard;
       delete from public.registrations where id = v_id;
     end loop;
   end loop;

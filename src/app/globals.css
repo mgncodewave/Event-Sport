@@ -886,3 +886,23 @@
     }
   }
 }
+
+/* Ticket sheet (S09): on paper only the sheet remains, black on white, centered. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .ticket-sheet,
+  .ticket-sheet * {
+    visibility: visible;
+  }
+  .ticket-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+    color: #000;
+  }
+}

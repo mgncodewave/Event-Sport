@@ -46,6 +46,18 @@ export const serverEnvSchema = z.object({
   DOCUMENT_LINK_SECRET: z.string().min(32).optional(),
   /** Signs the notifications of the payment provider (HMAC). Optional off production: a key is then derived from SESSION_ACTIVITY_SECRET. */
   PAYMENT_WEBHOOK_SECRET: z.string().min(32).optional(),
+  /** Ed25519 private key (32 bytes, base64url) that signs the tickets (P08). Required in production; off production a key is derived. Never reaches the browser. */
+  TICKET_SIGNING_KEY: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{43}$/, "32 bytes in base64url (43 characters), see scripts/gen-ticket-keys.ts")
+    .optional(),
+  /** Identifier of the signing key, written in every ticket (rotation, doc 09 §9.3). */
+  TICKET_KEY_ID: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,16}$/)
+    .default("k1"),
+  /** Public keys accepted to verify a ticket, `kid:base64url,kid:base64url`: two of them during a rotation. The signing key's own public key is always accepted. */
+  TICKET_PUBLIC_KEYS: z.string().max(2000).optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -86,6 +98,11 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
   }
   if (data.APP_ENV === "production" && !data.PAYMENT_WEBHOOK_SECRET) {
     throw new EnvError(["PAYMENT_WEBHOOK_SECRET: required in production (its own secret, 32 characters at least)"]);
+  }
+  if (data.APP_ENV === "production" && !data.TICKET_SIGNING_KEY) {
+    throw new EnvError([
+      "TICKET_SIGNING_KEY: required in production (npm run tickets:keys, then keep it in the secret vault)",
+    ]);
   }
   return data;
 }

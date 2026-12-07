@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, RadioGroup } from "@/components/ui/choice";
 import { FormField, Input } from "@/components/ui/form-field";
+import { purgeLocalTickets } from "@/features/tickets/store";
 import { apiPost } from "@/lib/api/client";
 import { messages } from "@/messages/fr";
 import { addChild, updateProfile, type FormState } from "./profile-actions";
@@ -174,6 +175,8 @@ export function SignOutButtons() {
   const [pending, setPending] = useState<"local" | "global" | null>(null);
   async function signOut(scope: "local" | "global") {
     setPending(scope);
+    // The tickets kept on this phone go with the session (P08, T23).
+    await purgeLocalTickets();
     await apiPost("/api/auth/signout", { scope });
     window.location.assign(scope === "global" ? "/connexion?raison=partout" : "/");
   }

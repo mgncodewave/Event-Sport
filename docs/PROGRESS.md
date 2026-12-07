@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 7 décembre 2026 (P07 codée).
-Phase en cours : **P07 codée sur la branche `p07-payments` (en attente de validation de Richard, ARRÊT P07)**. Prochaine phase : P08 Billets QR.
+Dernière mise à jour : 7 décembre 2026 (P08 codée).
+Phase en cours : **P08 codée sur la branche `p08-tickets` (en attente de validation de Richard, ARRÊT P08)**. P07 est fusionnée. Prochaine phase : P09 Accueil hors ligne.
 
 ## Tableau des phases
 
@@ -15,7 +15,7 @@ Phase en cours : **P07 codée sur la branche `p07-payments` (en attente de valid
 | P05 | Inscription adulte et mineur, réservation | R1 | Terminé (ARRÊT) | 04/12/2026 | Définition de l'âge (RG-01), catégories de l'annexe B, durée de tenue au guichet (D-068, D-072) ; ordre documents / paiement (Q4) |
 | P06 | Documents et vérification d'âge (S11, S13, S14) | R1 | Terminé (ARRÊT) | 04/12/2026 | Textes juridiques à relire ; X1 périmètre R1 faite : 2 failles élevées et 4 moyennes corrigées, 7 faibles ouvertes (`docs/securite/REVUE_2026-12-04_R1.md`) |
 | P07 | Paiement Mobile Money (mock), espèces, rapprochement | R2 | Terminé (ARRÊT) | 07/12/2026 | Agrégateur non choisi, société non formalisée (bloquant pour le réel) ; politique de remboursement RG-10 ; plafonds D-085 ; e2e et k6 non exécutés |
-| P08 | Billets QR et espace participant (S09, S10) | R2 | À faire | | |
+| P08 | Billets QR et espace participant (S09, S10) | R2 | Codé (ARRÊT) | 07/12/2026 | e2e `@supabase` non exécutés ici ; rotation à répéter en préproduction ; écran de scan avec P09 |
 | P09 | Accueil hors ligne (S21, S22) | R2 | À faire | | Test sur vrais téléphones (ARRÊT obligatoire) |
 | P10 | Notifications SMS et e-mail | R2 | À faire | | Nom d'expéditeur SMS, adresse d'envoi |
 | P11 | Tableau de bord, participants, exports, risques, admin, audit | R2 | À faire | | X1 et X2 périmètre R2 |
@@ -85,9 +85,16 @@ Phase en cours : **P07 codée sur la branche `p07-payments` (en attente de valid
 - Tests : pgTAP 769 assertions sur 17 fichiers + 200 requêtes simultanées ; 415 tests unitaires ; e2e `@supabase` (11 paiement, 1 guichet/clôture) et script k6 de 100 paiements simultanés **écrits, non exécutés ici**.
 - Reste pour clore P07 : première exécution CI des e2e, passage du k6 en préproduction, validation de Richard. **Aucun paiement réel avant** test d'intrusion, revue du gérant, société formalisée et agrégateur choisi.
 
+### Phase P08
+- Migration `20261211090000_tickets.sql` : billets (`pending`→`active`→`used`/`revoked`) qui suivent le dossier, une seule vie par participant et séance, réémission (3 par jour), annulation motivée, vérification pour la porte (`ticket_check`), RLS propriétaire et personnel ; pgTAP `0018` (85 assertions, 854 sur 18 fichiers).
+- Signature Ed25519 (`src/lib/crypto/ticket.ts`), clés (`TICKET_*`, `pnpm tickets:keys`), rotation à deux clés, `docs/EXPLOITATION.md` (D-098, D-099).
+- Écrans : S09 billet (QR, nom, catégorie, séance, lieu, état, luminosité, impression, PNG, « dernière mise à jour »), affichage hors ligne (IndexedDB + `public/sw-billet.js`, D-100), S10 enrichi (prochaine action, billet, reçu, filtre par personne, D-101) ; API `GET /api/billets/{id}` et `POST …/reemettre`.
+- Tests : vitest (jetons, clés, rotation, secret absent du navigateur), e2e sans base (hors ligne, purge, billet falsifié) ; `scripts/check-bundle-secrets.sh` après build.
+- Reste pour clore P08 : première exécution CI des e2e `@supabase`, mesure manuelle de la lisibilité du QR sur écran peu lumineux, validation de Richard.
+
 ## Reste à faire
 
-P08 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
+P09 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
 
 ## Points bloquants
 
