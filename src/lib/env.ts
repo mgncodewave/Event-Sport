@@ -14,6 +14,11 @@ export const publicEnvSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20),
+  /** Google Analytics 4 measurement ID ("G-XXXXXXX"), optional: without it, no analytics code exists on the page. */
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: z
+    .string()
+    .regex(/^G-[A-Z0-9]{4,16}$/, "format G-XXXXXXX")
+    .optional(),
 });
 
 export const serverEnvSchema = z.object({
@@ -63,6 +68,7 @@ export function parsePublicEnv(source: Record<string, string | undefined>): Publ
     NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: source.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_GA_MEASUREMENT_ID: source.NEXT_PUBLIC_GA_MEASUREMENT_ID || undefined,
   });
   if (!result.success) throw new EnvError(format(result.error));
   return result.data;
@@ -103,6 +109,7 @@ export function publicEnv(): PublicEnv {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_GA_MEASUREMENT_ID: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
   });
   return cachedPublicEnv;
 }

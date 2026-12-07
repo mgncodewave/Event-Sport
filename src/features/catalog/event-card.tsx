@@ -40,13 +40,13 @@ export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {
           <ul className="flex flex-col gap-1 text-sm">
             {event.venue && (
               <li className="flex items-start gap-1.5">
-                <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-royal" />
+                <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-forest" />
                 <span className="min-w-0 break-words">{event.venue}</span>
               </li>
             )}
             {price !== null && (
               <li className="flex items-start gap-1.5">
-                <Ticket aria-hidden className="mt-0.5 size-4 shrink-0 text-royal" />
+                <Ticket aria-hidden className="mt-0.5 size-4 shrink-0 text-forest" />
                 <span>
                   {t.from} <strong>{price === 0 ? t.free : formatFcfa(price)}</strong>
                   {availability === "open" && (
@@ -59,7 +59,7 @@ export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {
         ),
         badges: (
           <>
-            <span className="inline-flex items-center rounded-full bg-navy px-2.5 py-0.5 text-xs leading-6 font-bold whitespace-nowrap text-white">
+            <span className="inline-flex items-center rounded-full bg-ink px-2.5 py-0.5 text-xs leading-6 font-bold whitespace-nowrap text-white">
               {event.sport}
             </span>
             <AvailabilityBadge availability={availability} />

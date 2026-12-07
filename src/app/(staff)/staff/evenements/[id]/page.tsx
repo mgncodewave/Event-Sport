@@ -84,7 +84,7 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
             label={t.detail.stats.sessions}
             value={sessions.length}
             icon={CalendarDays}
-            color="var(--color-royal)"
+            color="var(--color-forest)"
           />
           <StatTile
             label={t.detail.stats.categories}
@@ -92,8 +92,8 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
             icon={Layers}
             color="var(--color-green)"
           />
-          <StatTile label={t.detail.stats.places} value={places} icon={Users} color="var(--color-gold)" />
-          <StatTile label={t.detail.stats.prices} value={priceRange} icon={Ticket} color="var(--color-navy)" compact />
+          <StatTile label={t.detail.stats.places} value={places} icon={Users} color="var(--color-coral)" />
+          <StatTile label={t.detail.stats.prices} value={priceRange} icon={Ticket} color="var(--color-ink)" compact />
         </ul>
       </div>
 
@@ -118,7 +118,7 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
                         {canManage && isPublishBlocker(blocker) && (
                           <Link
                             href={`/staff/evenements/${id}/modifier?etape=${blockerStep[blocker]}`}
-                            className="text-royal underline"
+                            className="text-forest underline"
                           >
                             {t.detail.fix}
                           </Link>

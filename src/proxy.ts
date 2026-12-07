@@ -21,7 +21,11 @@ export async function proxy(request: NextRequest) {
   const dev = process.env.NODE_ENV === "development";
   const mode = resolveCspMode(process.env.CSP_MODE, process.env.NODE_ENV);
   const nonce = generateNonce();
-  const csp = buildCsp(nonce, { dev, supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL });
+  const csp = buildCsp(nonce, {
+    dev,
+    supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    analytics: Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID),
+  });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
@@ -124,6 +128,6 @@ async function staffGate(
 export const config = {
   matcher: [
     // Everything but static assets. No `missing` header condition: the sender picks headers (X1-05).
-    "/((?!_next/static|_next/image|favicon.ico|fonts/|logo-sporting241.png).*)",
+    "/((?!_next/static|_next/image|favicon.ico|fonts/|brand/).*)",
   ],
 };

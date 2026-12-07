@@ -38,7 +38,7 @@ export function ReceiptSheet({ receipt }: { receipt: ReceiptData }) {
       aria-labelledby="receipt-title"
       className="flex max-w-xl flex-col gap-4 rounded-field border border-line bg-white p-6 print:border-0 print:p-0"
     >
-      <h2 id="receipt-title" className="text-2xl font-extrabold text-navy tabular-nums">
+      <h2 id="receipt-title" className="text-2xl font-extrabold text-ink tabular-nums">
         {t.number(receipt.number)}
       </h2>
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">

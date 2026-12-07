@@ -135,7 +135,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
           href={`/staff/evenements/${id}/paiements?vue=${value}`}
           aria-current={current ? "page" : undefined}
           className={`inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-sm font-semibold ${
-            current ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:bg-mist"
+            current ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:bg-paper"
           }`}
         >
           {t.views[value]}
@@ -422,14 +422,14 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
                 label={t.summary.mobile}
                 value={formatFcfa(totals.mobile)}
                 icon={Smartphone}
-                color="var(--color-royal)"
+                color="var(--color-forest)"
                 compact
               />
               <StatTile
                 label={t.summary.cash}
                 value={formatFcfa(totals.cash)}
                 icon={Banknote}
-                color="var(--color-gold)"
+                color="var(--color-coral)"
                 compact
               />
               <StatTile
@@ -443,7 +443,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
                 label={t.summary.refunds}
                 value={openRefunds.length}
                 icon={Undo2}
-                color="var(--color-navy)"
+                color="var(--color-ink)"
                 compact
               />
             </ul>

@@ -7,15 +7,15 @@
   "crons": [
     {
       "path": "/api/cron/phone-changes",
-      "schedule": "15 * * * *"
+      "schedule": "15 3 * * *"
     },
     {
       "path": "/api/cron/registrations",
-      "schedule": "25 * * * *"
+      "schedule": "25 4 * * *"
     },
     {
       "path": "/api/cron/reconcile",
-      "schedule": "*/10 * * * *"
+      "schedule": "35 4 * * *"
     },
     {
       "path": "/api/cron/documents",

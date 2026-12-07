@@ -6,4 +6,8 @@ export const officialContact = {
   email: "sporting241contact@gmail.com",
   phoneDisplay: "+241 62 97 86 04",
   phoneE164: "+24162978604",
+  /** WhatsApp is the club's fastest channel (dossier du site). Same number, digits only for wa.me links. */
+  whatsappDigits: "24162978604",
+  /** Promise shown next to the contact form and on the thank-you page. Hypothesis to confirm (D-095). */
+  responseDelay: "sous 24 h, du lundi au samedi",
 } as const;

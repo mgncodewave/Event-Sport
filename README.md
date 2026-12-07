@@ -1,6 +1,6 @@
 # Event Sport
 
-Plateforme PWA de gestion d'événements sportifs de Sporting 241 (Libreville) : inscription adulte et mineur, paiement Mobile Money et espèces, vérification d'âge, billet QR signé, accueil hors ligne.
+Plateforme PWA de gestion d’événements sportifs Events Sporting (Libreville) : inscription adulte et mineur, paiement Mobile Money et espèces, vérification d'âge, billet QR signé, accueil hors ligne.
 
 État : **P03 terminée** (comptes, authentification, rôles, back-office des événements). Prochaine phase : P04 Vitrine publique. Voir `docs/PROGRESS.md`.
 

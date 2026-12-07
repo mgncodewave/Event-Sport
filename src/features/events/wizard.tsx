@@ -159,13 +159,13 @@ export function EventWizard({
                       onClick={() => goTo(number)}
                       aria-current={current ? "step" : undefined}
                       className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-field border-2 px-2 text-[13px] sm:justify-start sm:px-3 ${
-                        current ? "border-navy bg-navy font-bold text-white" : "border-line bg-white"
+                        current ? "border-ink bg-ink font-bold text-white" : "border-line bg-white"
                       }`}
                     >
                       <span
                         aria-hidden
                         className={`flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                          current ? "bg-gold text-navy" : "bg-mist text-navy"
+                          current ? "bg-coral text-ink" : "bg-paper text-ink"
                         }`}
                       >
                         {number}

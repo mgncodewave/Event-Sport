@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/app/brand-logo";
 import { Phone, QrCode, Wallet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,7 +37,7 @@ export function AuthShell({
   const other = otherSpaces[otherSpace];
   const cards = messages.home.cards;
   return (
-    <PageEnter as="main" id="contenu" className="min-h-dvh bg-royal p-2 sm:p-3">
+    <PageEnter as="main" id="contenu" className="min-h-dvh bg-forest p-2 sm:p-3">
       <div className="flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-night sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3 lg:bg-white lg:p-3">
         <Stadium
           sports="over-track"
@@ -49,10 +50,7 @@ export function AuthShell({
           />
           <div className="relative z-10 flex flex-1 flex-col justify-between gap-6 px-5 pt-5 pb-14 sm:px-8 sm:pt-7 lg:px-12 lg:py-8">
             <Link href="/" className="flex min-h-11 items-center gap-3 self-start">
-              <Image src="/logo-sporting241.png" alt="" width={40} height={40} className="size-9 md:size-10" />
-              <span className="font-display text-[1.65rem] leading-none font-extrabold tracking-wide uppercase md:text-3xl">
-                {messages.app.name}
-              </span>
+              <BrandLogo />
             </Link>
             <div className="flex flex-col gap-6 lg:gap-8">
               {/* Height tiers: on a laptop screen the picture must never push the form out of the frame. */}
@@ -65,7 +63,7 @@ export function AuthShell({
                   { icon: QrCode, ...cards.ticket },
                 ].map(({ icon: Icon, title: chipTitle, text }) => (
                   <li key={chipTitle} className="glass flex items-center gap-4 self-start py-3 pr-6 pl-3">
-                    <span className="grid size-11 place-items-center rounded-full bg-cta text-navy">
+                    <span className="grid size-11 place-items-center rounded-full bg-lime text-ink">
                       <Icon className="size-5" />
                     </span>
                     <span className="flex flex-col leading-snug">
@@ -75,7 +73,7 @@ export function AuthShell({
                   </li>
                 ))}
               </ul>
-              <p className="font-display text-[clamp(2.25rem,1.4rem+3vw,3.5rem)] leading-[0.95] font-extrabold uppercase">
+              <p className="font-display text-[clamp(1.6rem,1rem+2.4vw,2.6rem)] leading-[1.02] font-bold tracking-[-0.02em] uppercase">
                 {messages.home.headline.map((line) => (
                   <span key={line} className="block">
                     {line}
@@ -91,7 +89,7 @@ export function AuthShell({
             {other.question}
             <Link
               href={other.href}
-              className="inline-flex min-h-11 items-center font-semibold text-royal underline underline-offset-4"
+              className="inline-flex min-h-11 items-center font-semibold text-forest underline underline-offset-4"
             >
               {other.link}
             </Link>
@@ -103,9 +101,9 @@ export function AuthShell({
                 aria-hidden
                 className="mb-5 hidden size-14 place-items-center rounded-full bg-white shadow-soft ring-1 ring-line lg:[@media(min-height:800px)]:grid"
               >
-                <Image src="/logo-sporting241.png" alt="" width={40} height={40} className="size-10" />
+                <Image src="/brand/badge-96.webp" alt="" width={96} height={96} className="size-12 rounded-full" />
               </span>
-              <h1 className="h-section text-[clamp(2.5rem,1.8rem+2.4vw,3.5rem)]">{title}</h1>
+              <h1 className="h-section text-[clamp(1.75rem,1.2rem+1.8vw,2.6rem)]">{title}</h1>
               <TricolorRule />
               <p className="text-muted">{lead}</p>
             </div>
@@ -114,7 +112,7 @@ export function AuthShell({
               {other.question}
               <Link
                 href={other.href}
-                className="inline-flex min-h-11 items-center font-semibold text-royal underline underline-offset-4"
+                className="inline-flex min-h-11 items-center font-semibold text-forest underline underline-offset-4"
               >
                 {other.link}
               </Link>
@@ -126,7 +124,7 @@ export function AuthShell({
               {messages.auth.help}
               <a
                 href={`tel:${officialContact.phoneE164}`}
-                className="inline-flex min-h-11 items-center gap-1.5 font-medium text-navy underline"
+                className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink underline"
               >
                 <Phone aria-hidden className="size-4" />
                 {officialContact.phoneDisplay}

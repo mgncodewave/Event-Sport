@@ -59,7 +59,7 @@ export function FiltersForm({ filters, sports }: { filters: CatalogFilters; spor
       </div>
 
       <details open={moreActive} className="group">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-royal underline underline-offset-4">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-forest underline underline-offset-4">
           {t.toggle(count)}
         </summary>
         <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

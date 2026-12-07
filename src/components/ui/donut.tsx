@@ -65,7 +65,7 @@ export function Donut({
               })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="num-display text-5xl text-navy">{total}</span>
+          <span className="num-display text-5xl text-ink">{total}</span>
           <span className="text-xs font-medium text-muted">{totalLabel}</span>
         </div>
       </div>
@@ -73,8 +73,8 @@ export function Donut({
         {slices.map((slice) => (
           <li key={slice.label} className="flex items-center gap-3">
             <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: slice.color }} />
-            <span className="text-sm text-navy">{slice.label}</span>
-            <span className="num-display ml-auto text-2xl text-navy">{slice.value}</span>
+            <span className="text-sm text-ink">{slice.label}</span>
+            <span className="num-display ml-auto text-2xl text-ink">{slice.value}</span>
           </li>
         ))}
       </ul>

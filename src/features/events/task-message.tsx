@@ -36,7 +36,7 @@ export function TaskMessage({
       {result.code === "reauth" && reauthNext && (
         <Link
           href={`/staff/connexion?raison=second_facteur&suite=${encodeURIComponent(reauthNext)}`}
-          className="self-start text-royal underline"
+          className="self-start text-forest underline"
         >
           {t.reauthLink}
         </Link>

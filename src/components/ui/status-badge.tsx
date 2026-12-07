@@ -19,12 +19,12 @@ export type RegistrationStatus = keyof typeof messages.registrationStatus;
 export type Tone = "neutral" | "warning" | "info" | "danger" | "success" | "navy";
 
 const tones: Record<Tone, string> = {
-  neutral: "bg-neutral-bg text-navy",
+  neutral: "bg-neutral-bg text-ink",
   warning: "bg-warning-bg text-warning",
-  info: "bg-royal-bg text-royal",
+  info: "bg-forest-bg text-forest",
   danger: "bg-danger-bg text-danger",
   success: "bg-green-bg text-green-ink",
-  navy: "bg-navy text-white",
+  navy: "bg-ink text-white",
 };
 
 /** Doc 01 §6: color + icon + text, never color alone. */

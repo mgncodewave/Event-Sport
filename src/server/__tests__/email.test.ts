@@ -39,11 +39,12 @@ const payload = (email: string, action = "magiclink", token = "654321") => ({
 describe("sign-in code e-mail template", () => {
   it("shows the code, its validity, the warning, the organisation, and no sign-in link", () => {
     const mail = loginCodeEmail("moi@exemple.test", { code: "123456", appUrl: "http://127.0.0.1:3000/" });
-    expect(mail.subject).toBe("123456 est ton code Event Sport");
+    expect(mail.subject).toBe("123456 est ton code Events Sporting");
     for (const digit of "123456") expect(mail.html).toContain(`>${digit}</div>`);
     expect(mail.html).toContain("10 minutes");
     expect(mail.html).toContain("Ne communique jamais ce code");
-    expect(mail.html).toContain("http://127.0.0.1:3000/logo-sporting241.png");
+    expect(mail.html).toContain("http://127.0.0.1:3000/brand/badge-96.png");
+    expect(mail.html).not.toMatch(/Sporting 241/);
     expect(mail.html).toContain('lang="fr"');
     // Only links: WhatsApp help. Never a link that signs the person in (phishing pattern, doc 09 §6.1).
     const links = [...mail.html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);

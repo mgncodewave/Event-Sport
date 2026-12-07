@@ -125,7 +125,7 @@ export function DocumentViewer({
         role="group"
         aria-label={t.doc.viewerLabel(label)}
         onContextMenu={(event) => event.preventDefault()}
-        className="relative flex h-[min(72dvh,52rem)] min-h-80 w-full overflow-auto rounded-card border border-line bg-navy/5 select-none"
+        className="relative flex h-[min(72dvh,52rem)] min-h-80 w-full overflow-auto rounded-card border border-line bg-ink/5 select-none"
       >
         {source.state === "loading" && (
           <p role="status" className="m-auto flex items-center gap-2 text-muted">

@@ -22,21 +22,21 @@ export function TrackScene({ className }: { className?: string }) {
     >
       <defs>
         <linearGradient id="lane-a" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#2a5bdc" />
-          <stop offset="1" stopColor="#3a74f0" />
+          <stop offset="0" stopColor="#1d4a37" />
+          <stop offset="1" stopColor="#2a6047" />
         </linearGradient>
         <linearGradient id="lane-b" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#1f4bc4" />
-          <stop offset="1" stopColor="#2c5fdc" />
+          <stop offset="0" stopColor="#173b2c" />
+          <stop offset="1" stopColor="#1f4d39" />
         </linearGradient>
         <radialGradient id="track-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#fcab0a" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#fcab0a" stopOpacity="0" />
+          <stop offset="0" stopColor="#ff704d" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ff704d" stopOpacity="0" />
         </radialGradient>
         <pattern id="checker" width="24" height="24" patternUnits="userSpaceOnUse">
           <rect width="24" height="24" fill="#fff" />
-          <rect width="12" height="12" fill="#000c30" />
-          <rect x="12" y="12" width="12" height="12" fill="#000c30" />
+          <rect width="12" height="12" fill="#0b1714" />
+          <rect x="12" y="12" width="12" height="12" fill="#0b1714" />
         </pattern>
       </defs>
 
@@ -44,7 +44,7 @@ export function TrackScene({ className }: { className?: string }) {
 
       {/* Thickness of the track slab, then the surface. */}
       <g transform={`translate(0 18) ${PLANE}`}>
-        <rect width={LENGTH} height={DEPTH} fill="#050c2e" />
+        <rect width={LENGTH} height={DEPTH} fill="#07120f" />
       </g>
       <g transform={PLANE}>
         {Array.from({ length: LANES }, (_, lane) => (

@@ -18,9 +18,9 @@ const t = messages.staff;
 
 const statusColor = {
   public: "var(--color-green)",
-  draft: "var(--color-gold)",
-  private: "var(--color-royal)",
-  closed: "var(--color-navy)",
+  draft: "var(--color-coral)",
+  private: "var(--color-forest)",
+  closed: "var(--color-ink)",
   cancelled: "var(--color-danger)",
 } as const;
 
@@ -45,19 +45,19 @@ export function StaffDashboard({
 
   const agenda = upcoming.slice(1, 5);
   const kpis: { key: keyof typeof t.dashboard.kpi; value: number; icon: LucideIcon; color: string }[] = [
-    { key: "events", value: events.length, icon: Layers, color: "var(--color-royal)" },
+    { key: "events", value: events.length, icon: Layers, color: "var(--color-forest)" },
     {
       key: "open",
       value: events.filter((e) => e.registration === "open").length,
       icon: DoorOpen,
       color: "var(--color-green)",
     },
-    { key: "upcoming", value: upcoming.length, icon: CalendarDays, color: "var(--color-gold)" },
+    { key: "upcoming", value: upcoming.length, icon: CalendarDays, color: "var(--color-coral)" },
     {
       key: "drafts",
       value: events.filter((e) => e.status === "draft").length,
       icon: PencilLine,
-      color: "var(--color-navy)",
+      color: "var(--color-ink)",
     },
   ];
 
@@ -91,7 +91,7 @@ export function StaffDashboard({
               </div>
             </div>
             <div className="flex flex-col gap-3 @2xl:items-end">
-              <p className="num-display text-5xl whitespace-nowrap text-gold @2xl:text-6xl">
+              <p className="num-display text-5xl whitespace-nowrap text-coral @2xl:text-6xl">
                 {t.dashboard.daysLeft(Math.max(daysUntil(nextStart, now), 0))}
               </p>
               <Button asChild>
@@ -136,17 +136,17 @@ export function StaffDashboard({
                     <li key={event.id}>
                       <Link
                         href={`/staff/evenements/${event.id}`}
-                        className="group flex min-h-16 items-center gap-4 rounded-field px-2 py-3 transition-colors hover:bg-mist/70"
+                        className="group flex min-h-16 items-center gap-4 rounded-field px-2 py-3 transition-colors hover:bg-paper/70"
                       >
                         <span
                           aria-hidden
-                          className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-navy py-2 text-white"
+                          className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-ink py-2 text-white"
                         >
                           <span className="num-display text-3xl">{stub.day}</span>
-                          <span className="text-[11px] font-bold tracking-wide text-gold uppercase">{stub.month}</span>
+                          <span className="text-[11px] font-bold tracking-wide text-coral uppercase">{stub.month}</span>
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="font-bold text-navy">{event.name}</span>
+                          <span className="font-bold text-ink">{event.name}</span>
                           <span className="text-sm text-muted">
                             {t.dashboard.daysLeft(Math.max(daysUntil(start, now), 0))}
                           </span>
@@ -188,7 +188,7 @@ export function StaffDashboard({
       <div className="@container">
         <div className="grid grid-cols-1 gap-(--space-stack) @2xl:grid-cols-2">
           {canCreate && (
-            <div className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-card bg-navy p-5 text-white shadow-soft-sm transition-shadow has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold motion-safe:hover:shadow-soft md:p-6">
+            <div className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-card bg-ink p-5 text-white shadow-soft-sm transition-shadow has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral motion-safe:hover:shadow-soft md:p-6">
               <div>
                 <h2 className="h-sub">
                   <Link href="/staff/evenements/nouveau" className="after:absolute after:inset-0 after:content-['']">
@@ -199,7 +199,7 @@ export function StaffDashboard({
               </div>
               <span
                 aria-hidden
-                className="grid size-12 shrink-0 place-items-center rounded-full bg-cta text-navy transition-transform motion-safe:group-hover:rotate-90"
+                className="grid size-12 shrink-0 place-items-center rounded-full bg-lime text-ink transition-transform motion-safe:group-hover:rotate-90"
               >
                 <Plus className="size-6" />
               </span>

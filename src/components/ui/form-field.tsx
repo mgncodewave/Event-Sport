@@ -78,9 +78,9 @@ export function Input({ className, icon: Icon, ...props }: ComponentProps<"input
   const input = (
     <input
       className={cn(
-        "min-h-13 w-full rounded-field border border-line bg-white px-4 text-base text-navy placeholder:text-muted",
+        "min-h-13 w-full rounded-field border border-line bg-white px-4 text-base text-ink placeholder:text-muted",
         "aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
-        "disabled:cursor-not-allowed disabled:bg-mist",
+        "disabled:cursor-not-allowed disabled:bg-paper",
         Icon && "pr-12",
         className,
       )}
@@ -108,7 +108,7 @@ export function PasswordInput({ className, ...props }: Omit<ComponentProps<"inpu
         aria-pressed={shown}
         aria-label={messages.form.showPassword}
         onClick={() => setShown((value) => !value)}
-        className="absolute top-1/2 right-1.5 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-mist hover:text-navy"
+        className="absolute top-1/2 right-1.5 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-paper hover:text-ink"
       >
         {shown ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
       </button>
@@ -120,7 +120,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       className={cn(
-        "min-h-32 w-full rounded-field border border-line bg-white px-4 py-3 text-base text-navy placeholder:text-muted",
+        "min-h-32 w-full rounded-field border border-line bg-white px-4 py-3 text-base text-ink placeholder:text-muted",
         "aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
         className,
       )}
@@ -142,8 +142,8 @@ export function NativeSelect({
     <div className="relative">
       <select
         className={cn(
-          "min-h-13 w-full appearance-none rounded-field border border-line bg-white py-0 pr-11 pl-4 text-base text-navy",
-          "disabled:cursor-not-allowed disabled:bg-mist aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
+          "min-h-13 w-full appearance-none rounded-field border border-line bg-white py-0 pr-11 pl-4 text-base text-ink",
+          "disabled:cursor-not-allowed disabled:bg-paper aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
           className,
         )}
         {...props}
@@ -156,7 +156,7 @@ export function NativeSelect({
       </select>
       <ChevronDown
         aria-hidden
-        className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-navy"
+        className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-ink"
       />
     </div>
   );

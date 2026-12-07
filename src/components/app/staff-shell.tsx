@@ -1,5 +1,5 @@
+import { BrandLogo } from "@/components/app/brand-logo";
 import { ArrowLeft, ExternalLink, Phone } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { StaffNav } from "@/components/app/staff-nav";
@@ -13,10 +13,7 @@ import { PageEnter } from "@/components/app/page-enter";
 function Brand() {
   return (
     <Link href="/staff" className="flex min-h-11 items-center gap-3 text-white">
-      <Image src="/logo-sporting241.png" alt="" width={40} height={40} className="size-9" />
-      <span className="font-display text-[1.65rem] leading-none font-extrabold tracking-wide uppercase">
-        {messages.app.name}
-      </span>
+      <BrandLogo />
     </Link>
   );
 }
@@ -43,7 +40,7 @@ export function StaffShell({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-dvh bg-royal p-2 sm:p-3">
+    <div className="min-h-dvh bg-forest p-2 sm:p-3">
       <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] p-2 sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] sm:p-3 lg:p-4">
         <div className="mx-auto flex w-full max-w-[104rem] flex-1 flex-col gap-2 sm:gap-3 lg:flex-row lg:gap-4">
           <aside className="glass shrink-0 p-3 sm:p-4 lg:w-64 lg:p-5 xl:w-72">
@@ -90,7 +87,7 @@ export function StaffShell({
           <PageEnter
             as="main"
             id="contenu"
-            className="paper relative isolate flex min-w-0 flex-1 flex-col gap-(--space-stack) rounded-[1.5rem] p-4 text-navy shadow-lift sm:p-6 lg:rounded-[1.75rem] lg:p-8 xl:p-10"
+            className="paper relative isolate flex min-w-0 flex-1 flex-col gap-(--space-stack) rounded-[1.5rem] p-4 text-ink shadow-lift sm:p-6 lg:rounded-[1.75rem] lg:p-8 xl:p-10"
           >
             <SportScene tone="light" />
             <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
@@ -98,7 +95,7 @@ export function StaffShell({
                 {back && (
                   <Link
                     href={back.href}
-                    className="mb-1 inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-royal underline underline-offset-4 hover:text-blue-deep"
+                    className="mb-1 inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-forest underline underline-offset-4 hover:text-pine"
                   >
                     <ArrowLeft aria-hidden className="size-4" />
                     {back.label}

@@ -52,7 +52,7 @@ function Segmented<T extends string>({
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-sm font-medium text-muted">{label}</legend>
-      <div className="grid grid-cols-2 gap-1 rounded-full border border-line bg-mist p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-full border border-line bg-paper p-1">
         {options.map((option) => {
           const checked = option.value === value;
           return (
@@ -60,8 +60,8 @@ function Segmented<T extends string>({
               key={option.value}
               className={cn(
                 "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-center text-sm leading-tight transition-colors",
-                "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold",
-                checked ? "bg-navy font-bold text-white shadow-soft-sm" : "font-medium text-navy hover:bg-white",
+                "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral",
+                checked ? "bg-ink font-bold text-white shadow-soft-sm" : "font-medium text-ink hover:bg-white",
               )}
             >
               <input
@@ -194,7 +194,7 @@ export function LoginForm({ next, initialMode = "login" }: { next: string | null
             {(field) => (
               <div className="flex items-stretch gap-2">
                 <span
-                  className="flex min-h-13 items-center rounded-field border border-line bg-mist px-3 font-medium"
+                  className="flex min-h-13 items-center rounded-field border border-line bg-paper px-3 font-medium"
                   aria-hidden
                 >
                   {t.phonePrefix}
@@ -250,7 +250,7 @@ export function LoginForm({ next, initialMode = "login" }: { next: string | null
           <button
             type="button"
             onClick={() => setMode(mode === "signup" ? "login" : "signup")}
-            className="inline-flex min-h-11 items-center px-1 font-bold text-royal underline underline-offset-4"
+            className="inline-flex min-h-11 items-center px-1 font-bold text-forest underline underline-offset-4"
           >
             {mode === "signup" ? t.toLogin.link : t.toSignup.link}
           </button>

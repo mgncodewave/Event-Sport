@@ -1,5 +1,5 @@
 /**
- * Partners shown on the home page (S01). Empty until Sporting 241 provides names and logos: the page then shows an
+ * Partners shown on the home page (S01). Empty until the organiser provides names and logos: the page then shows an
  * invitation to become a partner instead of invented logos. To add one: put the logo in `public/partners/` (SVG or
  * WebP, 320 px wide at most) and add a line here. `alt` names the partner for screen readers.
  */

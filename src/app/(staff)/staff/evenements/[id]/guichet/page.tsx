@@ -92,7 +92,7 @@ export default async function DeskPage({ params }: PageProps<"/staff/evenements/
                 <DataTable caption={t.book.caption} columns={columns} rows={book} rowKey={(line) => line.paymentId} />
                 <p className="flex flex-wrap items-baseline justify-end gap-3">
                   <span className="text-muted">{t.book.total}</span>
-                  <span className="text-3xl font-extrabold text-navy tabular-nums">{formatFcfa(total)}</span>
+                  <span className="text-3xl font-extrabold text-ink tabular-nums">{formatFcfa(total)}</span>
                 </p>
               </div>
             )}

@@ -11,5 +11,5 @@ Pour y mettre une vraie photo :
 3. Vérifier la page sur un téléphone : la photo est chargée en priorité (`next/image`), elle ne doit pas ralentir
    l'affichage (objectif : image principale visible en moins de 2,5 s sur une connexion 3G rapide).
 
-Droit à l'image : n'utiliser que des photos dont Sporting 241 détient les droits, avec l'accord des personnes
+Droit à l'image : n'utiliser que des photos dont l'éditeur détient les droits, avec l'accord des personnes
 reconnaissables (les mineurs exigent l'accord écrit d'un parent).

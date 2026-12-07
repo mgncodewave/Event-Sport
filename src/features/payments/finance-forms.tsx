@@ -38,7 +38,7 @@ function Outcome({ result, next }: { result: FinanceResult | null; next: string 
       {result.reauth && (
         <Link
           href={`/staff/connexion?raison=second_facteur&suite=${encodeURIComponent(next)}`}
-          className="self-start text-royal underline"
+          className="self-start text-forest underline"
         >
           {t.errors.reauthLink}
         </Link>
@@ -411,7 +411,7 @@ export function SettingsForm({
 
   return (
     <form onSubmit={onSubmit} className="flex max-w-xl flex-col gap-4" noValidate>
-      {!canEdit && <p className="rounded-field bg-mist px-4 py-3">{s.readOnly}</p>}
+      {!canEdit && <p className="rounded-field bg-paper px-4 py-3">{s.readOnly}</p>}
       <FormField label={s.doubleValidation} hint={s.doubleValidationHint} required>
         {(field) => (
           <Input

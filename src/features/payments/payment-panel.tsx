@@ -270,12 +270,12 @@ export function PaymentPanel({ registrationId, amountFcfa, initial, sandbox }: P
   if (waiting && payment) {
     return (
       <div className="flex flex-col gap-4">
-        <Heading icon={<Smartphone aria-hidden className="size-6 text-royal" />}>{t.waiting.title}</Heading>
+        <Heading icon={<Smartphone aria-hidden className="size-6 text-forest" />}>{t.waiting.title}</Heading>
         {notice && <p className="text-sm text-muted">{notice}</p>}
         <p>{payment.payerMasked ? t.waiting.lead(payment.payerMasked) : t.waiting.title}</p>
         <p className="flex items-center gap-3" role="timer" aria-label={t.waiting.timer}>
           <Clock aria-hidden className="size-6 text-warning" />
-          <span className="text-4xl font-extrabold text-navy tabular-nums">{formatCountdown(secondsLeft ?? 0)}</span>
+          <span className="text-4xl font-extrabold text-ink tabular-nums">{formatCountdown(secondsLeft ?? 0)}</span>
           <span className="text-sm text-muted">{t.waiting.timer}</span>
         </p>
         <p role="status" aria-live="polite" className="text-muted">

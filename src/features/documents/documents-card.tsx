@@ -40,10 +40,10 @@ export function DocumentsCard({
     <Card className="flex flex-col gap-3" data-testid="documents-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="h-sub flex items-center gap-2">
-          <FileCheck2 aria-hidden className="size-5 text-royal" />
+          <FileCheck2 aria-hidden className="size-5 text-forest" />
           {t.card.title}
         </h2>
-        <p className="text-sm font-bold text-navy" data-testid="documents-progress">
+        <p className="text-sm font-bold text-ink" data-testid="documents-progress">
           {t.openFile(approved, slots.length)}
         </p>
       </div>

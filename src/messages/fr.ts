@@ -4,15 +4,18 @@
  */
 export const messages = {
   app: {
-    name: "Event Sport",
-    organization: "Sporting 241",
+    name: "Events Sporting",
     tagline: "Le sport au service de la jeunesse gabonaise",
     skipToContent: "Aller au contenu",
+    brandTop: "Events",
+    brandBottom: "Sporting",
+    brandSlogan: "Anticiper. Organiser. Réussir.",
+    brandBaseline: "La performance de vos événements",
   },
   home: {
-    title: "Event Sport",
+    title: "Events Sporting",
     lead: "Inscris-toi à un événement, paie en Mobile Money et reçois ton billet QR.",
-    logoAlt: "Logo de Sporting 241",
+    logoAlt: "Logo Events Sporting",
     headline: ["Ton événement.", "Ton dossard."],
     cta: "Voir les événements",
     staffArea: "Espace organisateur",
@@ -21,8 +24,14 @@ export const messages = {
       home: "Accueil",
       events: "Événements",
       how: "Comment ça marche",
+      faq: "Questions",
+      contact: "Contact",
       staff: "Espace organisateur",
+      open: "Ouvrir le menu",
+      close: "Fermer le menu",
     },
+    metaDescription:
+      "Events Sporting, la plateforme des événements sportifs à Libreville : inscription aux événements sportifs, paiement Airtel Money et Moov Money, billet QR.",
     login: "Connexion",
     cards: {
       payment: { title: "Paiement reçu", text: "Mobile Money" },
@@ -52,10 +61,105 @@ export const messages = {
     },
     partners: {
       title: "Partenaires",
-      empty: "Les partenaires de Sporting 241 seront présentés ici.",
+      empty: "Nos partenaires seront présentés ici.",
       cta: "Devenir partenaire",
-      ctaSubject: "Devenir partenaire d’Event Sport",
+      ctaSubject: "Devenir partenaire d’Events Sporting",
     },
+    cases: {
+      title: "Études de cas",
+      lead: "Des événements réels, organisés avec la plateforme. Les résultats sont publiés après chaque événement, chiffres vérifiés.",
+      current: "En cours",
+      items: [
+        {
+          name: "Weekend Cup 2026",
+          sport: "Football",
+          period: "Du 5 au 27 décembre 2026, Libreville",
+          challenge:
+            "Inscrire une centaine de joueurs, encaisser en Mobile Money, vérifier l’âge des mineurs et contrôler l’entrée sans file d’attente.",
+          solution: [
+            "Inscription en ligne et paiement Airtel Money ou Moov Money",
+            "Vérification des pièces et autorisations parentales",
+            "Billet QR et accueil qui marche même sans réseau",
+          ],
+          result: "Résultats publiés après l’événement.",
+        },
+      ],
+    },
+    reviews: {
+      title: "Avis des participants",
+      empty:
+        "Les premiers avis seront publiés après la Weekend Cup 2026, avec l’accord de leurs auteurs. Aucun avis n’est inventé.",
+      rating: (n: number) => `Note : ${n} sur 5`,
+    },
+    team: {
+      title: "L’équipe",
+    },
+    faq: {
+      title: "Questions fréquentes",
+      items: [
+        {
+          q: "Comment payer mon inscription ?",
+          a: "En Mobile Money, avec Airtel Money ou Moov Money, depuis ton téléphone. Ta place est confirmée dès que le paiement est reçu, et ton billet QR apparaît dans ton espace.",
+        },
+        {
+          q: "Mon enfant a moins de 18 ans : que faut-il faire ?",
+          a: "Vous inscrivez votre enfant depuis votre propre compte de parent. Selon l’événement, une autorisation parentale et une pièce d’identité vous sont demandées. Elles sont vérifiées par l’équipe de l’événement, puis supprimées 30 jours après.",
+        },
+        {
+          q: "Je n’ai pas reçu mon billet : que faire ?",
+          a: "Connecte-toi avec ton numéro de téléphone : ton billet QR est dans « Mes inscriptions ». Si le paiement est encore en attente, la page te le dit. Sinon, contacte-nous sur WhatsApp avec la référence de ton inscription.",
+        },
+        {
+          q: "Puis-je être remboursé ?",
+          a: "Chaque événement a sa propre politique de remboursement, affichée sur sa page avant l’inscription. Si l’organisateur annule l’événement, tu es remboursé.",
+        },
+        {
+          q: "Faut-il une connexion internet le jour de l’événement ?",
+          a: "Non. Présente ton billet QR à l’entrée, même en capture d’écran. L’application d’accueil des organisateurs fonctionne aussi sans réseau.",
+        },
+      ],
+    },
+    contact: {
+      title: "Une question\u00a0? Écris-nous",
+      lead: "Organisateur, parent ou participant : envoie ta demande, elle part directement sur notre WhatsApp.",
+      promise: (delay: string) => `Réponse ${delay}.`,
+      name: "Ton prénom",
+      topic: "Sujet",
+      topics: ["Inscription à un événement", "Organiser un événement", "Devenir partenaire", "Autre question"],
+      message: "Ton message",
+      messageHint: "Pas de mot de passe, ni de code reçu par SMS.",
+      submit: "Envoyer sur WhatsApp",
+      orCall: "Ou appelle-nous",
+      orMail: "Ou écris par e-mail",
+      whatsappText: (name: string, topic: string, message: string) =>
+        `Bonjour Events Sporting, je suis ${name}. Sujet : ${topic}. ${message}`,
+      errors: { name: "Indique ton prénom.", message: "Écris ton message (10 caractères au moins)." },
+    },
+    mobileBar: {
+      label: "Actions rapides",
+      call: "Appeler",
+      ask: "Poser une question",
+    },
+  },
+  thanks: {
+    title: "Merci, ta demande est partie",
+    metaDescription: "Confirmation de l’envoi de ta demande à Events Sporting.",
+    lead: (delay: string) => `Nous te répondons ${delay} sur WhatsApp ou par téléphone.`,
+    noWhatsapp: "WhatsApp ne s’est pas ouvert ? Appelle-nous ou écris-nous par e-mail.",
+    next: "En attendant",
+    events: "Voir les événements",
+    faq: "Lire les questions fréquentes",
+    home: "Retour à l’accueil",
+  },
+  og: {
+    alt: "Events Sporting, la plateforme de gestion d’événements sportifs à Libreville. Anticiper. Organiser. Réussir.",
+  },
+  consent: {
+    label: "Mesure d’audience",
+    text: "Nous aimerions mesurer la fréquentation du site avec Google Analytics, pour l’améliorer. Aucune publicité. Tu peux refuser sans conséquence.",
+    accept: "Accepter",
+    refuse: "Refuser",
+    more: "En savoir plus",
   },
   footer: {
     label: "Pied de page",
@@ -64,6 +168,8 @@ export const messages = {
     legal: "Informations légales",
     events: "Événements",
     how: "Comment ça marche",
+    cases: "Études de cas",
+    faq: "Questions fréquentes",
     staff: "Espace organisateur",
     legalNotice: "Mentions légales",
     privacy: "Politique de confidentialité",
@@ -73,7 +179,7 @@ export const messages = {
     title: "Événements",
     lead: "Choisis ton événement, vérifie ta catégorie et inscris-toi en quelques minutes.",
     metaDescription:
-      "Les événements sportifs de Sporting 241 à Libreville : dates, lieux, catégories, tarifs et inscription en ligne.",
+      "Les événements sportifs à Libreville sur Events Sporting : dates, lieux, catégories, tarifs et inscription en ligne.",
     filters: {
       label: "Filtrer les événements",
       toggle: (n: number) => (n > 0 ? `Plus de filtres (${n})` : "Plus de filtres : lieu, dates, âge"),
@@ -218,7 +324,7 @@ export const messages = {
         {
           title: "Éditeur du site",
           paragraphs: [
-            "Event Sport est édité par Sporting 241, Libreville (Gabon).",
+            "Events Sporting est édité à Libreville (Gabon).",
             "[Forme juridique, numéro d’immatriculation, adresse du siège et nom du responsable de la publication à compléter.]",
           ],
         },
@@ -233,7 +339,7 @@ export const messages = {
         {
           title: "Propriété intellectuelle",
           paragraphs: [
-            "Le nom Event Sport, le logo de Sporting 241 et les contenus du site appartiennent à leurs titulaires. Toute reproduction sans autorisation est interdite.",
+            "Le nom et le logo Events Sporting et les contenus du site appartiennent à leurs titulaires. Toute reproduction sans autorisation est interdite.",
           ],
         },
         {
@@ -249,7 +355,7 @@ export const messages = {
       sections: [
         {
           title: "Qui est responsable de vos données",
-          paragraphs: ["Sporting 241 est responsable du traitement des données collectées par Event Sport."],
+          paragraphs: ["L’éditeur d’Events Sporting est responsable du traitement des données collectées sur la plateforme."],
         },
         {
           title: "Données collectées",
@@ -283,7 +389,8 @@ export const messages = {
         {
           title: "Cookies",
           paragraphs: [
-            "Le site utilise uniquement les cookies nécessaires à la connexion et à la sécurité. Il n’utilise ni publicité ni suivi publicitaire.",
+            "Le site utilise les cookies nécessaires à la connexion et à la sécurité. Il n’utilise ni publicité ni suivi publicitaire.",
+            "Si tu l’acceptes dans le bandeau prévu à cet effet, le site mesure aussi sa fréquentation avec Google Analytics (pages vues, type d’appareil, pays). Sans ton accord, rien n’est chargé. Tu peux changer d’avis à tout moment en effaçant les données du site dans ton navigateur.",
           ],
         },
       ],
@@ -293,6 +400,9 @@ export const messages = {
     title: "Page introuvable",
     lead: "Cette page n’existe pas, ou vous n’y avez pas accès.",
     home: "Retour à l’accueil",
+    code: "404",
+    hint: "Hors-jeu ! Le lien est peut-être ancien ou mal recopié.",
+    links: "Pages utiles",
   },
   errors: {
     VALIDATION: "Certaines informations sont incorrectes. Vérifie les champs signalés.",
@@ -885,7 +995,7 @@ export const messages = {
     help: "Besoin d’aide ?",
     staffLink: { question: "Tu organises un événement ?", link: "Espace organisateur" },
     participantLink: { question: "Vous participez à un événement ?", link: "Connexion participant" },
-    copyright: "© Sporting 241. Tous droits réservés.",
+    copyright: "© Events Sporting. Tous droits réservés.",
     phoneLabel: "Ton numéro de téléphone",
     phoneHint: "8 chiffres. Nous t’envoyons un code par SMS.",
     phonePrefix: "+241",
@@ -943,7 +1053,7 @@ export const messages = {
     relationship: "Votre lien avec l’enfant",
     relationships: { mother: "Mère", father: "Père", legal_guardian: "Tuteur légal", other: "Autre responsable légal" },
     consent:
-      "Je suis le parent ou le tuteur légal de cet enfant et j’accepte de gérer ses inscriptions et ses données pour les événements Event Sport.",
+      "Je suis le parent ou le tuteur légal de cet enfant et j’accepte de gérer ses inscriptions et ses données pour les événements Events Sporting.",
     consentRequired: "Ce consentement est nécessaire pour ajouter l’enfant.",
     childAdded: "Enfant ajouté. Le lien sera vérifié avec un justificatif lors de l’inscription.",
     childNotMinor: "Cette personne est majeure : elle doit créer son propre compte.",
@@ -1056,13 +1166,13 @@ export const messages = {
     scheduled: (date: string) =>
       `Pour les comptes de l’équipe, le changement est appliqué après 24 heures, le ${date}. Ton ancien numéro a été prévenu.`,
     smsOld: (code: string) =>
-      `Sporting 241 - Event Sport : code ${code} pour confirmer le changement de ton numero. Si ce n'est pas toi, ignore ce message et contacte-nous.`,
+      `Events Sporting : code ${code} pour confirmer le changement de ton numero. Si ce n'est pas toi, ignore ce message et contacte-nous.`,
     smsNew: (code: string) =>
-      `Sporting 241 - Event Sport : code ${code} pour valider ton nouveau numero. Ne le communique jamais.`,
+      `Events Sporting : code ${code} pour valider ton nouveau numero. Ne le communique jamais.`,
     smsNoticeApplied:
-      "Sporting 241 - Event Sport : le numero de ton compte vient d'etre change. Si ce n'est pas toi, appelle le +241 62 97 86 04.",
+      "Events Sporting : le numero de ton compte vient d'etre change. Si ce n'est pas toi, appelle le +241 62 97 86 04.",
     smsNoticeScheduled:
-      "Sporting 241 - Event Sport : un changement de numero de ton compte est prevu dans 24 h. Si ce n'est pas toi, appelle le +241 62 97 86 04.",
+      "Events Sporting : un changement de numero de ton compte est prevu dans 24 h. Si ce n'est pas toi, appelle le +241 62 97 86 04.",
   },
   events: {
     title: "Événements",
@@ -1195,7 +1305,7 @@ export const messages = {
         },
       },
       title: "Catégories et tarifs",
-      lead: "Grille de la Weekend Cup 2026, reprise des annonces de Sporting 241 (de U7 à U23). Chaque borne est modifiable.",
+      lead: "Grille de la Weekend Cup 2026, reprise des annonces de l’organisateur (de U7 à U23). Chaque borne est modifiable.",
       useDefaults: "Pré-remplir avec la grille proposée",
       add: "Ajouter une catégorie",
       remove: (label: string) => `Retirer la catégorie ${label || "sans nom"}`,
@@ -1666,7 +1776,7 @@ export const messages = {
   },
   styleguide: {
     title: "Guide de style",
-    intro: "Composants du design system Event Sport. Page interne, non indexée.",
+    intro: "Composants du design system Events Sporting. Page interne, non indexée.",
   },
 } as const;
 

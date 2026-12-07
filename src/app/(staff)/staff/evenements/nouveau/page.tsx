@@ -20,14 +20,14 @@ export default async function NewEventPage() {
           <Card>
             <CreateEventForm />
           </Card>
-          <Card className="bg-mist/60">
+          <Card className="bg-paper/60">
             <h2 className="h-sub mb-4">{t.create.stepsTitle}</h2>
             <ol className="flex flex-col gap-4">
               {t.wizard.steps.map((label, index) => (
                 <li key={label} className="flex items-start gap-3">
                   <span
                     aria-hidden
-                    className="num-display grid size-9 shrink-0 place-items-center rounded-full bg-navy pt-0.5 text-lg text-white"
+                    className="num-display grid size-9 shrink-0 place-items-center rounded-full bg-ink pt-0.5 text-lg text-white"
                   >
                     {index + 1}
                   </span>

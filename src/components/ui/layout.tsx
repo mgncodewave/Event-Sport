@@ -14,8 +14,8 @@ export function TricolorRule({ className, onDark = false }: { className?: string
   return (
     <span aria-hidden className={cn("my-4 flex h-1.5 w-28 -skew-x-[24deg] gap-1", className)}>
       <span className="flex-1 bg-green" />
-      <span className="flex-1 bg-gold" />
-      <span className={cn("flex-1", onDark ? "bg-[#5b8def]" : "bg-royal")} />
+      <span className="flex-1 bg-coral" />
+      <span className={cn("flex-1", onDark ? "bg-lime" : "bg-forest")} />
     </span>
   );
 }
@@ -43,8 +43,8 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line bg-white/70 px-6 py-12 text-center">
-      <span aria-hidden className="hop mb-1 grid size-16 place-items-center rounded-full bg-royal-bg">
-        <Icon className="size-8 text-royal" />
+      <span aria-hidden className="hop mb-1 grid size-16 place-items-center rounded-full bg-forest-bg">
+        <Icon className="size-8 text-forest" />
       </span>
       <p className="h-sub">{title}</p>
       {description && <p className="max-w-prose text-muted">{description}</p>}
@@ -56,24 +56,24 @@ export function EmptyState({
 const bibSizes = {
   sm: {
     box: "w-28 p-2.5 rounded-lg",
-    number: "text-[4.5rem]",
-    brand: "text-sm",
+    number: "text-[3.1rem]",
+    brand: "text-[0.55rem]",
     qr: "size-5",
     rule: "w-10 h-1",
     hole: "size-1.5",
   },
   md: {
     box: "w-64 p-5 rounded-xl lg:w-72",
-    number: "text-[8.5rem] lg:text-[9.5rem]",
-    brand: "text-2xl",
+    number: "text-[5.9rem] lg:text-[6.6rem]",
+    brand: "text-base",
     qr: "size-9",
     rule: "w-20 h-1.5",
     hole: "size-2.5",
   },
   lg: {
     box: "w-72 p-6 rounded-2xl sm:w-80",
-    number: "text-[9.5rem] sm:text-[11rem]",
-    brand: "text-3xl",
+    number: "text-[6.6rem] sm:text-[7.4rem]",
+    brand: "text-lg sm:text-xl",
     qr: "size-11",
     rule: "w-24 h-2",
     hole: "size-3",
@@ -98,7 +98,7 @@ export function Bib({
     <div
       aria-hidden
       className={cn(
-        "relative flex aspect-[4/5] -rotate-3 flex-col justify-between overflow-hidden bg-white text-navy shadow-lift motion-safe:animate-[bib-in_1s_cubic-bezier(0.2,0.8,0.2,1)_0.35s_both]",
+        "relative flex aspect-[4/5] -rotate-3 flex-col justify-between overflow-hidden bg-white text-ink shadow-lift motion-safe:animate-[bib-in_1s_cubic-bezier(0.2,0.8,0.2,1)_0.35s_both]",
         sizing.box,
         className,
       )}
@@ -106,17 +106,17 @@ export function Bib({
       {["top-2 left-2", "top-2 right-2", "bottom-2 left-2", "bottom-2 right-2"].map((position) => (
         <span
           key={position}
-          className={cn("absolute rounded-full bg-navy/15 ring-2 ring-navy/10", sizing.hole, position)}
+          className={cn("absolute rounded-full bg-ink/15 ring-2 ring-ink/10", sizing.hole, position)}
         />
       ))}
       <span className={cn("mt-2 flex -skew-x-[24deg] gap-1", sizing.rule)}>
         <span className="flex-1 bg-green" />
-        <span className="flex-1 bg-gold" />
-        <span className="flex-1 bg-royal" />
+        <span className="flex-1 bg-coral" />
+        <span className="flex-1 bg-forest" />
       </span>
-      <span className={cn("num-display -ml-1 text-royal", sizing.number)}>{number}</span>
+      <span className={cn("num-display text-forest", sizing.number)}>{number}</span>
       <span className="flex items-end justify-between">
-        <span className={cn("font-display leading-none font-extrabold uppercase", sizing.brand)}>Sporting 241</span>
+        <span className={cn("font-display leading-none font-extrabold uppercase", sizing.brand)}>Events Sporting</span>
         <QrCode className={sizing.qr} strokeWidth={1.6} />
       </span>
     </div>

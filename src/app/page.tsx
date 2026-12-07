@@ -2,11 +2,14 @@ import { CheckCircle2, ClipboardCheck, QrCode, Smartphone, Trophy, Users } from 
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageEnter } from "@/components/app/page-enter";
 import { PublicFooter } from "@/components/app/public-footer";
 import { PublicHeader } from "@/components/app/public-header";
+import { CaseStudies, Contact, Faq, HomeJsonLd, Reviews, Team } from "@/components/site/home-sections";
+import { publicEnv } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { Bib, Skeleton, TricolorRule } from "@/components/ui/layout";
 import { SportScene } from "@/components/ui/sport-scene";
@@ -27,7 +30,8 @@ const stepIcons = [ClipboardCheck, Smartphone, QrCode] as const;
 const NEXT_EVENTS = 3;
 
 export const metadata: Metadata = {
-  title: { absolute: `${messages.app.name} · ${messages.app.organization}` },
+  title: { absolute: `${messages.app.name} · Événements sportifs à Libreville` },
+  description: t.metaDescription,
   alternates: { canonical: "/" },
 };
 
@@ -77,7 +81,7 @@ function HeroArt() {
         aria-hidden
         className="absolute -right-4 bottom-2 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-right-6"
       >
-        <span className="grid size-10 place-items-center rounded-full bg-cta text-navy">
+        <span className="grid size-10 place-items-center rounded-full bg-lime text-ink">
           <QrCode className="size-6" />
         </span>
         <span className="leading-tight">
@@ -125,7 +129,10 @@ async function LiveStatus() {
   if (!stats) return null;
   return (
     <p className="glass mt-6 flex items-center gap-3 px-4 py-3 text-sm text-white/90">
-      <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${stats.eventsOpen > 0 ? "bg-green" : "bg-gold"}`} />
+      <span
+        aria-hidden
+        className={`size-2.5 shrink-0 rounded-full ${stats.eventsOpen > 0 ? "bg-green" : "bg-coral"}`}
+      />
       {stats.eventsOpen > 0 ? t.live.open(stats.eventsOpen) : t.live.none}
     </p>
   );
@@ -150,7 +157,7 @@ async function Stats() {
       <ul className="grid gap-3 sm:gap-4" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
         {tiles.map(({ label, value, icon: Icon }) => (
           <li key={label} className="glass reveal flex flex-col items-center gap-1 px-2 py-4 text-center md:py-6">
-            <Icon aria-hidden className="size-5 text-gold" />
+            <Icon aria-hidden className="size-5 text-coral" />
             <span className="num-display text-5xl text-white md:text-6xl">{value}</span>
             <span className="text-sm text-white/85 md:text-base">{label}</span>
           </li>
@@ -261,17 +268,18 @@ function Partners() {
   );
 }
 
-/** S01 Accueil: hero, live figures, how it works, next events, partners (all from the database or the config). */
-export default function HomePage() {
+/** S01 Accueil: hero, live figures, how it works, next events, case studies, reviews, team, partners, FAQ, contact. */
+export default async function HomePage() {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <PageEnter className="min-h-dvh bg-royal p-2 sm:p-3">
+    <PageEnter className="min-h-dvh bg-forest p-2 sm:p-3">
       <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
         <SportScene net />
         <PublicHeader current="home" tone="clear" logoAlt={t.logoAlt} />
         <main id="contenu" className="flex-1">
           <div className="page-wide grid items-center gap-10 py-8 md:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12 lg:py-14">
             <div className="flex flex-col items-start">
-              <h1 className="h-hero text-[clamp(3.25rem,1.1rem+8.2vw,7rem)] lg:text-[clamp(3.5rem,0.5rem+5.6vw,5.75rem)]">
+              <h1 className="h-hero text-[clamp(2.5rem,1rem+6.6vw,5rem)] lg:text-[clamp(3rem,0.4rem+4.4vw,4.6rem)]">
                 {t.headline.map((line) => (
                   <span key={line} className="block">
                     {line}
@@ -283,9 +291,12 @@ export default function HomePage() {
               <Suspense fallback={<LiveStatusFallback />}>
                 <LiveStatus />
               </Suspense>
-              <Button asChild className="mt-8 w-full sm:w-auto">
-                <Link href="/evenements">{t.cta}</Link>
-              </Button>
+              {/* On a phone the same action lives in the bottom action bar, always in reach: not shown twice. */}
+              <div className="mt-8 hidden md:block">
+                <Button asChild size="lg">
+                  <Link href="/evenements">{t.cta}</Link>
+                </Button>
+              </div>
               <HeroArtCompact />
             </div>
             <div data-allow-overflow className="hidden md:block">
@@ -305,15 +316,15 @@ export default function HomePage() {
                   <li
                     key={step.title}
                     data-allow-overflow
-                    className="glass lift reveal group relative overflow-hidden p-6 hover:border-gold/60 md:after:absolute md:after:top-1/2 md:after:-right-4 md:after:z-10 md:after:w-4 md:after:border-t-2 md:after:border-dashed md:after:border-white/40 md:last:after:hidden"
+                    className="glass lift reveal group relative overflow-hidden p-6 hover:border-coral/60 md:after:absolute md:after:top-1/2 md:after:-right-4 md:after:z-10 md:after:w-4 md:after:border-t-2 md:after:border-dashed md:after:border-white/40 md:last:after:hidden"
                   >
                     <span
                       aria-hidden
-                      className="num-display absolute top-2 right-4 text-[5rem] leading-none text-transparent [-webkit-text-stroke:2px_rgb(252_171_10/0.55)] md:text-[6.5rem]"
+                      className="num-display absolute top-3 right-4 text-[4rem] leading-none text-transparent [-webkit-text-stroke:2px_rgb(184_242_59/0.45)] md:text-[5rem]"
                     >
                       {index + 1}
                     </span>
-                    <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-cta text-navy">
+                    <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-lime text-ink">
                       <Icon aria-hidden className="size-6" />
                     </span>
                     <p className="text-xl font-bold">{step.title}</p>
@@ -328,8 +339,14 @@ export default function HomePage() {
             <NextEvents />
           </Suspense>
 
+          <CaseStudies />
+          <Reviews />
+          <Team />
           <Partners />
+          <Faq />
+          <Contact />
         </main>
+        <HomeJsonLd baseUrl={publicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "")} nonce={nonce} />
         <PublicFooter tone="overlay" />
       </Stadium>
     </PageEnter>
