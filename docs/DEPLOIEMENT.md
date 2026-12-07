@@ -48,6 +48,10 @@ La liste complète et les règles de format sont dans `src/lib/env.ts` ; `.env.e
 
 `vercel.json` déclare `/api/cron/phone-changes` toutes les heures. Vercel envoie `Authorization: Bearer <CRON_SECRET>`. Sur l'offre gratuite, les tâches ne tournent qu'une fois par jour : le changement de numéro du personnel prend alors jusqu'à 48 h (D-029).
 
+Paiements (P07) : `/api/cron/reconcile` tourne toutes les 10 minutes (`*/10 * * * *`), même `Authorization: Bearer <CRON_SECRET>`. L'offre Vercel Hobby refuse cette fréquence (une fois par jour au plus) : la démonstration en ligne doit donc appeler la route autrement (branche `demo`) ; en production, passer à Vercel Pro ou appeler la route depuis la base avec `pg_cron` + `pg_net` (`select cron.schedule('reconcile','*/10 * * * *', $$select net.http_post(url:='https://<domaine>/api/cron/reconcile', headers:='{"Authorization":"Bearer <CRON_SECRET>"}'::jsonb)$$);`). Le secret des notifications du fournisseur est `PAYMENT_WEBHOOK_SECRET` (section 2).
+
+Test de charge des paiements : `scripts/load/payments.k6.js`, **uniquement contre une préproduction jamais la production** (`THIS_IS_NOT_PRODUCTION=yes`). Variables : `BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `PAYMENT_WEBHOOK_SECRET`, `EVENT_ID` et `CATEGORY_ID` d'un événement neuf, `USERS`. Relever d'abord la limite de connexions de Supabase Auth ; supprimer ensuite les comptes « Charge » créés. Le test échoue si un invariant est violé (places, reçus sans trou, un seul paiement confirmé par dossier).
+
 ## 3 ter. Développement local avec Supabase
 
 Guide pas à pas pour Windows : `docs/GUIDE_LOCAL_WINDOWS.md`. En résumé, avec Docker lancé :
