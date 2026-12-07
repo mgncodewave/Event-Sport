@@ -1,0 +1,13 @@
+# Netlify deployment of Events Sporting (D-083): free plan, commercial use allowed, Next.js runtime (OpenNext adapter,
+# added by Netlify itself). Secrets are NEVER written here: they live in the Netlify UI (Site configuration,
+# Environment variables). The demo runs with APP_ENV=staging and the mock providers (no real payment, SMS or e-mail).
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[functions]
+  directory = "netlify/functions"
