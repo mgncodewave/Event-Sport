@@ -22,8 +22,7 @@ export type TicketPublicKeys = ReadonlyMap<string, Uint8Array>;
 export type TicketRefusal = "malformed" | "unsupported_version" | "unknown_kid" | "bad_signature";
 
 export type TicketVerification =
-  | { ok: true; ticketId: string; sessionId: string; kid: string }
-  | { ok: false; reason: TicketRefusal };
+  { ok: true; ticketId: string; sessionId: string; kid: string } | { ok: false; reason: TicketRefusal };
 
 export function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -67,7 +66,12 @@ export function publicKeyOf(privateKey: Uint8Array): Uint8Array {
 }
 
 /** Signs the ticket. `privateKey` is the 32-byte seed. Server only: the caller reads it from a secret, never from the browser. */
-export function signTicketToken(input: { ticketId: string; sessionId: string; kid: string; privateKey: Uint8Array }): string {
+export function signTicketToken(input: {
+  ticketId: string;
+  sessionId: string;
+  kid: string;
+  privateKey: Uint8Array;
+}): string {
   if (!KID_PATTERN.test(input.kid)) throw new Error("ticket: invalid kid");
   if (input.privateKey.length !== 32) throw new Error("ticket: the private key must be 32 bytes");
   const head = [
@@ -86,7 +90,8 @@ export function verifyTicketToken(token: string, keys: TicketPublicKeys): Ticket
   const parts = token.split(".");
   if (parts.length !== 5) return { ok: false, reason: "malformed" };
   const [version, ticketPart, sessionPart, kid, signaturePart] = parts as [string, string, string, string, string];
-  if (version !== TICKET_VERSION) return { ok: false, reason: /^v\d+$/.test(version) ? "unsupported_version" : "malformed" };
+  if (version !== TICKET_VERSION)
+    return { ok: false, reason: /^v\d+$/.test(version) ? "unsupported_version" : "malformed" };
   const ticketBytes = fromBase64Url(ticketPart);
   const sessionBytes = fromBase64Url(sessionPart);
   const signature = fromBase64Url(signaturePart);
@@ -112,7 +117,10 @@ export function verifyTicketToken(token: string, keys: TicketPublicKeys): Ticket
  */
 export function parsePublicKeys(list: string): Map<string, Uint8Array> {
   const keys = new Map<string, Uint8Array>();
-  for (const entry of list.split(",").map((e) => e.trim()).filter(Boolean)) {
+  for (const entry of list
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean)) {
     const [kid, encoded, ...rest] = entry.split(":");
     const bytes = encoded === undefined ? null : fromBase64Url(encoded);
     if (rest.length > 0 || !kid || !KID_PATTERN.test(kid) || !bytes || bytes.length !== 32) {

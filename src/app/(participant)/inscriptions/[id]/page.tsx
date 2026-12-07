@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { PageShell } from "@/components/app/page-shell";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DocumentsCard } from "@/features/documents/documents-card";
 import { FileBody, Recap } from "@/features/registrations/file-view";
@@ -87,6 +89,11 @@ export default async function RegistrationPage({ params }: PageProps<"/inscripti
                 receiptNumber,
               }}
             />
+            {file.effectiveStatus === "validated" && (
+              <Button asChild size="lg" className="self-start">
+                <Link href={`/inscriptions/${file.id}/billet`}>{messages.registration.list.ticket}</Link>
+              </Button>
+            )}
             {documentsOpen && (
               <DocumentsCard
                 registrationId={file.id}

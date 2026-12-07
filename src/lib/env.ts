@@ -100,7 +100,9 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
     throw new EnvError(["PAYMENT_WEBHOOK_SECRET: required in production (its own secret, 32 characters at least)"]);
   }
   if (data.APP_ENV === "production" && !data.TICKET_SIGNING_KEY) {
-    throw new EnvError(["TICKET_SIGNING_KEY: required in production (npm run tickets:keys, then keep it in the secret vault)"]);
+    throw new EnvError([
+      "TICKET_SIGNING_KEY: required in production (npm run tickets:keys, then keep it in the secret vault)",
+    ]);
   }
   return data;
 }

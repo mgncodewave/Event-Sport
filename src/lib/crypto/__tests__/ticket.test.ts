@@ -35,7 +35,9 @@ describe("signed ticket tokens (T22)", () => {
   });
 
   it("is deterministic and holds no personal data: five parts, opaque identifiers only", () => {
-    expect(signTicketToken({ ticketId: TICKET, sessionId: SESSION, kid: "k1", privateKey: one.privateKey })).toBe(token);
+    expect(signTicketToken({ ticketId: TICKET, sessionId: SESSION, kid: "k1", privateKey: one.privateKey })).toBe(
+      token,
+    );
     const parts = token.split(".");
     expect(parts).toHaveLength(5);
     expect(parts[0]).toBe("v1");
@@ -62,7 +64,10 @@ describe("signed ticket tokens (T22)", () => {
     const signature = fromBase64Url(parts[4]!)!;
     signature[10] = signature[10]! ^ 1;
     parts[4] = toBase64Url(signature);
-    expect(verifyTicketToken(parts.join("."), keysOf(["k1", one.publicKey]))).toEqual({ ok: false, reason: "bad_signature" });
+    expect(verifyTicketToken(parts.join("."), keysOf(["k1", one.publicKey]))).toEqual({
+      ok: false,
+      reason: "bad_signature",
+    });
   });
 
   it("refuses an unknown kid", () => {
@@ -113,13 +118,21 @@ describe("signed ticket tokens (T22)", () => {
 
   it("matches a standard Ed25519 verification of the signed text", () => {
     const [v, t, s, kid, sig] = token.split(".") as [string, string, string, string, string];
-    expect(ed25519.verify(fromBase64Url(sig)!, new TextEncoder().encode(`${v}.${t}.${s}.${kid}`), one.publicKey)).toBe(true);
+    expect(ed25519.verify(fromBase64Url(sig)!, new TextEncoder().encode(`${v}.${t}.${s}.${kid}`), one.publicKey)).toBe(
+      true,
+    );
   });
 
   it("rejects an invalid key or identifier at signing time", () => {
-    expect(() => signTicketToken({ ticketId: "not-a-uuid", sessionId: SESSION, kid: "k1", privateKey: one.privateKey })).toThrow();
-    expect(() => signTicketToken({ ticketId: TICKET, sessionId: SESSION, kid: "a.b", privateKey: one.privateKey })).toThrow();
-    expect(() => signTicketToken({ ticketId: TICKET, sessionId: SESSION, kid: "k1", privateKey: new Uint8Array(31) })).toThrow();
+    expect(() =>
+      signTicketToken({ ticketId: "not-a-uuid", sessionId: SESSION, kid: "k1", privateKey: one.privateKey }),
+    ).toThrow();
+    expect(() =>
+      signTicketToken({ ticketId: TICKET, sessionId: SESSION, kid: "a.b", privateKey: one.privateKey }),
+    ).toThrow();
+    expect(() =>
+      signTicketToken({ ticketId: TICKET, sessionId: SESSION, kid: "k1", privateKey: new Uint8Array(31) }),
+    ).toThrow();
   });
 });
 

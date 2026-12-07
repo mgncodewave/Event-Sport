@@ -313,6 +313,40 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      tickets: {
+        Row: {
+          id: string;
+          registration_id: string;
+          event_id: string;
+          session_id: string;
+          participant_id: string;
+          status: Database["public"]["Enums"]["ticket_status"];
+          token_hash: string | null;
+          issued_at: Timestamp;
+          activated_at: Timestamp | null;
+          used_at: Timestamp | null;
+          revoked_at: Timestamp | null;
+          created_at: Timestamp;
+          updated_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      ticket_revocations: {
+        Row: {
+          id: string;
+          ticket_id: string;
+          reason: Database["public"]["Enums"]["ticket_revocation_reason"];
+          note: string | null;
+          revoked_by: string | null;
+          replaced_by: string | null;
+          at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       refund_requests: {
         Row: {
           id: string;
@@ -816,6 +850,29 @@ export interface Database {
         Args: { p_refund_id: string };
         Returns: { ok: boolean; code: string; status: Database["public"]["Enums"]["refund_status"] | null }[];
       };
+      reissue_ticket: {
+        Args: { p_registration_id: string };
+        Returns: { ok: boolean; code: string; ticket_id: string | null }[];
+      };
+      revoke_ticket: {
+        Args: {
+          p_ticket_id: string;
+          p_reason: Database["public"]["Enums"]["ticket_revocation_reason"];
+          p_note: string;
+        };
+        Returns: { ok: boolean; code: string }[];
+      };
+      record_ticket_token: { Args: { p_ticket_id: string; p_token_hash: string }; Returns: undefined };
+      ticket_check: {
+        Args: { p_ticket_id: string; p_session_id: string };
+        Returns: {
+          found: boolean;
+          status: Database["public"]["Enums"]["ticket_status"] | null;
+          session_matches: boolean | null;
+          event_id: string | null;
+          registration_status: Database["public"]["Enums"]["registration_status"] | null;
+        }[];
+      };
       reject_refund: { Args: { p_refund_id: string; p_note: string }; Returns: { ok: boolean; code: string }[] };
       mark_refunded: {
         Args: { p_refund_id: string; p_reference: string };
@@ -846,6 +903,8 @@ export interface Database {
       guardian_link_status: "pending_verification" | "verified" | "rejected" | "revoked";
       payment_status: "pending" | "confirmed" | "failed" | "expired" | "mismatch";
       payment_mode: "mobile_money" | "cash" | "free";
+      ticket_status: "pending" | "active" | "used" | "revoked";
+      ticket_revocation_reason: "reissued" | "refunded" | "cancelled" | "fraud" | "correction";
       refund_status: "requested" | "awaiting_second" | "approved" | "rejected" | "refunded";
       refund_reason:
         | "late_no_seat"

@@ -11,6 +11,7 @@
 import { randomBytes } from "node:crypto";
 import { formatPublicKeys, isValidKid, publicKeyOf, toBase64Url } from "../src/lib/crypto/ticket";
 
+const out = (line: string) => process.stdout.write(`${line}\n`);
 const kid = process.argv[2] ?? "k1";
 if (!isValidKid(kid)) {
   console.error('The key identifier is 1 to 16 letters, digits, "-" or "_".');
@@ -19,8 +20,8 @@ if (!isValidKid(kid)) {
 const privateKey = new Uint8Array(randomBytes(32));
 const publicKey = publicKeyOf(privateKey);
 
-console.log(`# Key "${kid}" generated ${new Date().toISOString()}. Keep the private line secret.`);
-console.log(`TICKET_KEY_ID=${kid}`);
-console.log(`TICKET_SIGNING_KEY=${toBase64Url(privateKey)}`);
-console.log(`# Add this to TICKET_PUBLIC_KEYS (comma-separated; during a rotation the old key stays listed):`);
-console.log(`TICKET_PUBLIC_KEYS=${formatPublicKeys(new Map([[kid, publicKey]]))}`);
+out(`# Key "${kid}" generated ${new Date().toISOString()}. Keep the private line secret.`);
+out(`TICKET_KEY_ID=${kid}`);
+out(`TICKET_SIGNING_KEY=${toBase64Url(privateKey)}`);
+out(`# Add this to TICKET_PUBLIC_KEYS (comma-separated; during a rotation the old key stays listed):`);
+out(`TICKET_PUBLIC_KEYS=${formatPublicKeys(new Map([[kid, publicKey]]))}`);
