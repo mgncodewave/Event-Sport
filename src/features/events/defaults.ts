@@ -1,7 +1,7 @@
 import type { DocumentType } from "./status";
 
 /**
- * Age grid of the Weekend Cup 2026 (U7 to U23), as Sporting 241 announces it: "U7 à U9" means children aged 7 to 9
+ * Age grid of the Weekend Cup 2026 (U7 to U23), as the organiser announces it: "U7 à U9" means children aged 7 to 9
  * inclusive, not "under 9" (D-073). Annexe B of the Cahier des charges proposed the same labels one year lower;
  * the organiser's own wording wins. Every bound is editable per event. Ages are those at the reference date (RG-01).
  */
