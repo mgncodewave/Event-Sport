@@ -54,7 +54,11 @@ export function checkSession(
   nowSeconds: number,
 ): SessionVerdict {
   if (nowSeconds - authenticatedAt > rule.maxAgeSeconds) return { ok: false, reason: "expired" };
-  if (rule.idleSeconds !== null && lastActivityAt !== null && nowSeconds - lastActivityAt > rule.idleSeconds) {
+  // Signing in IS activity: an activity stamp older than the authentication (left over from a previous session)
+  // must not end the new session. Without this, a staff member who came back after the idle delay was signed out
+  // right after entering the TOTP code and had to type it a second time.
+  const lastSeen = lastActivityAt === null ? null : Math.max(lastActivityAt, authenticatedAt);
+  if (rule.idleSeconds !== null && lastSeen !== null && nowSeconds - lastSeen > rule.idleSeconds) {
     return { ok: false, reason: "idle" };
   }
   return { ok: true };
