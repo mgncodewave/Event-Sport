@@ -36,7 +36,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
   return (
     <PageShell title={t.title} width="page">
       {welcome && (
-        <p role="status" className="rounded-field bg-royal-bg px-4 py-3 text-royal">
+        <p role="status" className="rounded-field bg-forest-bg px-4 py-3 text-forest">
           {t.welcome}
         </p>
       )}
@@ -49,13 +49,13 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
             <p className="mb-5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
               <span>
                 {t.phone} :{" "}
-                <strong className="text-navy">
+                <strong className="text-ink">
                   {profile.phone && isE164(profile.phone) ? formatGabon(profile.phone) : "—"}
                 </strong>
               </span>
               <Link
                 href="/profil/telephone"
-                className="inline-flex min-h-11 items-center font-medium text-royal underline"
+                className="inline-flex min-h-11 items-center font-medium text-forest underline"
               >
                 {t.changePhone}
               </Link>

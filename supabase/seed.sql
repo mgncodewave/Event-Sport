@@ -3,7 +3,7 @@
 -- Idempotent: safe to run twice.
 
 insert into public.organizations (id, name, slug)
-values ('00000000-0000-4000-8000-000000000241', 'Exemple : Sporting 241', 'exemple-sporting-241')
+values ('00000000-0000-4000-8000-000000000241', 'Exemple : Organisation Events Sporting', 'exemple-events-sporting')
 on conflict (id) do nothing;
 
 -- Event 1: open. Event 2: full (every category has quota 0 until registrations exist in P05).

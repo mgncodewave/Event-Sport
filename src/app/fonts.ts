@@ -1,28 +1,23 @@
 import localFont from "next/font/local";
 
 /**
- * Poppins, self-hosted (no external font service), latin subset already applied to the files.
- * Weights: Regular 400, Medium 500, Bold 700 (+ Bold Italic for hero and section titles, doc 03 §3.2).
+ * Charte Events Sporting (D-094): Sora Bold for titles and figures, Inter for everything you read or tap.
+ * Self-hosted (no external font service), latin subset, three files in all (budget of CLAUDE.md rule 6).
+ * Inter SemiBold serves the 500 to 700 range and Sora Bold the 600 to 800 range, so no weight is ever synthesised.
  */
-export const poppins = localFont({
+export const inter = localFont({
   src: [
-    { path: "./fonts/Poppins-Regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/Poppins-Medium.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/Poppins-Bold.woff2", weight: "700", style: "normal" },
-    { path: "./fonts/Poppins-BoldItalic.woff2", weight: "700", style: "italic" },
+    { path: "./fonts/Inter-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Inter-SemiBold.woff2", weight: "500 700", style: "normal" },
   ],
-  variable: "--font-poppins",
+  variable: "--font-inter",
   display: "swap",
-  fallback: ["system-ui", "Arial", "sans-serif"],
+  fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
 });
 
-/**
- * Big Shoulders Display ExtraBold (SIL OFL), self-hosted, latin subset (covers all French accents).
- * Display face only: hero and section titles, event dates, ticket numbers. Body text stays Poppins (doc 03).
- */
-export const bigShoulders = localFont({
-  src: [{ path: "./fonts/BigShouldersDisplay-ExtraBold.woff2", weight: "800", style: "normal" }],
-  variable: "--font-big-shoulders",
+export const sora = localFont({
+  src: [{ path: "./fonts/Sora-Bold.woff2", weight: "600 800", style: "normal" }],
+  variable: "--font-sora",
   display: "swap",
-  fallback: ["Arial Narrow", "Impact", "sans-serif"],
+  fallback: ["system-ui", "Arial", "sans-serif"],
 });

@@ -1,43 +1,45 @@
 @import "tailwindcss";
 
 /*
- * Event Sport design tokens (doc 03 §3, charte v1.0) and the "piste" visual system (D-052).
- * Contrasts: navy 19:1, green 4.6:1, royal 9:1, red 6.5:1 on white; CTA yellow carries navy text (12:1).
- * Gold is decorative only (never text on white). On the dark stadium surfaces, text is white or white at 80 %.
+ * Events Sporting design tokens (planche de marque, D-094). Brand colours: vert nuit #0B1714, vert lime #B8F23B,
+ * corail #FF704D, blanc cassé #F7F8F4. Contrasts on white: ink 18:1, forest 7:1, green-ink 7.4:1, danger 6.5:1.
+ * Lime and coral are NEVER text on a light surface (1.3:1 and 2.7:1): lime is a surface that carries ink text (14:1),
+ * coral is decorative (and text only on ink, 6.6:1). On the dark surfaces, text is white, white at 80 %, or lime.
  */
 @theme {
-  --color-navy: #000c30;
-  --color-navy-2: #0a1741;
-  --color-night: #00061c;
-  --color-blue-deep: #193fa2;
-  --color-royal: #003a9b;
-  --color-royal-bg: #e7eefb;
-  --color-green: #00873a;
-  --color-green-bg: #e8f5ec;
-  --color-green-ink: #006b2e; /* text on green-bg: 6:1 (green itself is only 4.1:1 there) */
-  --color-gold: #fcab0a;
-  --color-cta: #ffc72c;
-  --color-cta-hover: #ffd152;
-  --color-mist: #f2f5fb;
-  --color-line: #d5dceb;
-  --color-muted: #545c6b;
+  --color-ink: #0b1714;
+  --color-ink-2: #13241f;
+  --color-night: #050d0b;
+  --color-pine: #1b3a2e;
+  --color-forest: #1d6b3a;
+  --color-forest-bg: #eef9dc;
+  --color-green: #1e7d3e;
+  --color-green-bg: #e9f6e3;
+  --color-green-ink: #155c2c;
+  --color-coral: #ff704d;
+  --color-lime: #b8f23b;
+  --color-lime-hover: #c9f86a;
+  --color-paper: #f7f8f4;
+  --color-line: #dde3d8;
+  --color-muted: #4f5a55;
   --color-danger: #b42318;
   --color-danger-bg: #fdecec;
-  --color-warning: #8a5a00;
-  --color-warning-bg: #fff6dd;
-  --color-neutral-bg: #eceff5;
+  --color-warning: #8a4b00;
+  --color-warning-bg: #fff3e8;
+  --color-neutral-bg: #eef0ec;
 
-  --font-sans: var(--font-poppins), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  /* Display face: stadium signage / race-bib numerals. Condensed, so sizes below are larger than with Poppins. */
-  --font-display: var(--font-big-shoulders), "Arial Narrow", Impact, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Display face: Sora Bold, wide. Titles are set in capitals and a little tighter than body text. */
+  --font-display: var(--font-sora), system-ui, Arial, sans-serif;
 
   --radius-card: 1.5rem; /* cards and panels, 24 px */
   --radius-field: 0.875rem; /* inputs, tiles, notices, 14 px */
   --radius-pill: 999px;
 
-  --shadow-soft: 0 8px 24px rgb(0 12 48 / 0.12);
-  --shadow-soft-sm: 0 2px 8px rgb(0 12 48 / 0.08);
-  --shadow-lift: 0 22px 44px -18px rgb(0 12 48 / 0.5);
+  --shadow-soft: 0 8px 24px rgb(11 23 20 / 0.1);
+  --shadow-soft-sm: 0 2px 8px rgb(11 23 20 / 0.07);
+  --shadow-lift: 0 22px 44px -18px rgb(11 23 20 / 0.45);
+  --shadow-glow: 0 0 0 1px rgb(184 242 59 / 0.35), 0 10px 30px -10px rgb(184 242 59 / 0.55);
 
   /* Spring: overshoots a little, then settles. Used on transform only (press, lift, elastic edges). */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -93,17 +95,20 @@
       scroll-behavior: smooth;
     }
   }
-  /* Royal blue is the frame of every page: it is what shows behind the page while it stretches at its edges. */
+  /* Forest green is the frame of every page (the former royal-blue border, in the brand colours, D-094). */
   body {
-    @apply bg-royal font-sans text-base leading-relaxed text-navy antialiased;
+    @apply bg-forest font-sans text-base leading-relaxed text-ink antialiased;
   }
+  /* Focus: a lime ring with an ink core, visible on light and on dark surfaces alike (3:1 at least on both). */
   :focus-visible {
-    outline: 3px solid var(--color-gold);
+    outline: 3px solid var(--color-lime);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-ink);
   }
-  /* Gold focus ring is invisible on white CTA-yellow buttons: use navy there. */
-  .focus-navy:focus-visible {
-    outline-color: var(--color-navy);
+  /* On lime buttons the lime ring disappears: ink ring there. */
+  .focus-ink:focus-visible {
+    outline-color: var(--color-ink);
+    box-shadow: 0 0 0 2px var(--color-lime);
   }
 }
 
@@ -127,25 +132,31 @@
   }
 
   /* Titles. Display face in capitals for page and section titles; Poppins stays for everything you read or tap. */
+  /* Sora is wide: sizes are smaller than with the former condensed face, and long words may break (hyphens). */
   .h-hero {
-    @apply font-display font-extrabold text-balance uppercase;
-    font-size: clamp(3.5rem, 1.6rem + 9.5vw, 8.5rem);
-    line-height: 0.96;
-    letter-spacing: 0.005em;
+    @apply font-display font-bold text-balance uppercase;
+    font-size: clamp(2.1rem, 1.2rem + 5.2vw, 5.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .h-section {
-    @apply font-display font-extrabold text-balance uppercase;
-    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);
-    line-height: 1.06;
-    letter-spacing: 0.005em;
+    @apply font-display font-bold text-balance uppercase;
+    font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .h-sub {
     @apply text-lg leading-snug font-bold md:text-[22px];
   }
   /* Big numerals (days, ticket numbers). Tabular so columns of numbers line up. */
   .num-display {
-    @apply font-display font-extrabold tabular-nums;
-    line-height: 0.85;
+    @apply font-display font-bold tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
   }
 
   /*
@@ -160,11 +171,11 @@
     overflow: clip;
     color: #fff;
     background:
-      radial-gradient(110% 85% at 90% -20%, rgb(25 63 162 / 0.95), transparent 62%),
-      radial-gradient(75% 60% at -8% 112%, rgb(0 135 58 / 0.42), transparent 62%),
-      linear-gradient(172deg, var(--color-navy-2) 0%, var(--color-navy) 62%, var(--color-night) 100%);
+      radial-gradient(110% 85% at 90% -20%, rgb(29 107 58 / 0.75), transparent 62%),
+      radial-gradient(75% 60% at -8% 112%, rgb(184 242 59 / 0.16), transparent 62%),
+      linear-gradient(172deg, var(--color-ink-2) 0%, var(--color-ink) 62%, var(--color-night) 100%);
   }
-  /* Two slow halos drifting in opposite directions: warm gold top right, royal blue bottom left. */
+  /* Two slow halos drifting in opposite directions: coral top right, lime bottom left (brand board). */
   .stadium::before,
   .stadium::after {
     content: "";
@@ -178,7 +189,7 @@
     right: -12vmax;
     width: 60vmax;
     height: 60vmax;
-    background: radial-gradient(closest-side, rgb(252 171 10 / 0.3), transparent);
+    background: radial-gradient(closest-side, rgb(255 112 77 / 0.22), transparent);
     animation: halo-drift 22s ease-in-out infinite alternate;
   }
   .stadium::after {
@@ -186,7 +197,7 @@
     left: -18vmax;
     width: 66vmax;
     height: 66vmax;
-    background: radial-gradient(closest-side, rgb(47 99 224 / 0.42), transparent);
+    background: radial-gradient(closest-side, rgb(184 242 59 / 0.2), transparent);
     animation: halo-drift 28s ease-in-out infinite alternate-reverse;
   }
   .stadium-lanes {
@@ -253,7 +264,7 @@
   /* Event ticket: a punched ticket. The wrapper carries the shadow (a mask would clip it). */
   .ticket-wrap {
     --stub: 5.75rem;
-    filter: drop-shadow(0 1px 1px rgb(0 12 48 / 0.08)) drop-shadow(0 8px 14px rgb(0 12 48 / 0.08));
+    filter: drop-shadow(0 1px 1px rgb(11 23 20 / 0.08)) drop-shadow(0 8px 14px rgb(11 23 20 / 0.08));
   }
   @media (min-width: 480px) {
     .ticket-wrap {
@@ -298,10 +309,10 @@
 
   /* Work surfaces: pale paper with a faint lane pattern, static. */
   .paper {
-    background-color: var(--color-mist);
+    background-color: var(--color-paper);
     background-image:
-      radial-gradient(70% 38rem at 50% -8rem, rgb(0 58 155 / 0.07), transparent),
-      repeating-linear-gradient(180deg, transparent 0 3.9rem, rgb(0 58 155 / 0.035) 3.9rem 4rem);
+      radial-gradient(70% 38rem at 50% -8rem, rgb(29 107 58 / 0.07), transparent),
+      repeating-linear-gradient(180deg, transparent 0 3.9rem, rgb(29 107 58 / 0.035) 3.9rem 4rem);
   }
 }
 
@@ -405,14 +416,14 @@
   opacity: 0.5;
   --sp-line: #fff;
   --sp-blue: #5b8def;
-  --sp-ball: var(--color-cta);
-  --sp-gold: var(--color-gold);
+  --sp-ball: var(--color-lime);
+  --sp-gold: var(--color-coral);
 }
 /* On pale paper: navy, blue and gold lines, very faint, so that the page stays easy to read. */
 .sport-scene-light {
   opacity: 0.2;
-  --sp-line: var(--color-navy-2);
-  --sp-blue: var(--color-royal);
+  --sp-line: var(--color-ink-2);
+  --sp-blue: var(--color-forest);
   --sp-ball: var(--color-warning);
   --sp-gold: var(--color-green);
 }
@@ -726,5 +737,152 @@
   /* Streaks would freeze mid-way: hide them, keep the static lane lines. */
   .stadium-lane::after {
     display: none;
+  }
+}
+
+/*
+ * Micro-interactions Events Sporting (D-096). Transform, opacity and filter only; all under 400 ms (Doherty
+ * threshold) and switched off with "reduce motion" (the end state is shown at once).
+ */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+/* Tap pulse: a lime ring leaves the button when it is pressed, so the tap is seen as taken (TapPulse adds the class). */
+@keyframes tap-pulse {
+  from {
+    box-shadow: 0 0 0 0 rgb(184 242 59 / 0.6);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgb(184 242 59 / 0);
+  }
+}
+@keyframes tap-pulse-dark {
+  from {
+    box-shadow: 0 0 0 0 rgb(11 23 20 / 0.35);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgb(11 23 20 / 0);
+  }
+}
+/* Icon change: a short cross-fade with a touch of blur instead of a hard swap. */
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.6) rotate(-45deg);
+  }
+}
+/* Panels that grow out of their button (menu, cards) instead of appearing as a new screen. */
+@keyframes sheet-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+}
+/* Image reveal: a mask opens from the bottom instead of the picture popping in. */
+@keyframes mask-reveal {
+  from {
+    clip-path: inset(100% 0 0 0 round var(--radius-card));
+    transform: scale(1.06);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius-card));
+    transform: scale(1);
+  }
+}
+/* End of a list: the last items squash a little and spring back, so you feel there is nothing after. */
+@keyframes list-end-bounce {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-10px) scaleY(1.02);
+  }
+  70% {
+    transform: translateY(3px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+  .overlay-blur {
+    background: rgb(5 13 11 / 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-pulsing {
+      animation: tap-pulse 420ms ease-out;
+    }
+    .bg-white .is-pulsing,
+    .bg-paper .is-pulsing {
+      animation-name: tap-pulse-dark;
+    }
+    .icon-in {
+      animation: icon-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .sheet-grow[data-state="open"] {
+      animation: sheet-grow 260ms var(--ease-spring) both;
+    }
+    .overlay-blur[data-state="open"] {
+      animation: overlay-in 220ms ease-out both;
+    }
+    .mask-reveal {
+      animation: mask-reveal 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    @supports (animation-timeline: view()) {
+      .mask-reveal {
+        animation: mask-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+    }
+    .list-end-bounce {
+      animation: list-end-bounce 380ms var(--ease-spring);
+    }
+  }
+
+  /* Cards that expand in place (FAQ, case studies): the height animates where the browser can (interpolate-size). */
+  .expand {
+    interpolate-size: allow-keywords;
+  }
+  .expand::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      content-visibility 300ms allow-discrete;
+  }
+  .expand[open]::details-content {
+    block-size: auto;
+  }
+  .expand summary {
+    list-style: none;
+  }
+  .expand summary::-webkit-details-marker {
+    display: none;
+  }
+  .expand .expand-icon {
+    transition: transform 300ms var(--ease-spring);
+  }
+  .expand[open] .expand-icon {
+    transform: rotate(45deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .expand::details-content,
+    .expand .expand-icon {
+      transition: none;
+    }
   }
 }

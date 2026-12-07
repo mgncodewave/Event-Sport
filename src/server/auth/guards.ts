@@ -1,6 +1,14 @@
 import "server-only";
+import { cookies } from "next/headers";
+import { ACTIVITY_COOKIE, readActivity } from "@/lib/activity-cookie";
 import { AppError } from "@/lib/errors";
-import { checkSession, isRecentAuthentication, strictestRule, type AppRole } from "@/lib/session-policy";
+import {
+  checkSession,
+  effectiveLastActivity,
+  isRecentAuthentication,
+  strictestRule,
+  type AppRole,
+} from "@/lib/session-policy";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { authenticatedAt, isAal2, type VerifiedClaims } from "./claims";
 
@@ -37,7 +45,17 @@ export async function getAuthContext(): Promise<AuthContext | null> {
     eventId: g.event_id,
   }));
   const rule = strictestRule(roles.map((g) => g.role));
-  if (!checkSession(rule, at, null, Math.floor(Date.now() / 1000)).ok) return null;
+  const now = Math.floor(Date.now() / 1000);
+  // Staff roles also have an inactivity limit (15 or 30 min). The proxy renews the signed cookie on the staff console;
+  // every other route reads it here, so that a forgotten workstation does not stay usable on the document routes (X1-05).
+  let lastActivity: number | null = null;
+  if (rule.idleSeconds !== null) {
+    const secret = process.env.SESSION_ACTIVITY_SECRET;
+    if (!secret) return null; // no way to check: closed, as the proxy does
+    const cookie = (await cookies()).get(ACTIVITY_COOKIE)?.value;
+    lastActivity = effectiveLastActivity(rule, await readActivity(secret, cookie), at);
+  }
+  if (!checkSession(rule, at, lastActivity, now).ok) return null;
 
   return { userId: claims.sub, aal2: isAal2(claims), authenticatedAt: at, roles, supabase };
 }

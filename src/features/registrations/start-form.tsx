@@ -50,9 +50,9 @@ export function StartForm({ eventId, options }: { eventId: string; options: Star
         <fieldset key={option.participantId} className="min-w-0">
           <legend className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
             {option.isMinor ? (
-              <Baby aria-hidden className="size-5 text-royal" />
+              <Baby aria-hidden className="size-5 text-forest" />
             ) : (
-              <UserRound aria-hidden className="size-5 text-royal" />
+              <UserRound aria-hidden className="size-5 text-forest" />
             )}
             <span>
               {option.firstName} {option.lastName}
@@ -91,7 +91,7 @@ export function StartForm({ eventId, options }: { eventId: string; options: Star
                 return (
                   <label
                     key={category.id}
-                    className="flex min-h-14 cursor-pointer items-center gap-3 rounded-field border border-line bg-white px-4 py-3 has-checked:border-royal has-checked:bg-royal-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-royal has-disabled:cursor-not-allowed has-disabled:bg-mist has-disabled:text-muted"
+                    className="flex min-h-14 cursor-pointer items-center gap-3 rounded-field border border-line bg-white px-4 py-3 has-checked:border-forest has-checked:bg-forest-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest has-disabled:cursor-not-allowed has-disabled:bg-paper has-disabled:text-muted"
                   >
                     <input
                       type="radio"
@@ -101,7 +101,7 @@ export function StartForm({ eventId, options }: { eventId: string; options: Star
                       onChange={() => setChoice(value)}
                       disabled={blocked}
                       required
-                      className="size-6 shrink-0 accent-royal"
+                      className="size-6 shrink-0 accent-forest"
                     />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-medium break-words">{category.label}</span>
@@ -112,7 +112,7 @@ export function StartForm({ eventId, options }: { eventId: string; options: Star
                       </span>
                     </span>
                     {blocked && (
-                      <span className="shrink-0 rounded-full bg-neutral-bg px-2.5 py-0.5 text-xs font-bold text-navy">
+                      <span className="shrink-0 rounded-full bg-neutral-bg px-2.5 py-0.5 text-xs font-bold text-ink">
                         {!open ? t.closed : t.full}
                       </span>
                     )}

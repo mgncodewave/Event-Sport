@@ -14,6 +14,11 @@ export const publicEnvSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20),
+  /** Google Analytics 4 measurement ID ("G-XXXXXXX"), optional: without it, no analytics code exists on the page. */
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: z
+    .string()
+    .regex(/^G-[A-Z0-9]{4,16}$/, "format G-XXXXXXX")
+    .optional(),
 });
 
 export const serverEnvSchema = z.object({
@@ -37,6 +42,10 @@ export const serverEnvSchema = z.object({
   SEND_SMS_HOOK_SECRET: z.string().regex(/^v1,whsec_[A-Za-z0-9+/=]{24,}$/, "format v1,whsec_<base64>"),
   /** Signs the staff activity cookie used for inactivity timeouts (doc 09 §6.3). */
   SESSION_ACTIVITY_SECRET: z.string().min(32),
+  /** Signs the 5-minute links to open a document (P06). Optional off production: a key is then derived from the one above. */
+  DOCUMENT_LINK_SECRET: z.string().min(32).optional(),
+  /** Signs the notifications of the payment provider (HMAC). Optional off production: a key is then derived from SESSION_ACTIVITY_SECRET. */
+  PAYMENT_WEBHOOK_SECRET: z.string().min(32).optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -59,6 +68,7 @@ export function parsePublicEnv(source: Record<string, string | undefined>): Publ
     NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: source.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_GA_MEASUREMENT_ID: source.NEXT_PUBLIC_GA_MEASUREMENT_ID || undefined,
   });
   if (!result.success) throw new EnvError(format(result.error));
   return result.data;
@@ -70,6 +80,12 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
   const data = result.data;
   if (data.APP_ENV === "production" && (data.SMS_PROVIDER === "console" || data.EMAIL_PROVIDER === "console")) {
     throw new EnvError(["SMS_PROVIDER/EMAIL_PROVIDER: 'console' is forbidden in production"]);
+  }
+  if (data.APP_ENV === "production" && !data.DOCUMENT_LINK_SECRET) {
+    throw new EnvError(["DOCUMENT_LINK_SECRET: required in production (its own secret, 32 characters at least)"]);
+  }
+  if (data.APP_ENV === "production" && !data.PAYMENT_WEBHOOK_SECRET) {
+    throw new EnvError(["PAYMENT_WEBHOOK_SECRET: required in production (its own secret, 32 characters at least)"]);
   }
   return data;
 }
@@ -93,6 +109,7 @@ export function publicEnv(): PublicEnv {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_GA_MEASUREMENT_ID: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
   });
   return cachedPublicEnv;
 }

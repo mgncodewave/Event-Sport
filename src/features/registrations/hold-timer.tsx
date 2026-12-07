@@ -37,11 +37,11 @@ export function HoldTimer({ initialSeconds }: { initialSeconds: number }) {
     <div className="flex flex-col gap-2" role="timer" aria-label={t.timerLabel}>
       <p className="flex items-center gap-3">
         <Timer aria-hidden className="size-6 text-warning" />
-        <span className="text-4xl font-extrabold text-navy tabular-nums">{formatCountdown(seconds)}</span>
+        <span className="text-4xl font-extrabold text-ink tabular-nums">{formatCountdown(seconds)}</span>
         <span className="text-sm text-muted">{t.timerLabel}</span>
       </p>
       <span aria-hidden className="block h-2 overflow-hidden rounded-full bg-neutral-bg">
-        <span className="block h-full bg-gold" style={{ width: `${ratio * 100}%` }} />
+        <span className="block h-full bg-coral" style={{ width: `${ratio * 100}%` }} />
       </span>
       <span className="sr-only" aria-live="polite">
         {seconds === 0 ? t.timerEnded : `${minutes} min`}

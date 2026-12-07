@@ -45,7 +45,10 @@ export default async function StartRegistrationPage({ params }: PageProps<"/even
           <StartForm eventId={event.id} options={data.options} />
           <p className="text-sm text-muted">
             {t.addChildLead}{" "}
-            <Link href="/profil#enfants" className="inline-flex min-h-11 items-center font-medium text-royal underline">
+            <Link
+              href="/profil#enfants"
+              className="inline-flex min-h-11 items-center font-medium text-forest underline"
+            >
               {t.addChild}
             </Link>
           </p>

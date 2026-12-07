@@ -35,6 +35,33 @@ export function canManageEvent(context: AuthContext, eventId: string): boolean {
   );
 }
 
+/** Who decides on documents of one event: its verifiers, and its managers (from the third refusal, RG-14). */
+export function canReviewDocuments(context: AuthContext, eventId: string): boolean {
+  return context.roles.some(
+    (grant) =>
+      (grant.role === "document_verifier" || grant.role === "event_manager") &&
+      (grant.eventId === null || grant.eventId === eventId),
+  );
+}
+
+/** Who tends the cash desk of one event: its desk agents, Finance and its managers. */
+export function canUseDesk(context: AuthContext, eventId: string): boolean {
+  return context.roles.some(
+    (grant) =>
+      (grant.role === "door_agent" || grant.role === "finance" || grant.role === "event_manager") &&
+      (grant.eventId === null || grant.eventId === eventId),
+  );
+}
+
+/** Who opens the money pages of one event: Finance, and its managers (cash and limits only: the database filters the rest). */
+export function canSeeMoney(context: AuthContext, eventId: string): boolean {
+  return context.roles.some(
+    (grant) =>
+      (grant.role === "finance" || grant.role === "event_manager") &&
+      (grant.eventId === null || grant.eventId === eventId),
+  );
+}
+
 /** Creating or duplicating an event is an organisation-wide right. */
 export function canCreateEvents(context: AuthContext): boolean {
   return context.roles.some(

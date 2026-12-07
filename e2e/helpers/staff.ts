@@ -25,7 +25,7 @@ export function adminClient() {
 
 /** Creates a staff account on the local stack: organisation-wide, or limited to one event. */
 export async function createStaff(
-  role: "event_manager" | "platform_admin" = "event_manager",
+  role: "event_manager" | "platform_admin" | "document_verifier" | "finance" | "door_agent" = "event_manager",
   options: { eventId?: string } = {},
 ): Promise<StaffAccount> {
   const admin = adminClient();

@@ -31,7 +31,7 @@ const tc = messages.events.categories;
 function SectionTitle({ id, icon: Icon, children }: { id: string; icon: typeof FileText; children: string }) {
   return (
     <h2 id={id} className="h-sub flex items-center gap-2">
-      <Icon aria-hidden className="size-6 shrink-0 text-royal" />
+      <Icon aria-hidden className="size-6 shrink-0 text-forest" />
       {children}
     </h2>
   );
@@ -47,7 +47,7 @@ function Seats({ category, now }: { category: PublicCategory; now: Date }) {
     <div className="flex flex-col gap-1.5">
       <p className={state === "open" ? "font-bold text-green-ink" : "font-bold text-warning"}>{text}</p>
       <div aria-hidden className="h-2 overflow-hidden rounded-full bg-neutral-bg">
-        <div className="h-full rounded-full bg-royal" style={{ width: `${Math.round(ratio * 100)}%` }} />
+        <div className="h-full rounded-full bg-forest" style={{ width: `${Math.round(ratio * 100)}%` }} />
       </div>
       <p className="sr-only">{t.places.progress(category.taken, category.quota)}</p>
     </div>
@@ -73,7 +73,7 @@ function Categories({ event, now }: { event: PublicEvent; now: Date }) {
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h3 className="text-lg font-bold break-words">{category.label}</h3>
-              <p className="num-display text-3xl text-navy">
+              <p className="num-display text-3xl text-ink">
                 {category.priceFcfa === 0 ? t.free : formatFcfa(category.priceFcfa)}
               </p>
             </div>
@@ -144,7 +144,7 @@ function RegistrationCard({ event, now, baseUrl }: { event: PublicEvent; now: Da
       {price !== null && (
         <p>
           <span className="text-sm text-muted">{messages.catalog.card.from}</span>
-          <span className="num-display block text-5xl text-navy">{price === 0 ? t.free : formatFcfa(price)}</span>
+          <span className="num-display block text-5xl text-ink">{price === 0 ? t.free : formatFcfa(price)}</span>
         </p>
       )}
       {availability === "open" && <p className="font-bold text-green-ink">{t.places.left(left)}</p>}
@@ -174,7 +174,7 @@ function RegistrationCard({ event, now, baseUrl }: { event: PublicEvent; now: Da
           </a>
         </Button>
         <p className="text-sm text-muted">
-          {t.share.shortLink} : <span className="font-medium break-all text-navy">{shortUrl}</span>
+          {t.share.shortLink} : <span className="font-medium break-all text-ink">{shortUrl}</span>
         </p>
       </div>
     </aside>

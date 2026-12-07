@@ -12,7 +12,7 @@ import { createClient } from "@supabase/supabase-js";
 import { localSupabase } from "./lib.mjs";
 
 const ROLES = ["event_manager", "platform_admin", "finance", "document_verifier", "communication"];
-// Organisation « Exemple : Sporting 241 » de supabase/seed.sql.
+// Organisation « Exemple : Organisation Events Sporting » de supabase/seed.sql.
 const ORGANIZATION_ID = "00000000-0000-4000-8000-000000000241";
 
 function option(name, fallback) {
@@ -73,7 +73,7 @@ if (grant.error && grant.error.code !== "23505") {
 
 console.info(`
 Compte du personnel prêt (base locale uniquement)
-  Rôle         : ${role} (toute l'organisation « Exemple : Sporting 241 »)
+  Rôle         : ${role} (toute l'organisation « Exemple : Organisation Events Sporting »)
   E-mail       : ${email}
   Mot de passe : ${generated && created.error ? "(inchangé)" : password}
 

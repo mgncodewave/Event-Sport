@@ -1,8 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { ACTIVITY_COOKIE, readActivity, signActivity } from "@/lib/activity-cookie";
+import { isPrefetchRequest } from "@/lib/prefetch";
 import { buildCsp, cspHeaderName, generateNonce, resolveCspMode, staticSecurityHeaders } from "@/lib/security-headers";
-import { checkSession, strictestRule } from "@/lib/session-policy";
+import { checkSession, effectiveLastActivity, strictestRule } from "@/lib/session-policy";
 import type { Database } from "@/lib/supabase/database.types";
 import { authenticatedAt, isAal2, type VerifiedClaims } from "@/server/auth/claims";
 import { isStaffPath, STAFF_LOGIN_PATH } from "@/server/auth/staff-paths";
@@ -13,12 +14,18 @@ import { isStaffPath, STAFF_LOGIN_PATH } from "@/server/auth/staff-paths";
  * 2. Supabase session refresh (cookies), so server code always sees a valid session;
  * 3. staff console gate: signed in, TOTP (aal2), session lifetime and inactivity per role (doc 09 §6.3).
  * Pages and routes re-check with requireRole/requireAal2; the database re-checks with RLS.
+ * No request skips this file: a header such as `next-router-prefetch` is set by the sender, so it cannot be a reason to
+ * skip the gate. A prefetch is gated like any request but does not renew the inactivity clock (X1-05).
  */
 export async function proxy(request: NextRequest) {
   const dev = process.env.NODE_ENV === "development";
   const mode = resolveCspMode(process.env.CSP_MODE, process.env.NODE_ENV);
   const nonce = generateNonce();
-  const csp = buildCsp(nonce, { dev, supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL });
+  const csp = buildCsp(nonce, {
+    dev,
+    supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    analytics: Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID),
+  });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
@@ -47,7 +54,7 @@ export async function proxy(request: NextRequest) {
     const claims = (data?.claims ?? null) as VerifiedClaims | null;
 
     if (isStaffPath(request.nextUrl.pathname)) {
-      const gate = await staffGate(request, supabase, claims);
+      const gate = await staffGate(request, supabase, claims, !isPrefetchRequest(request.headers));
       if ("deny" in gate) decision = gate.deny;
       else activityCookie = gate.activity;
     }
@@ -71,12 +78,13 @@ export async function proxy(request: NextRequest) {
 
 type ProxyClient = ReturnType<typeof createServerClient<Database>>;
 
-type GateResult = { deny: NextResponse } | { activity: string };
+type GateResult = { deny: NextResponse } | { activity: string | null };
 
 async function staffGate(
   request: NextRequest,
   supabase: ProxyClient,
   claims: VerifiedClaims | null,
+  renewActivity: boolean,
 ): Promise<GateResult> {
   const isApi = request.nextUrl.pathname.startsWith("/api/");
   const deny = (reason: string, status: 401 | 403 = 401): { deny: NextResponse } => {
@@ -106,24 +114,20 @@ async function staffGate(
   if (!secret || at === null) return deny("expiree");
   const now = Math.floor(Date.now() / 1000);
   const lastActivity = await readActivity(secret, request.cookies.get(ACTIVITY_COOKIE)?.value);
-  const verdict = checkSession(strictestRule(roles), at, lastActivity ?? at, now);
+  const rule = strictestRule(roles);
+  const verdict = checkSession(rule, at, effectiveLastActivity(rule, lastActivity, at), now);
   if (!verdict.ok) {
     await supabase.auth.signOut({ scope: "local" });
     const result = deny(verdict.reason === "idle" ? "inactivite" : "expiree");
     result.deny.cookies.delete(ACTIVITY_COOKIE);
     return result;
   }
-  return { activity: await signActivity(secret, now) };
+  return { activity: renewActivity ? await signActivity(secret, now) : null };
 }
 
 export const config = {
   matcher: [
-    {
-      source: "/((?!_next/static|_next/image|favicon.ico|fonts/|logo-sporting241.png).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
+    // Everything but static assets. No `missing` header condition: the sender picks headers (X1-05).
+    "/((?!_next/static|_next/image|favicon.ico|fonts/|brand/).*)",
   ],
 };

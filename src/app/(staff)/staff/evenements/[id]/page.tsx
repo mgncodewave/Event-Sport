@@ -13,7 +13,15 @@ import { blockerStep, isPublishBlocker } from "@/features/events/status";
 import { formatDay, formatDayTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
 import { loadEvent } from "@/server/events/queries";
-import { canCreateEvents, canManageEvent, guardStaffPage, READ_ROLES } from "@/server/events/page-guard";
+import {
+  canCreateEvents,
+  canManageEvent,
+  canReviewDocuments,
+  canSeeMoney,
+  canUseDesk,
+  guardStaffPage,
+  READ_ROLES,
+} from "@/server/events/page-guard";
 import { messages } from "@/messages/fr";
 
 const t = messages.events;
@@ -38,6 +46,9 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
 
   const { event, sessions, categories, rules, blockers, registration } = detail;
   const canManage = canManageEvent(context, id);
+  const canReview = canReviewDocuments(context, id);
+  const canDesk = canUseDesk(context, id);
+  const canMoney = canSeeMoney(context, id);
   const prices = categories.map((c) => c.price_fcfa);
   const places = categories.reduce((sum, c) => sum + c.quota, 0);
   const priceRange =
@@ -73,7 +84,7 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
             label={t.detail.stats.sessions}
             value={sessions.length}
             icon={CalendarDays}
-            color="var(--color-royal)"
+            color="var(--color-forest)"
           />
           <StatTile
             label={t.detail.stats.categories}
@@ -81,8 +92,8 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
             icon={Layers}
             color="var(--color-green)"
           />
-          <StatTile label={t.detail.stats.places} value={places} icon={Users} color="var(--color-gold)" />
-          <StatTile label={t.detail.stats.prices} value={priceRange} icon={Ticket} color="var(--color-navy)" compact />
+          <StatTile label={t.detail.stats.places} value={places} icon={Users} color="var(--color-coral)" />
+          <StatTile label={t.detail.stats.prices} value={priceRange} icon={Ticket} color="var(--color-ink)" compact />
         </ul>
       </div>
 
@@ -107,7 +118,7 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
                         {canManage && isPublishBlocker(blocker) && (
                           <Link
                             href={`/staff/evenements/${id}/modifier?etape=${blockerStep[blocker]}`}
-                            className="text-royal underline"
+                            className="text-forest underline"
                           >
                             {t.detail.fix}
                           </Link>
@@ -135,6 +146,21 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
                 {canManage && (
                   <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
                     <Link href={`/staff/evenements/${id}/equipe`}>{t.detail.team}</Link>
+                  </Button>
+                )}
+                {canReview && (
+                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
+                    <Link href={`/staff/evenements/${id}/documents`}>{t.detail.documents}</Link>
+                  </Button>
+                )}
+                {canDesk && (
+                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
+                    <Link href={`/staff/evenements/${id}/guichet`}>{t.detail.desk}</Link>
+                  </Button>
+                )}
+                {canMoney && (
+                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
+                    <Link href={`/staff/evenements/${id}/paiements`}>{t.detail.payments}</Link>
                   </Button>
                 )}
               </div>

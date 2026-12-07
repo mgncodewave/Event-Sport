@@ -25,8 +25,9 @@ test.describe("P04 vitrine publique (without backend)", () => {
     const blocked = await watchCsp(page);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: /Ton événement/ })).toBeVisible();
-    // One single main call to action in the hero, leading to the events list.
-    const cta = page.getByRole("main").getByRole("link", { name: t.cta, exact: true });
+    // One single main call to action, leading to the events list: in the hero on a large screen, in the bottom
+    // action bar on a phone (never both at once).
+    const cta = page.getByRole("link", { name: t.cta, exact: true });
     await expect(cta).toHaveCount(1);
     await expect(cta).toHaveAttribute("href", "/evenements");
     // Official contact and legal pages, on every page (footer).

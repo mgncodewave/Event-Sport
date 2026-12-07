@@ -1,6 +1,7 @@
+import { BrandLogo } from "@/components/app/brand-logo";
 import { Mail, Phone } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
+import { MobileActionBar } from "@/components/site/mobile-action-bar";
 import { officialContact } from "@/config/contact";
 import { cn } from "@/lib/cn";
 import { messages } from "@/messages/fr";
@@ -21,10 +22,8 @@ export function PublicFooter({ tone = "solid" }: { tone?: "solid" | "overlay" })
     >
       <div className="page-wide grid gap-8 py-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div className="flex flex-col items-start gap-3">
-          <span className="flex items-center gap-3 font-display text-2xl leading-none font-extrabold tracking-wide uppercase">
-            <Image src="/logo-sporting241.png" alt="" width={36} height={36} className="size-9" />
-            {messages.app.organization}
-          </span>
+          <BrandLogo size="lg" />
+          <p className="font-display text-sm font-bold tracking-wide text-lime uppercase">{messages.app.brandSlogan}</p>
           <p className="max-w-xs text-white/80">{messages.app.tagline}</p>
         </div>
         <nav aria-label={t.explore} className="flex flex-col items-start">
@@ -34,6 +33,12 @@ export function PublicFooter({ tone = "solid" }: { tone?: "solid" | "overlay" })
           </Link>
           <Link href="/#comment" className={linkClass}>
             {t.how}
+          </Link>
+          <Link href="/#etudes-de-cas" className={linkClass}>
+            {t.cases}
+          </Link>
+          <Link href="/#faq" className={linkClass}>
+            {t.faq}
           </Link>
           <Link href="/staff/connexion" className={linkClass}>
             {t.staff}
@@ -61,8 +66,11 @@ export function PublicFooter({ tone = "solid" }: { tone?: "solid" | "overlay" })
         </div>
       </div>
       <p className="page-wide pb-8 text-white/70">
-        © 2026 {messages.app.organization}. {t.rights}
+        © 2026 {messages.app.name}. {t.rights}
       </p>
+      {/* Room for the phone action bar, so it never hides the last line. */}
+      <div aria-hidden className="h-20 md:hidden" />
+      <MobileActionBar />
     </footer>
   );
 }

@@ -21,7 +21,11 @@ export function generateNonce(): string {
   return btoa(String.fromCharCode(...bytes));
 }
 
-export function buildCsp(nonce: string, options: { dev: boolean; supabaseUrl?: string }): string {
+/** Google Analytics 4 hosts, allowed only when a measurement ID is configured (the script still waits for consent). */
+const ANALYTICS_HOSTS =
+  "https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com";
+
+export function buildCsp(nonce: string, options: { dev: boolean; supabaseUrl?: string; analytics?: boolean }): string {
   const supabase = options.supabaseUrl ? new URL(options.supabaseUrl) : null;
   const supabaseHttp = supabase ? supabase.origin : "";
   const supabaseWs = supabase ? `${supabase.protocol === "https:" ? "wss:" : "ws:"}//${supabase.host}` : "";
@@ -30,9 +34,9 @@ export function buildCsp(nonce: string, options: { dev: boolean; supabaseUrl?: s
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${options.dev ? " 'unsafe-eval'" : ""}`,
     // Next.js and Radix inject inline styles; tightened later if feasible (doc 09 annex A).
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob:${supabaseHttp ? ` ${supabaseHttp}` : ""}`,
+    `img-src 'self' data: blob:${supabaseHttp ? ` ${supabaseHttp}` : ""}${options.analytics ? ` ${ANALYTICS_HOSTS}` : ""}`,
     "font-src 'self'",
-    `connect-src 'self'${supabaseHttp ? ` ${supabaseHttp} ${supabaseWs}` : ""}`,
+    `connect-src 'self'${supabaseHttp ? ` ${supabaseHttp} ${supabaseWs}` : ""}${options.analytics ? ` ${ANALYTICS_HOSTS}` : ""}`,
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "frame-ancestors 'none'",

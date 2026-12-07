@@ -179,6 +179,11 @@ export function FileForm(props: FileFormProps) {
         )}
       </section>
 
+      <p className="flex items-start gap-2 text-sm text-muted">
+        <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+        {t.consentsDraftNote}
+      </p>
+
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5 sm:max-w-md">
           <Button type="submit" block loading={pending}>
