@@ -17,6 +17,8 @@ import {
   canCreateEvents,
   canManageEvent,
   canReviewDocuments,
+  canSeeMoney,
+  canUseDesk,
   guardStaffPage,
   READ_ROLES,
 } from "@/server/events/page-guard";
@@ -45,6 +47,8 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
   const { event, sessions, categories, rules, blockers, registration } = detail;
   const canManage = canManageEvent(context, id);
   const canReview = canReviewDocuments(context, id);
+  const canDesk = canUseDesk(context, id);
+  const canMoney = canSeeMoney(context, id);
   const prices = categories.map((c) => c.price_fcfa);
   const places = categories.reduce((sum, c) => sum + c.quota, 0);
   const priceRange =
@@ -147,6 +151,16 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
                 {canReview && (
                   <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
                     <Link href={`/staff/evenements/${id}/documents`}>{t.detail.documents}</Link>
+                  </Button>
+                )}
+                {canDesk && (
+                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
+                    <Link href={`/staff/evenements/${id}/guichet`}>{t.detail.desk}</Link>
+                  </Button>
+                )}
+                {canMoney && (
+                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
+                    <Link href={`/staff/evenements/${id}/paiements`}>{t.detail.payments}</Link>
                   </Button>
                 )}
               </div>

@@ -325,3 +325,34 @@ Un dossier payé **après** le dépôt de ses documents reste `paid` tant que ri
 
 ### D-083 · 03/12/2026 · Connexion et inscription par téléphone OU e-mail ; double code TOTP corrigé · Prise (demande de Richard)
 (1) **Un seul parcours** pour s'inscrire et se connecter : un code à 6 chiffres reçu par SMS ou par e-mail. Le choix « M'inscrire / Me connecter » n'adapte que le texte ; l'écran ne dit jamais avant le code si un compte existe (pas d'énumération, doc 09 §6.1), le compte est créé au premier code validé (`shouldCreateUser`). Après le code, une personne déjà inscrite retourne où elle allait, une nouvelle complète son identité. (2) **E-mail** : Supabase appelle le crochet `send_email` → `/api/hooks/send-email` → `EmailProvider` (console ou factice en local, vrai service à choisir avant la production). Gabarit HTML aux couleurs de la charte, sans lien de connexion (anti-hameçonnage), avec version texte. Mêmes limites que le SMS, par adresse normalisée. Même secret de signature que `send_sms` (appels serveur à serveur de notre propre Auth) : évite un nouveau secret à distribuer ; à séparer si un fournisseur externe signe un jour ces appels. En local, lancer le serveur avec `EMAIL_PROVIDER=mock` pour lire les codes sur `/api/dev/email?email=…` (`&voir=1` affiche l'e-mail). (3) **Double code TOTP** : après une ancienne session, le cookie de dernière activité restait plus vieux que la nouvelle connexion ; le contrôle d'inactivité déconnectait juste après le code. Une connexion fraîche compte désormais comme activité, et la déconnexion efface ce cookie.
+
+
+### D-084 · 07/12/2026 · Paiement : interface du fournisseur, simulateur livré dans le processus, route bac à sable · Prise
+`PaymentProvider.fetchStatus({ reference, providerRef, amountFcfa })` reçoit le montant attendu (écart à l'interface du prompt : le simulateur en a besoin pour rejouer le cas 07). Seul `MockProvider` existe (D-002) ; le cas est choisi par les deux derniers chiffres du numéro à 8 chiffres (01 succès, 02 refus, 03 expiration, 04 tardif, 05 notification perdue, 06 doublon, 07 écart de montant, 08 signature fausse, 09 lent, 99 fournisseur injoignable). La notification du simulateur est remise **dans le processus** par `after()` de Next, puis passe par `handleNotification` comme une vraie. La route `/api/dev/paiements` reste ouverte hors production tant que le fournisseur est le simulateur. Le numéro payeur n'est **jamais stocké** (seulement un masque).
+
+### D-085 · 07/12/2026 · Plafonds financiers par défaut : 25 000 / 200 000 / 1 000 FCFA · Proposée
+Double validation d'un remboursement au-delà de 25 000 FCFA, plafond de remboursements de 200 000 FCFA par jour, alerte d'écart de caisse à 1 000 FCFA, réglables par organisation (`payment_settings`). Valeurs de départ choisies sans chiffre de la société : **à fixer par la Direction financière**.
+
+### D-086 · 07/12/2026 · Paiement tardif : définition et règles de crédit · Prise (RG-09)
+Un paiement est « tardif » quand la confirmation arrive après `expires_at` (15 minutes). Si la place est encore libre, elle est reprise une minute puis payée ; sinon l'argent est **gardé** et une demande de remboursement prioritaire (`late_no_seat`) est ouverte. Un second paiement confirmé sur un dossier déjà payé ouvre `double_payment`. Un écart de montant (RG-08) ne confirme rien : le dossier reste en attente jusqu'à l'arbitrage de Finance (motif et référence du fournisseur exigés).
+
+### D-087 · 07/12/2026 · Journaux bruts, notifications refusées dans le journal d'audit · Prise (T17)
+`payment_journal` et `webhook_events` (idempotence `(provider, event_id)`) gardent ce qui a été reçu. Une notification refusée (signature, horodatage de plus de 300 s, corps illisible) s'écrit dans `audit_log` (catégorie sécurité) : les 20 premières par fenêtre de 10 minutes, puis une ligne agrégée ; alerte à la troisième. Réponse unique 401 `{received:false}`, sans dire pourquoi.
+
+### D-088 · 07/12/2026 · Guichet et caisse : règles · Prise (T21)
+Le code d'un dossier au guichet est les 8 derniers caractères hexadécimaux de son identifiant. Recherche limitée à 30 par minute et par agent ; le montant encaissé est celui du dossier, jamais saisi. La caisse est ouverte par l'agent et **clôturée par une autre personne** (Finance) qui saisit le montant compté ; l'écart et l'alerte sont calculés par la base. Reçus numérotés **sans trou par événement**.
+
+### D-089 · 07/12/2026 · Remboursements : seulement pour un dossier payé ou annulé · À valider (RG-10)
+`request_refund` d'un paiement appliqué n'est accepté que si le dossier est `paid` ou `cancelled`. **Trou ouvert** : aucune action d'annulation n'existe pour un dossier `validated` ; son remboursement est donc impossible tant que la politique (RG-10 : qui annule, jusqu'à quand, quel pourcentage) n'est pas décidée par Richard et la Direction.
+
+### D-090 · 07/12/2026 · Export CSV des paiements : audité, limité, neutralisé · Prise
+`log_payments_export` écrit chaque export (qui, quand, filtres, nombre de lignes) ; 5 exports par heure ; cellules commençant par `= + - @` neutralisées ; séparateur point-virgule et BOM pour Excel.
+
+### D-091 · 07/12/2026 · Rapprochement toutes les 10 minutes · Prise
+`/api/cron/reconcile` (Bearer `CRON_SECRET`, `vercel.json` `*/10 * * * *`) interroge le fournisseur pour chaque paiement en attente, règle ce qui est réglé, expire ce qui a dépassé 15 minutes. **Limite** : l'offre Vercel Hobby refuse les tâches plus fréquentes qu'une par jour ; alternative documentée dans `docs/DEPLOIEMENT.md` (`pg_cron` + `pg_net`).
+
+### D-092 · 07/12/2026 · D-082 appliquée, reçu accessible depuis le dossier payé · Prise
+La confirmation d'un paiement (en ligne ou au guichet) et la confirmation d'une inscription gratuite appellent `private.docs_advance()` : sans pièce demandée le dossier passe à `validated` tout de suite, avec pièces déjà déposées à `documents_review`, pièces manquantes il reste `paid`. La carte du dossier payé affiche le lien « Voir mon reçu ».
+
+### D-093 · 07/12/2026 · Portée des tests e2e et de charge de P07 · Prise
+11 parcours e2e de paiement et 1 de guichet/clôture (`@supabase`, profil téléphone), plus `scripts/load/payments.k6.js` (100 utilisateurs simultanés, invariants vérifiés à la fin : places, reçus sans trou, un seul paiement confirmé par dossier). **Aucun n'a pu être exécuté dans l'environnement de développement** (pas de Docker ni de k6) : la CI est la première exécution des e2e ; le test de charge est à lancer contre une préproduction.

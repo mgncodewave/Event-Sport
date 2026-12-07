@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 4 décembre 2026 (fin de P06 et revue X1).
-Phase en cours : **P06 codée et revue X1 (périmètre R1) faite, en attente de validation de Richard (ARRÊT P06)** ; P04 (PR #8) et P05 attendent aussi leur validation. Prochaine phase : P07 Paiement Mobile Money (mock).
+Dernière mise à jour : 7 décembre 2026 (P07 codée).
+Phase en cours : **P07 codée sur la branche `p07-payments` (en attente de validation de Richard, ARRÊT P07)**. Prochaine phase : P08 Billets QR.
 
 ## Tableau des phases
 
@@ -14,7 +14,7 @@ Phase en cours : **P06 codée et revue X1 (périmètre R1) faite, en attente de 
 | P04 | Vitrine publique (S01 à S03) | R1 | Terminé (ARRÊT) | 03/12/2026 | Validation visuelle, photos et logos partenaires, textes réels « comment ça marche », décisions D-060 et D-064 |
 | P05 | Inscription adulte et mineur, réservation | R1 | Terminé (ARRÊT) | 04/12/2026 | Définition de l'âge (RG-01), catégories de l'annexe B, durée de tenue au guichet (D-068, D-072) ; ordre documents / paiement (Q4) |
 | P06 | Documents et vérification d'âge (S11, S13, S14) | R1 | Terminé (ARRÊT) | 04/12/2026 | Textes juridiques à relire ; X1 périmètre R1 faite : 2 failles élevées et 4 moyennes corrigées, 7 faibles ouvertes (`docs/securite/REVUE_2026-12-04_R1.md`) |
-| P07 | Paiement Mobile Money (mock), espèces, rapprochement | R2 | À faire | | Agrégateur non choisi, société non formalisée (bloquant pour le réel, pas pour le mock) |
+| P07 | Paiement Mobile Money (mock), espèces, rapprochement | R2 | Terminé (ARRÊT) | 07/12/2026 | Agrégateur non choisi, société non formalisée (bloquant pour le réel) ; politique de remboursement RG-10 ; plafonds D-085 ; e2e et k6 non exécutés |
 | P08 | Billets QR et espace participant (S09, S10) | R2 | À faire | | |
 | P09 | Accueil hors ligne (S21, S22) | R2 | À faire | | Test sur vrais téléphones (ARRÊT obligatoire) |
 | P10 | Notifications SMS et e-mail | R2 | À faire | | Nom d'expéditeur SMS, adresse d'envoi |
@@ -78,9 +78,16 @@ Phase en cours : **P06 codée et revue X1 (périmètre R1) faite, en attente de 
 - Revue de sécurité X1 (périmètre R1, `docs/securite/REVUE_2026-12-04_R1.md`) : 0 critique, 2 élevées et 4 moyennes corrigées avec leur test (migrations `20261207090000`, `20261207100000`, `20261208090000` ; pgTAP `0013` à `0015`), 7 faibles ouvertes (X1-07 à X1-13). Après correctifs : pgTAP 528 assertions sur 15 fichiers, 323 tests unitaires.
 - Reste pour clore P06 : première exécution CI (les e2e `@supabase` n'ont pas encore tourné), démonstration à Richard. Textes juridiques provisoires (D-081).
 
+### Phase P07
+- Migrations `20261209090000_payments.sql`, `20261209100000_cash_refunds.sql`, `20261210090000_payments_export.sql` : paiements, journaux bruts, notifications idempotentes, règlement unique (`settle_core`), reçus sans trou, caisses, remboursements à double validation, réglages financiers, export audité. D-084 à D-093.
+- Serveur : `PaymentProvider` + `MockProvider` (dix cas), `/api/paiements/*`, `/api/webhooks/paiement` (HMAC, 300 s), `/api/cron/reconcile` (10 min), `/api/guichet/encaisser`, `/api/finance/export`, `/api/dev/paiements`.
+- Écrans : choix et attente de paiement (S07, S08) avec compte à rebours, reçu imprimable, guichet (S15), côté Finance : paiements, vérifications, remboursements, clôture de caisse, plafonds. D-082 appliquée (le paiement fait avancer le dossier).
+- Tests : pgTAP 769 assertions sur 17 fichiers + 200 requêtes simultanées ; 415 tests unitaires ; e2e `@supabase` (11 paiement, 1 guichet/clôture) et script k6 de 100 paiements simultanés **écrits, non exécutés ici**.
+- Reste pour clore P07 : première exécution CI des e2e, passage du k6 en préproduction, validation de Richard. **Aucun paiement réel avant** test d'intrusion, revue du gérant, société formalisée et agrégateur choisi.
+
 ## Reste à faire
 
-P07 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
+P08 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
 
 ## Points bloquants
 
@@ -92,10 +99,12 @@ P07 à P12. Écran de régénération des codes de secours : avec la console du 
 
 Voir `docs/PLAN.md`, section 3. Questions de l'ARRÊT P05 : définition de l'âge (RG-01), catégories de l'annexe B, durée de tenue des places payées au guichet, `rejected` garde sa place (D-072). Questions de l'ARRÊT P04 : validation visuelle (maquette et modèle de site), photos et logos des partenaires, textes réels du « comment ça marche », événements clos visibles par lien (D-060), budget de JavaScript (D-064). Restent ouvertes de l'ARRÊT P03 : Q7 (grille d'âge de l'annexe B validée par la Direction des opérations ?), Q3 (Weekend Cup : un billet par session, inscription à l'événement ?), chronomètre humain du critère « moins de 10 minutes ». Toujours ouvertes : Q12 (préfixes de la diaspora), Q13 (fournisseur SMS).
 
+Questions de l'ARRÊT P07 : choix de l'agrégateur et contrat (société non formalisée) ; politique de remboursement RG-10 (qui annule un dossier validé, jusqu'à quand, quel pourcentage ; D-089) ; seuils de double validation et plafonds (D-085) ; couverture Moov ; tâche de rapprochement toutes les 10 minutes impossible sur Vercel Hobby (D-091).
+
 ## Commandes pour reprendre
 
 ```
 claude
 > Lis docs/prompts/X3_Reprise_de_session.md et exécute-le.
 ```
-Après validation de l'ARRÊT P06 : `> Lis docs/prompts/P07_Paiement.md et exécute-le.`
+Après validation de l'ARRÊT P07 : `> Lis docs/prompts/P08_Billets.md et exécute-le.`
