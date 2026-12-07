@@ -8,7 +8,7 @@ import { FileBody, Recap } from "@/features/registrations/file-view";
 import { getAuthContext } from "@/server/auth/guards";
 import { loadDocumentSlots } from "@/server/documents/queries";
 import { serverEnv } from "@/lib/env";
-import { loadCurrentPayment } from "@/server/payments/queries";
+import { loadCurrentPayment, loadReceiptNumber } from "@/server/payments/queries";
 import { loadHealthNote, loadRegistration } from "@/server/registrations/queries";
 import { messages } from "@/messages/fr";
 
@@ -27,6 +27,9 @@ const DOCUMENT_STATES = [
   "validated",
 ] as const;
 
+/** The files that were paid: the receipt is one tap away from them. */
+const RECEIPT_STATES = ["paid", "documents_review", "rejected", "validated", "present"] as const;
+
 /** S06 Inscription (suite) : formulaire tant qu’aucune place n’est tenue, puis la réservation, puis le dossier. */
 export default async function RegistrationPage({ params }: PageProps<"/inscriptions/[id]">) {
   const { id } = await params;
@@ -38,7 +41,7 @@ export default async function RegistrationPage({ params }: PageProps<"/inscripti
   const file = await loadRegistration(context.supabase, id);
   if (!file) notFound();
 
-  const [rulesResult, eventResult, health, payment] = await Promise.all([
+  const [rulesResult, eventResult, health, payment, receiptNumber] = await Promise.all([
     context.supabase
       .from("event_rules")
       .select("version, body, created_at")
@@ -48,6 +51,9 @@ export default async function RegistrationPage({ params }: PageProps<"/inscripti
     context.supabase.from("events").select("cash_hold_hours").eq("id", file.event.id).maybeSingle(),
     file.hasHealthInfo ? loadHealthNote(context.supabase, file.id) : Promise.resolve(""),
     file.effectiveStatus === "pending_payment" ? loadCurrentPayment(context.supabase, file.id) : Promise.resolve(null),
+    (RECEIPT_STATES as readonly string[]).includes(file.effectiveStatus)
+      ? loadReceiptNumber(context.supabase, file.id)
+      : Promise.resolve(null),
   ]);
   const env = serverEnv();
   const sandbox = env.APP_ENV !== "production" && env.PAYMENT_PROVIDER === "mock";
@@ -78,6 +84,7 @@ export default async function RegistrationPage({ params }: PageProps<"/inscripti
                 now,
                 payment,
                 sandbox,
+                receiptNumber,
               }}
             />
             {documentsOpen && (

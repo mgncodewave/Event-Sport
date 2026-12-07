@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, MapPin, Ticket } from "lucide-react";
+import { CalendarClock, MapPin, Receipt, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/layout";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -26,6 +26,8 @@ export interface FileViewData {
   payment: PaymentView | null;
   /** The mock provider's sandbox panel: offered outside production only. */
   sandbox: boolean;
+  /** The number of the receipt once the file is paid: the way back to it stays on the page. */
+  receiptNumber: number | null;
 }
 
 /** What is said about the person, the category and the amount (the amount is the database's, never the browser's). */
@@ -153,9 +155,19 @@ export function FileBody({ data }: { data: FileViewData }) {
     <Card className="flex flex-col gap-3">
       <StatusBadge status={status} className="self-start" />
       <p>{done}</p>
-      <Button asChild variant="secondary" size="sm" className="self-start">
-        <Link href={`/evenements/${file.event.slug}`}>{t.file.openEvent}</Link>
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        {data.receiptNumber !== null && (
+          <Button asChild variant="secondary" size="sm">
+            <Link href={`/inscriptions/${file.id}/recu`}>
+              <Receipt aria-hidden className="size-4" />
+              {messages.payments.confirmed.receipt}
+            </Link>
+          </Button>
+        )}
+        <Button asChild variant="secondary" size="sm">
+          <Link href={`/evenements/${file.event.slug}`}>{t.file.openEvent}</Link>
+        </Button>
+      </div>
     </Card>
   );
 }

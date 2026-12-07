@@ -479,6 +479,8 @@ begin
     end if;
     perform private.transition_payment(pay.id, 'confirmed', p_provider_ref, null, true, v_late, nullif(p_amount, pay.amount_fcfa));
     perform private.transition_registration(reg.id, 'paid', case when v_late then 'late_payment_confirmed' else 'payment_confirmed' end);
+    -- D-082: papers deposited before the payment (or none asked at all) move the file on at once.
+    perform private.docs_advance(reg.id);
     v_receipt := private.issue_receipt(pay.id);
     perform private.notify_registration_owner(pay.registration_id, 'payment.confirmed',
       jsonb_build_object('payment_id', pay.id, 'registration_id', pay.registration_id, 'receipt_number', v_receipt));
@@ -770,6 +772,7 @@ begin
   values (r.id, r.event_id, 'free', 0, v_uid) returning id into v_id;
   perform private.transition_payment(v_id, 'confirmed', null, null, true, false);
   perform private.transition_registration(r.id, 'paid', 'free_category');
+  perform private.docs_advance(r.id); -- D-082
   perform private.notify_registration_owner(r.id, 'payment.confirmed', jsonb_build_object('payment_id', v_id, 'registration_id', r.id));
   return query select true, 'OK'::text, v_id;
 end $$;

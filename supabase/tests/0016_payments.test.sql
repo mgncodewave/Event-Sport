@@ -5,7 +5,7 @@
 -- RG-04, RG-07, RG-08 (mismatch), RG-09 (late payment: credited or refunded).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(228);
+select plan(234);
 
 delete from public.events where organization_id = '00000000-0000-4000-8000-000000000241';
 
@@ -43,6 +43,11 @@ insert into public.categories (id, event_id, label, age_min, age_max, quota, pri
   ('cccccccc-0000-0000-0000-0000000007b1', 'eeeeeeee-0000-0000-0000-0000000007e1', 'Exemple P07 une place', 18, 40, 1, 4000),
   ('cccccccc-0000-0000-0000-0000000007c1', 'eeeeeeee-0000-0000-0000-0000000007e1', 'Exemple P07 gratuit', 18, 40, 50, 0),
   ('cccccccc-0000-0000-0000-0000000007a2', 'eeeeeeee-0000-0000-0000-0000000007e2', 'Exemple P07 deux', 18, 40, 50, 2000);
+-- Two of the paid categories ask for an identity paper (D-082: a paid file with papers still to come stays `paid`; the
+-- others, with nothing asked, are validated at once: the last tests of this file check both).
+insert into public.required_documents (event_id, category_id, type, applies_to) values
+  ('eeeeeeee-0000-0000-0000-0000000007e1', 'cccccccc-0000-0000-0000-0000000007a1', 'identity', 'all'),
+  ('eeeeeeee-0000-0000-0000-0000000007e1', 'cccccccc-0000-0000-0000-0000000007b1', 'identity', 'all');
 
 -- One participant per file (the owner is the account that created it).
 insert into public.participants (id, account_id, first_name, last_name, birth_date, sex)
@@ -182,7 +187,8 @@ select is((select code from public.create_payment('d0000000-0000-0000-0000-00000
 select is((select code from public.create_payment('d0000000-0000-0000-0000-000000000709', 'airtel', '+241 07 •• •• 01', 'mock')), 'GRATUIT',
   'a free file takes no payment');
 select is((select ok from public.confirm_free_registration('d0000000-0000-0000-0000-000000000709')), true, 'a free file is confirmed without a payment request');
-select is((select status::text from public.registrations where id = 'd0000000-0000-0000-0000-000000000709'), 'paid', 'and it is paid');
+select is((select status::text from public.registrations where id = 'd0000000-0000-0000-0000-000000000709'), 'validated',
+  'and, as no paper is asked, it is validated at once (D-082)');
 select is((select mode::text from public.payments where registration_id = 'd0000000-0000-0000-0000-000000000709'), 'free', 'the free confirmation is recorded as a payment of mode free');
 select is((select code from public.confirm_free_registration('d0000000-0000-0000-0000-000000000701')), 'PAYANT', 'a priced file cannot be confirmed as free');
 reset role;
@@ -658,6 +664,37 @@ set local role authenticated;
 select ok((select count(*)::int from public.refund_requests) >= 5, 'Finance reads the refunds of its events');
 select ok((select count(*)::int from public.webhook_events) >= 10, 'and the raw notifications');
 select ok((select count(*)::int from public.payment_journal) >= 5, 'and the journal');
+reset role;
+
+-- ---------------------------------------------------------------- D-082: a payment moves the file along
+-- Nothing asked (event 2): validated at once. A paper asked and already deposited (event 1): in review. A paper asked and
+-- not deposited: it stays `paid` (the p1 file above).
+insert into public.participants (id, account_id, first_name, last_name, birth_date, sex)
+select ('f0000000-0000-0000-0000-0000000007' || n::text)::uuid, 'e2222222-0000-0000-0000-000000000002', 'Exemple', 'Joueur' || n,
+       current_date - interval '30 years', 'male'
+from generate_series(18, 19) n;
+select set_config('app.registration_transition', 'on', true);
+select pg_temp.reg(18, 'e2222222-0000-0000-0000-000000000002', 'eeeeeeee-0000-0000-0000-0000000007e2', 'cccccccc-0000-0000-0000-0000000007a2', 'pending_payment', interval '10 minutes', 2000);
+select pg_temp.reg(19, 'e2222222-0000-0000-0000-000000000002', 'eeeeeeee-0000-0000-0000-0000000007e1', 'cccccccc-0000-0000-0000-0000000007a1', 'pending_payment', interval '10 minutes', 5000);
+select set_config('app.registration_transition', 'off', true);
+insert into public.documents (id, registration_id, event_id, type, status, storage_path, content_type, size_bytes, uploaded_by, delete_after) values
+  ('99999999-0000-0000-0000-000000000719', 'd0000000-0000-0000-0000-000000000719', 'eeeeeeee-0000-0000-0000-0000000007e1', 'identity', 'pending',
+   'e2222222-0000-0000-0000-000000000002/d0000000-0000-0000-0000-000000000719/99999999-0000-0000-0000-000000000719.jpg', 'image/jpeg', 120000,
+   'e2222222-0000-0000-0000-000000000002', now() + interval '40 days');
+select pg_temp.pending(18);
+select pg_temp.pending(19);
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+set local role service_role;
+select is((select decision from public.apply_webhook_event('mock', 'evt-18', (select unique_reference from public.payments where registration_id = 'd0000000-0000-0000-0000-000000000718'),
+  'success', 2000, 'XAF', 'mock-18', '{}')), 'confirmed', 'a payment on a file with no paper asked is confirmed');
+select is((select status::text from public.registrations where id = 'd0000000-0000-0000-0000-000000000718'), 'validated', 'and the file is validated at once');
+select is((select reason from public.registration_status_history where registration_id = 'd0000000-0000-0000-0000-000000000718' and to_status = 'validated'),
+  'no_document_required', 'for that reason');
+select is((select decision from public.apply_webhook_event('mock', 'evt-19', (select unique_reference from public.payments where registration_id = 'd0000000-0000-0000-0000-000000000719'),
+  'success', 5000, 'XAF', 'mock-19', '{}')), 'confirmed', 'a payment on a file whose paper was deposited first is confirmed');
+select is((select status::text from public.registrations where id = 'd0000000-0000-0000-0000-000000000719'), 'documents_review', 'and the file goes to the review of its paper');
+select is((select count(*)::int from public.registration_status_history where registration_id = 'd0000000-0000-0000-0000-000000000719' and to_status = 'paid'), 1,
+  'having passed through paid once');
 reset role;
 
 select * from finish();

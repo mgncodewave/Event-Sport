@@ -52,3 +52,15 @@ export async function loadCurrentPayment(client: Client, registrationId: string)
   if (!data) return null;
   return view(data, data.status === "confirmed" ? await receiptNumberOf(client, data.id) : null);
 }
+
+/** The receipt number of a paid file, for its owner (row security: their own receipts only); null while nothing was paid. */
+export async function loadReceiptNumber(client: Client, registrationId: string): Promise<number | null> {
+  const { data } = await client
+    .from("receipts")
+    .select("number")
+    .eq("registration_id", registrationId)
+    .order("number", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data?.number ?? null;
+}
