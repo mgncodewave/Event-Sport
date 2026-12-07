@@ -692,6 +692,7 @@ export const messages = {
         late: "Tardif",
         received: (amount: string) => `Reçu : ${amount}`,
         none: "—",
+        export: "Exporter en CSV",
         showMore: (n: number) => `Seuls les ${n} paiements les plus récents sont affichés.`,
       },
       verify: {

@@ -6,6 +6,7 @@ import {
   Banknote,
   CheckCircle2,
   Clock,
+  Download,
   Smartphone,
   TimerOff,
   Undo2,
@@ -13,6 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { StaffShell } from "@/components/app/staff-shell";
+import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { Card, EmptyState } from "@/components/ui/layout";
 import { StatTile } from "@/components/ui/stat-tile";
@@ -461,6 +463,12 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
               <EmptyState title={t.payments.empty} />
             ) : (
               <>
+                <Button asChild variant="secondary" size="sm" className="self-start">
+                  <a href={`/api/finance/export?evenement=${id}`} download>
+                    <Download aria-hidden className="size-4" />
+                    {t.payments.export}
+                  </a>
+                </Button>
                 <DataTable caption={t.payments.caption} columns={paymentColumns} rows={payments} rowKey={(p) => p.id} />
                 {payments.length >= PAYMENTS_SHOWN && (
                   <p className="text-sm text-muted">{t.payments.showMore(PAYMENTS_SHOWN)}</p>

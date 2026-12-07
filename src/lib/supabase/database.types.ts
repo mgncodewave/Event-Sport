@@ -737,6 +737,7 @@ export interface Database {
         };
         Returns: undefined;
       };
+      log_payments_export: { Args: { p_event_id: string; p_rows: number }; Returns: undefined };
       desk_lookup: {
         Args: { p_event_id: string; p_query: string };
         Returns: {
