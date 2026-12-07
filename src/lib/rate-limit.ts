@@ -38,6 +38,10 @@ export const rateRules = {
   registrationPerAccountHour: { name: "registration_1h", limit: 10, windowSeconds: 3600 },
   paymentPerPayerHour: { name: "payment_payer_1h", limit: 3, windowSeconds: 3600 },
   paymentPerAccountDay: { name: "payment_account_24h", limit: 10, windowSeconds: 24 * 3600 },
+  /** "Check now" on the waiting screen: one question to the aggregator per payment every 30 seconds. */
+  paymentCheckPerPayment: { name: "payment_check_30s", limit: 1, windowSeconds: 30 },
+  /** Desk search: an agent looks files up one by one; a flood would be somebody listing the participants. */
+  deskLookupPerAgentMinute: { name: "desk_lookup_1m", limit: 30, windowSeconds: 60 },
   documentUploadPerAccountHour: { name: "document_upload_1h", limit: 30, windowSeconds: 3600 },
   consoleSearchPerMinute: { name: "console_search_1m", limit: 120, windowSeconds: 60 },
   exportPerAccountHour: { name: "export_1h", limit: 5, windowSeconds: 3600 },
