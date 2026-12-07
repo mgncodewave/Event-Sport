@@ -227,7 +227,12 @@ declare
   v_revoked jsonb;
   v_settings jsonb;
   v_org uuid;
+  v_sessions jsonb;
+  v_name text;
 begin
+  select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'starts_at', s.starts_at, 'ends_at', s.ends_at) order by s.position), '[]'::jsonb)
+    into v_sessions from public.event_sessions s where s.event_id = d.event_id;
+  select e.name into v_name from public.events e where e.id = d.event_id;
   select coalesce(jsonb_agg(jsonb_build_object(
       'id', t.id,
       'session_id', t.session_id,
@@ -263,6 +268,8 @@ begin
     'server_time', now(),
     'event_id', d.event_id,
     'device_id', d.id,
+    'event_name', v_name,
+    'sessions', v_sessions,
     'tickets', v_tickets,
     'revoked', v_revoked,
     'supervisor', v_settings

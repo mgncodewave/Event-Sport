@@ -3,7 +3,7 @@
 -- temporary accounts), T24 (same ticket on two devices), T26 (account expired), RLS (nothing readable by agents or strangers).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(64);
+select plan(65);
 
 delete from public.events where organization_id = '00000000-0000-4000-8000-000000000241';
 
@@ -86,6 +86,7 @@ grant select on m1 to authenticated;
 select is(jsonb_array_length((select j -> 'tickets' from m1)), 60, 'the manifest lists the live tickets of the event only (not the other event, not the revoked one)');
 select is(jsonb_array_length((select j -> 'revoked' from m1)), 1, 'it lists the revoked ticket apart');
 select ok(not exists (select 1 from m1, jsonb_array_elements(j -> 'tickets') t where length(t ->> 'phone_last4') <> 4), 'phones are masked to the last 4 digits');
+select is(jsonb_array_length((select j -> 'sessions' from m1)), 2, 'the manifest carries the sessions of the event for the gate screen');
 select ok(position('+24166200005' in (select j::text from m1)) = 0, 'no full phone number travels');
 select ok((select (t ->> 'minor')::boolean and not (t ->> 'consent_ok')::boolean from m1, jsonb_array_elements(j -> 'tickets') t where t ->> 'name' = 'Exemple Joueur10'),
   'a minor without consent is flagged in the manifest');

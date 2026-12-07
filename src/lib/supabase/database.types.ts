@@ -333,6 +333,61 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      checkin_devices: {
+        Row: {
+          id: string;
+          event_id: string;
+          agent_id: string;
+          label: string;
+          clock_offset_ms: number | null;
+          enrolled_at: Timestamp;
+          last_seen_at: Timestamp | null;
+          revoked_at: Timestamp | null;
+          revoked_by: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      checkin_scans: {
+        Row: {
+          scan_id: string;
+          device_id: string;
+          event_id: string;
+          ticket_id: string | null;
+          session_id: string | null;
+          gate: string;
+          agent_id: string;
+          scanned_at: Timestamp;
+          received_at: Timestamp;
+          outcome: Database["public"]["Enums"]["checkin_outcome"];
+          reason: string | null;
+          is_first: boolean;
+          note: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      checkin_incidents: {
+        Row: {
+          id: string;
+          event_id: string;
+          kind: Database["public"]["Enums"]["checkin_incident_kind"];
+          ticket_id: string | null;
+          scan_id: string | null;
+          other_scan_id: string | null;
+          device_id: string | null;
+          note: string | null;
+          created_at: Timestamp;
+          resolved_at: Timestamp | null;
+          resolved_by: string | null;
+          resolution: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       ticket_revocations: {
         Row: {
           id: string;
@@ -862,6 +917,18 @@ export interface Database {
         };
         Returns: { ok: boolean; code: string }[];
       };
+      checkin_enroll_device: { Args: { p_event_id: string; p_label: string }; Returns: string };
+      revoke_checkin_device: { Args: { p_device_id: string }; Returns: undefined };
+      set_checkin_supervisor_pin: {
+        Args: { p_event_id: string; p_hash: string; p_salt: string; p_iterations: number };
+        Returns: undefined;
+      };
+      checkin_manifest: { Args: { p_device_id: string }; Returns: Json };
+      checkin_sync: {
+        Args: { p_device_id: string; p_scans: Json; p_clock_offset_ms?: number | null };
+        Returns: Json;
+      };
+      resolve_checkin_incident: { Args: { p_incident_id: string; p_resolution: string }; Returns: undefined };
       record_ticket_token: { Args: { p_ticket_id: string; p_token_hash: string }; Returns: undefined };
       ticket_check: {
         Args: { p_ticket_id: string; p_session_id: string };
@@ -904,6 +971,8 @@ export interface Database {
       payment_status: "pending" | "confirmed" | "failed" | "expired" | "mismatch";
       payment_mode: "mobile_money" | "cash" | "free";
       ticket_status: "pending" | "active" | "used" | "revoked";
+      checkin_outcome: "accepted" | "duplicate" | "refused" | "pending" | "override";
+      checkin_incident_kind: "double_pass" | "override" | "unknown_ticket" | "clock_skew";
       ticket_revocation_reason: "reissued" | "refunded" | "cancelled" | "fraud" | "correction";
       refund_status: "requested" | "awaiting_second" | "approved" | "rejected" | "refunded";
       refund_reason:
