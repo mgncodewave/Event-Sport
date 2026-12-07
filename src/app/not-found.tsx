@@ -12,7 +12,7 @@ const t = messages.notFound;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
 /**
- * 404 in French, in the same blue frame as the sign-in screens: the bib reads 404, the track runs behind it.
+ * 404 in French, in the same green frame as the sign-in screens: the bib reads 404, the track runs behind it.
  * Also shown when someone asks for an event they have no right to see (existence is not revealed).
  */
 export default function NotFound() {
@@ -37,12 +37,28 @@ export default function NotFound() {
             <Bib number="404" size="md" />
           </div>
           <div className="flex flex-col items-start">
-            <h1 className="h-hero text-[clamp(3rem,1.5rem+5vw,5.5rem)]">{t.title}</h1>
+            <h1 className="h-hero text-[clamp(2.2rem,1.2rem+3.6vw,4rem)]">{t.title}</h1>
             <TricolorRule onDark className="my-5 w-28" />
             <p className="max-w-md text-lg text-white/90">{t.lead}</p>
-            <Button asChild className="mt-8">
+            <p className="mt-2 max-w-md text-white/75">{t.hint}</p>
+            <Button asChild size="lg" className="mt-8">
               <Link href="/">{t.home}</Link>
             </Button>
+            <nav aria-label={t.links} className="mt-6">
+              <ul className="flex flex-wrap gap-x-5 gap-y-1">
+                {[
+                  { href: "/evenements", label: messages.home.nav.events },
+                  { href: "/#faq", label: messages.home.nav.faq },
+                  { href: "/#contact", label: messages.home.nav.contact },
+                ].map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="inline-flex min-h-11 items-center underline underline-offset-4">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
         </div>
       </Stadium>

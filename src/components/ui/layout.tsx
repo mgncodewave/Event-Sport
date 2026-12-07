@@ -56,24 +56,24 @@ export function EmptyState({
 const bibSizes = {
   sm: {
     box: "w-28 p-2.5 rounded-lg",
-    number: "text-[4.5rem]",
-    brand: "text-sm",
+    number: "text-[3.1rem]",
+    brand: "text-[0.55rem]",
     qr: "size-5",
     rule: "w-10 h-1",
     hole: "size-1.5",
   },
   md: {
     box: "w-64 p-5 rounded-xl lg:w-72",
-    number: "text-[8.5rem] lg:text-[9.5rem]",
-    brand: "text-2xl",
+    number: "text-[5.9rem] lg:text-[6.6rem]",
+    brand: "text-base",
     qr: "size-9",
     rule: "w-20 h-1.5",
     hole: "size-2.5",
   },
   lg: {
     box: "w-72 p-6 rounded-2xl sm:w-80",
-    number: "text-[9.5rem] sm:text-[11rem]",
-    brand: "text-3xl",
+    number: "text-[6.6rem] sm:text-[7.4rem]",
+    brand: "text-lg sm:text-xl",
     qr: "size-11",
     rule: "w-24 h-2",
     hole: "size-3",
@@ -114,9 +114,9 @@ export function Bib({
         <span className="flex-1 bg-coral" />
         <span className="flex-1 bg-forest" />
       </span>
-      <span className={cn("num-display -ml-1 text-forest", sizing.number)}>{number}</span>
+      <span className={cn("num-display text-forest", sizing.number)}>{number}</span>
       <span className="flex items-end justify-between">
-        <span className={cn("font-display leading-none font-extrabold uppercase", sizing.brand)}>Sporting 241</span>
+        <span className={cn("font-display leading-none font-extrabold uppercase", sizing.brand)}>Events Sporting</span>
         <QrCode className={sizing.qr} strokeWidth={1.6} />
       </span>
     </div>

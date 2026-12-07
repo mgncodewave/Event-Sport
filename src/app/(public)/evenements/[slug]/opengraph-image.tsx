@@ -46,7 +46,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
         <div style={{ display: "flex", fontSize: 40, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase" }}>
-          {messages.app.name} · {messages.app.organization}
+          {messages.app.name}
         </div>
         <div
           style={{

@@ -1,7 +1,7 @@
 import localFont from "next/font/local";
 
 /**
- * Charte Events Sporting (D-083): Sora Bold for titles and figures, Inter for everything you read or tap.
+ * Charte Events Sporting (D-094): Sora Bold for titles and figures, Inter for everything you read or tap.
  * Self-hosted (no external font service), latin subset, three files in all (budget of CLAUDE.md rule 6).
  * Inter SemiBold serves the 500 to 700 range and Sora Bold the 600 to 800 range, so no weight is ever synthesised.
  */

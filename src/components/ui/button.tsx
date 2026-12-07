@@ -5,10 +5,10 @@ import { cn } from "@/lib/cn";
 import { messages } from "@/messages/fr";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "light";
-type Size = "md" | "sm";
+type Size = "lg" | "md" | "sm";
 
 const variants: Record<Variant, string> = {
-  // One primary per screen (doc 03 §3.4). Navy focus ring: gold would be invisible on yellow.
+  // One primary per screen (doc 03 §3.4). Ink focus ring: lime would be invisible on lime.
   primary: "bg-lime text-ink hover:bg-lime-hover focus-ink",
   secondary: "border-2 border-ink text-ink bg-transparent hover:bg-paper",
   ghost: "text-forest hover:bg-forest-bg",
@@ -18,6 +18,7 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
+  lg: "min-h-14 px-8 text-base shadow-glow", // the main action of a screen: biggest and easiest to hit (Fitts)
   md: "min-h-12 px-6 text-[15px]", // 48 px (doc 03)
   sm: "min-h-11 px-4 text-sm", // 44 px minimum touch target
 };

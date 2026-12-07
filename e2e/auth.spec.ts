@@ -148,7 +148,7 @@ test.describe("P02 parcours avec Supabase @supabase", () => {
     await expect(async () => {
       const inbox = await page.request.get(inboxUrl);
       subject = ((await inbox.json()) as { messages: { subject: string }[] }).messages[0]?.subject ?? "";
-      expect(subject).toMatch(/^\d{6} est ton code Event Sport$/);
+      expect(subject).toMatch(/^\d{6} est ton code Events Sporting$/);
     }).toPass({ timeout: 15_000 });
     const html = await (await page.request.get(`${inboxUrl}&voir=1`)).text();
     expect(html).toContain("Ne communique jamais ce code");

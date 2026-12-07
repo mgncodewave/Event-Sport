@@ -183,7 +183,7 @@ export function DeskPanel({
       )}
 
       {results && results.length === 0 && (
-        <p role="status" className="rounded-field bg-mist px-4 py-3">
+        <p role="status" className="rounded-field bg-paper px-4 py-3">
           {t.search.none}
         </p>
       )}
@@ -216,7 +216,7 @@ export function DeskPanel({
                   </p>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-2xl font-extrabold text-navy tabular-nums">{amount}</span>
+                  <span className="text-2xl font-extrabold text-ink tabular-nums">{amount}</span>
                   <Dialog
                     open={confirming === row.registrationId}
                     onOpenChange={(next) => !busy && setConfirming(next ? row.registrationId : null)}

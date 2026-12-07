@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { inter, sora } from "./fonts";
 import { ElasticRoot } from "@/components/app/elastic-root";
+import { Interactions } from "@/components/app/interactions";
+import { Analytics } from "@/components/site/analytics";
 import { publicEnv } from "@/lib/env";
 import { messages } from "@/messages/fr";
 import "./globals.css";
@@ -10,7 +12,14 @@ export const metadata: Metadata = {
   // Base of every absolute URL in link previews (Open Graph, canonical): the public address of the site.
   metadataBase: new URL(publicEnv().NEXT_PUBLIC_APP_URL),
   title: { default: messages.app.name, template: `%s · ${messages.app.name}` },
-  description: messages.home.lead,
+  description: messages.home.metaDescription,
+  openGraph: {
+    type: "website",
+    locale: "fr_GA",
+    siteName: messages.app.name,
+    images: [{ url: "/og-events-sporting.png", width: 1200, height: 630, alt: messages.og.alt }],
+  },
+  twitter: { card: "summary_large_image" },
   applicationName: messages.app.name,
 };
 
@@ -24,6 +33,7 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
+  const gaId = publicEnv().NEXT_PUBLIC_GA_MEASUREMENT_ID;
   return (
     <html lang="fr" data-scroll-behavior="smooth" className={`${inter.variable} ${sora.variable}`}>
       <body className="min-h-dvh">
@@ -34,6 +44,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {messages.app.skipToContent}
         </a>
         <ElasticRoot>{children}</ElasticRoot>
+        <Interactions />
+        {gaId && <Analytics measurementId={gaId} />}
       </body>
     </html>
   );

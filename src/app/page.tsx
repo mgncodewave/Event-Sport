@@ -2,11 +2,14 @@ import { CheckCircle2, ClipboardCheck, QrCode, Smartphone, Trophy, Users } from 
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageEnter } from "@/components/app/page-enter";
 import { PublicFooter } from "@/components/app/public-footer";
 import { PublicHeader } from "@/components/app/public-header";
+import { CaseStudies, Contact, Faq, HomeJsonLd, Reviews, Team } from "@/components/site/home-sections";
+import { publicEnv } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { Bib, Skeleton, TricolorRule } from "@/components/ui/layout";
 import { SportScene } from "@/components/ui/sport-scene";
@@ -27,7 +30,8 @@ const stepIcons = [ClipboardCheck, Smartphone, QrCode] as const;
 const NEXT_EVENTS = 3;
 
 export const metadata: Metadata = {
-  title: { absolute: `${messages.app.name} · ${messages.app.organization}` },
+  title: { absolute: `${messages.app.name} · Événements sportifs à Libreville` },
+  description: t.metaDescription,
   alternates: { canonical: "/" },
 };
 
@@ -264,8 +268,9 @@ function Partners() {
   );
 }
 
-/** S01 Accueil: hero, live figures, how it works, next events, partners (all from the database or the config). */
-export default function HomePage() {
+/** S01 Accueil: hero, live figures, how it works, next events, case studies, reviews, team, partners, FAQ, contact. */
+export default async function HomePage() {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <PageEnter className="min-h-dvh bg-forest p-2 sm:p-3">
       <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
@@ -274,7 +279,7 @@ export default function HomePage() {
         <main id="contenu" className="flex-1">
           <div className="page-wide grid items-center gap-10 py-8 md:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12 lg:py-14">
             <div className="flex flex-col items-start">
-              <h1 className="h-hero text-[clamp(3.25rem,1.1rem+8.2vw,7rem)] lg:text-[clamp(3.5rem,0.5rem+5.6vw,5.75rem)]">
+              <h1 className="h-hero text-[clamp(2.5rem,1rem+6.6vw,5rem)] lg:text-[clamp(3rem,0.4rem+4.4vw,4.6rem)]">
                 {t.headline.map((line) => (
                   <span key={line} className="block">
                     {line}
@@ -286,9 +291,12 @@ export default function HomePage() {
               <Suspense fallback={<LiveStatusFallback />}>
                 <LiveStatus />
               </Suspense>
-              <Button asChild className="mt-8 w-full sm:w-auto">
-                <Link href="/evenements">{t.cta}</Link>
-              </Button>
+              {/* On a phone the same action lives in the bottom action bar, always in reach: not shown twice. */}
+              <div className="mt-8 hidden md:block">
+                <Button asChild size="lg">
+                  <Link href="/evenements">{t.cta}</Link>
+                </Button>
+              </div>
               <HeroArtCompact />
             </div>
             <div data-allow-overflow className="hidden md:block">
@@ -312,7 +320,7 @@ export default function HomePage() {
                   >
                     <span
                       aria-hidden
-                      className="num-display absolute top-2 right-4 text-[5rem] leading-none text-transparent [-webkit-text-stroke:2px_rgb(252_171_10/0.55)] md:text-[6.5rem]"
+                      className="num-display absolute top-3 right-4 text-[4rem] leading-none text-transparent [-webkit-text-stroke:2px_rgb(184_242_59/0.45)] md:text-[5rem]"
                     >
                       {index + 1}
                     </span>
@@ -331,8 +339,14 @@ export default function HomePage() {
             <NextEvents />
           </Suspense>
 
+          <CaseStudies />
+          <Reviews />
+          <Team />
           <Partners />
+          <Faq />
+          <Contact />
         </main>
+        <HomeJsonLd baseUrl={publicEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "")} nonce={nonce} />
         <PublicFooter tone="overlay" />
       </Stadium>
     </PageEnter>

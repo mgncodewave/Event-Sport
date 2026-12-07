@@ -1,6 +1,7 @@
 import { BrandLogo, BrandStripe } from "@/components/app/brand-logo";
 import Link from "next/link";
-import { PublicNav, type PublicSection } from "@/components/app/public-nav";
+import { MobileMenu } from "@/components/app/mobile-menu";
+import { PublicNav, publicNavItems, type PublicSection } from "@/components/app/public-nav";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { messages } from "@/messages/fr";
@@ -36,9 +37,15 @@ export function PublicHeader({
           <BrandLogo alt={logoAlt} size="md" />
         </Link>
         <PublicNav current={current} />
-        <Button asChild size="sm" variant="light" className="whitespace-nowrap">
-          <Link href="/connexion">{messages.home.login}</Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          {/* Below 480 px the sign-in link moves into the menu: the brand needs the room. */}
+          <div className="hidden sm:block">
+            <Button asChild size="sm" variant="light" className="whitespace-nowrap">
+              <Link href="/connexion">{messages.home.login}</Link>
+            </Button>
+          </div>
+          <MobileMenu items={publicNavItems(current)} login={{ href: "/connexion", label: messages.home.login }} />
+        </div>
       </div>
       {tone === "solid" && <BrandStripe />}
     </header>

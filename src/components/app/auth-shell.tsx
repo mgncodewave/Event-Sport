@@ -73,7 +73,7 @@ export function AuthShell({
                   </li>
                 ))}
               </ul>
-              <p className="font-display text-[clamp(2.25rem,1.4rem+3vw,3.5rem)] leading-[0.95] font-extrabold uppercase">
+              <p className="font-display text-[clamp(1.6rem,1rem+2.4vw,2.6rem)] leading-[1.02] font-bold tracking-[-0.02em] uppercase">
                 {messages.home.headline.map((line) => (
                   <span key={line} className="block">
                     {line}
@@ -103,7 +103,7 @@ export function AuthShell({
               >
                 <Image src="/brand/badge-96.webp" alt="" width={96} height={96} className="size-12 rounded-full" />
               </span>
-              <h1 className="h-section text-[clamp(2.5rem,1.8rem+2.4vw,3.5rem)]">{title}</h1>
+              <h1 className="h-section text-[clamp(1.75rem,1.2rem+1.8vw,2.6rem)]">{title}</h1>
               <TricolorRule />
               <p className="text-muted">{lead}</p>
             </div>

@@ -29,7 +29,7 @@ test.describe("P01 foundations", () => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
     await expect(page.getByRole("heading", { level: 1, name: /Ton événement/ })).toBeVisible();
-    await expect(page.getByRole("img", { name: "Logo de Sporting 241" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Logo Events Sporting" })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await expectNoSeriousA11yViolations(page);

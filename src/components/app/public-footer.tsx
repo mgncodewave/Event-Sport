@@ -1,6 +1,7 @@
 import { BrandLogo } from "@/components/app/brand-logo";
 import { Mail, Phone } from "lucide-react";
 import Link from "next/link";
+import { MobileActionBar } from "@/components/site/mobile-action-bar";
 import { officialContact } from "@/config/contact";
 import { cn } from "@/lib/cn";
 import { messages } from "@/messages/fr";
@@ -33,6 +34,12 @@ export function PublicFooter({ tone = "solid" }: { tone?: "solid" | "overlay" })
           <Link href="/#comment" className={linkClass}>
             {t.how}
           </Link>
+          <Link href="/#etudes-de-cas" className={linkClass}>
+            {t.cases}
+          </Link>
+          <Link href="/#faq" className={linkClass}>
+            {t.faq}
+          </Link>
           <Link href="/staff/connexion" className={linkClass}>
             {t.staff}
           </Link>
@@ -59,8 +66,11 @@ export function PublicFooter({ tone = "solid" }: { tone?: "solid" | "overlay" })
         </div>
       </div>
       <p className="page-wide pb-8 text-white/70">
-        © 2026 {messages.app.organization}. {t.rights}
+        © 2026 {messages.app.name}. {t.rights}
       </p>
+      {/* Room for the phone action bar, so it never hides the last line. */}
+      <div aria-hidden className="h-20 md:hidden" />
+      <MobileActionBar />
     </footer>
   );
 }
