@@ -22,9 +22,11 @@
     "db:test": "supabase test db",
     "db:test:local": "bash scripts/db-test-local.sh",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "tickets:keys": "tsx scripts/gen-ticket-keys.ts"
   },
   "dependencies": {
+    "@noble/curves": "1.9.7",
     "@radix-ui/react-checkbox": "1.4.1",
     "@radix-ui/react-dialog": "1.3.1",
     "@radix-ui/react-label": "2.1.17",
@@ -38,6 +40,7 @@
     "lucide-react": "1.86.0",
     "next": "16.4.6",
     "pdf-lib": "1.17.1",
+    "qrcode-generator": "1.4.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "0.0.1",
