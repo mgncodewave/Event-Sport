@@ -27,6 +27,7 @@ export type UnlockResult =
   | { status: "ok"; session: DoorSession }
   | { status: "wrong"; remaining: number }
   | { status: "wiped" }
+  | { status: "expired" }
   | { status: "no_list" }
   | { status: "none" };
 
@@ -59,7 +60,8 @@ export async function enrol(input: {
 function usedFrom(scans: readonly StoredScan[]): Map<string, { at: string; gate: string }> {
   const used = new Map<string, { at: string; gate: string }>();
   for (const s of scans) {
-    if (s.ticketId && s.local === "accepted" && !used.has(s.ticketId)) used.set(s.ticketId, { at: s.scannedAt, gate: s.gate });
+    if (s.ticketId && s.local === "accepted" && !used.has(s.ticketId))
+      used.set(s.ticketId, { at: s.scannedAt, gate: s.gate });
   }
   return used;
 }
@@ -85,6 +87,10 @@ export async function unlock(pin: string): Promise<UnlockResult> {
   if (!sealed) return { status: "no_list" };
   const manifest = await open<Manifest>(key, sealed);
   if (!manifest) return { status: "no_list" };
+  if (manifest.agent_until && correctedNow(reset) > Date.parse(manifest.agent_until)) {
+    await store.wipeSecrets();
+    return { status: "expired" };
+  }
   const scans = await store.listScans();
   return {
     status: "ok",
@@ -135,14 +141,18 @@ export interface ScanOutcome {
 }
 
 /** Decides a token and records the pass. Everything here is local: it works with the network cut. */
-export async function scanToken(session: DoorSession, token: string, sessionId: string, gate: string): Promise<ScanOutcome> {
+export async function scanToken(
+  session: DoorSession,
+  token: string,
+  sessionId: string,
+  gate: string,
+): Promise<ScanOutcome> {
   const started = performance.now();
   const verdict = decide(token, session.index, session.used, sessionId);
   const ms = Math.round(performance.now() - started);
   const scanId = crypto.randomUUID();
   const at = new Date(correctedNow(session.meta)).toISOString();
-  const ticketId =
-    "ticket" in verdict ? verdict.ticket.id : "ticketId" in verdict ? verdict.ticketId : null;
+  const ticketId = "ticket" in verdict ? verdict.ticket.id : "ticketId" in verdict ? verdict.ticketId : null;
   // Refused tokens that are not authentic (bad signature, garbage) are not recorded: nothing to attach them to.
   if (verdict.verdict !== "invalid") {
     const scan: StoredScan = {
@@ -201,10 +211,7 @@ export type PostSync = (body: {
   deviceId: string;
   clockOffsetMs: number | null;
   scans: QueuedScan[];
-}) => Promise<
-  | { ok: true; data: SyncResponse }
-  | { ok: false; offline?: boolean; reason?: string }
->;
+}) => Promise<{ ok: true; data: SyncResponse } | { ok: false; offline?: boolean; reason?: string }>;
 
 /** Sends the queue in batches, oldest first. A batch is removed from the phone only once the server confirmed it. */
 export async function syncQueue(session: DoorSession, post: PostSync): Promise<SyncState> {
@@ -222,7 +229,11 @@ export async function syncQueue(session: DoorSession, post: PostSync): Promise<S
     });
     if (!answer.ok) {
       if (answer.offline) return { status: "offline", remaining: (await store.listScans()).length };
-      if (answer.reason === "device_revoked" || answer.reason === "role_expired" || answer.reason === "device_unknown") {
+      if (
+        answer.reason === "device_revoked" ||
+        answer.reason === "role_expired" ||
+        answer.reason === "device_unknown"
+      ) {
         return { status: "revoked", reason: answer.reason };
       }
       return { status: "failed", remaining: (await store.listScans()).length };
@@ -258,4 +269,3 @@ export async function endSession(): Promise<{ keptScans: number }> {
   else await store.wipeSecrets();
   return { keptScans: remaining.length };
 }
-

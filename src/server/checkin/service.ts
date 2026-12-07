@@ -47,10 +47,7 @@ export async function loadManifest(supabase: Supabase, deviceId: string): Promis
   return { ...(data as unknown as Omit<Manifest, "public_keys">), public_keys: formatPublicKeys(acceptedPublicKeys()) };
 }
 
-export async function syncScans(
-  supabase: Supabase,
-  body: z.infer<typeof syncBody>,
-): Promise<SyncResponse> {
+export async function syncScans(supabase: Supabase, body: z.infer<typeof syncBody>): Promise<SyncResponse> {
   const scans = body.scans.map((s) => ({
     scan_id: s.scanId,
     ticket_id: s.ticketId,
@@ -88,6 +85,9 @@ export async function setSupervisorPin(supabase: Supabase, eventId: string, pin:
 }
 
 export async function resolveIncident(supabase: Supabase, incidentId: string, resolution: string): Promise<void> {
-  const { error } = await supabase.rpc("resolve_checkin_incident", { p_incident_id: incidentId, p_resolution: resolution });
+  const { error } = await supabase.rpc("resolve_checkin_incident", {
+    p_incident_id: incidentId,
+    p_resolution: resolution,
+  });
   if (error) throw mapCheckinError(error);
 }

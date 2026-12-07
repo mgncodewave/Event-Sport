@@ -34,6 +34,8 @@ export interface Manifest {
   server_time: string;
   event_id: string;
   event_name: string;
+  /** End of the agent's account (`null`: none). The phone refuses to decide after it, even with no network. */
+  agent_until: string | null;
   device_id: string;
   sessions: ManifestSession[];
   tickets: ManifestTicket[];

@@ -917,6 +917,20 @@ export interface Database {
         };
         Returns: { ok: boolean; code: string }[];
       };
+      checkin_overview: { Args: { p_event_id: string }; Returns: Json };
+      checkin_attendance_sheet: {
+        Args: { p_event_id: string };
+        Returns: {
+          category: string;
+          last_name: string;
+          first_name: string;
+          age: number | null;
+          ref: string;
+          session_name: string;
+          status: Database["public"]["Enums"]["ticket_status"];
+          first_at: Timestamp | null;
+        }[];
+      };
       checkin_enroll_device: { Args: { p_event_id: string; p_label: string }; Returns: string };
       revoke_checkin_device: { Args: { p_device_id: string }; Returns: undefined };
       set_checkin_supervisor_pin: {

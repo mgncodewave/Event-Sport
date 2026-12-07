@@ -3,7 +3,7 @@
 -- temporary accounts), T24 (same ticket on two devices), T26 (account expired), RLS (nothing readable by agents or strangers).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(65);
+select plan(73);
 
 delete from public.events where organization_id = '00000000-0000-4000-8000-000000000241';
 
@@ -87,6 +87,7 @@ select is(jsonb_array_length((select j -> 'tickets' from m1)), 60, 'the manifest
 select is(jsonb_array_length((select j -> 'revoked' from m1)), 1, 'it lists the revoked ticket apart');
 select ok(not exists (select 1 from m1, jsonb_array_elements(j -> 'tickets') t where length(t ->> 'phone_last4') <> 4), 'phones are masked to the last 4 digits');
 select is(jsonb_array_length((select j -> 'sessions' from m1)), 2, 'the manifest carries the sessions of the event for the gate screen');
+select ok((select (j ->> 'agent_until')::timestamptz > now() from m1), 'it carries the end of the agent account so that the phone stops by itself (T26)');
 select ok(position('+24166200005' in (select j::text from m1)) = 0, 'no full phone number travels');
 select ok((select (t ->> 'minor')::boolean and not (t ->> 'consent_ok')::boolean from m1, jsonb_array_elements(j -> 'tickets') t where t ->> 'name' = 'Exemple Joueur10'),
   'a minor without consent is flagged in the manifest');
@@ -245,6 +246,23 @@ select throws_ok($$ select public.grant_door_agent('d2222222-0000-0000-0000-0000
 select ok(public.grant_door_agent('d2222222-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-0000000000c9', 'eeeeeeee-0000-0000-0000-0000000009e1', now() + interval '2 days') is not null,
   'but it can last until then');
 select public.set_checkin_supervisor_pin('eeeeeeee-0000-0000-0000-0000000009e1', repeat('a', 43), repeat('b', 22), 600000);
+reset role;
+
+-- ---------------------------------------------------------------- back-office reads
+select set_config('request.jwt.claims', '{"sub":"d3333333-0000-0000-0000-000000000003","role":"authenticated","aal":"aal2"}', true);
+set local role authenticated;
+create temp table ov as select public.checkin_overview('eeeeeeee-0000-0000-0000-0000000009e1') as j;
+grant select on ov to authenticated;
+select ok(jsonb_array_length((select j -> 'devices' from ov)) >= 2, 'a manager sees the devices with their agent');
+select ok((select (j ->> 'supervisor_pin_set')::boolean from ov), 'and whether the supervisor PIN is set');
+select ok(jsonb_array_length((select j -> 'incidents' from ov)) >= 1, 'and the incidents');
+select ok((select (j ->> 'present')::int from ov) >= 1, 'and the number of people present');
+select ok((select count(*) from public.checkin_attendance_sheet('eeeeeeee-0000-0000-0000-0000000009e1')) >= 60, 'the attendance sheet lists the live tickets');
+reset role;
+select ok(exists (select 1 from public.audit_log where category = 'checkin' and action = 'attendance_sheet.read'), 'reading the sheet is audited');
+select set_config('request.jwt.claims', '{"sub":"d1111111-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1"}', true);
+set local role authenticated;
+select throws_ok($$ select public.checkin_overview('eeeeeeee-0000-0000-0000-0000000009e1') $$, '42501', 'forbidden', 'a door agent reads neither the overview nor the sheet');
 reset role;
 
 -- ---------------------------------------------------------------- the surface

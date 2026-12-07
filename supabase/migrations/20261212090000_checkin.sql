@@ -229,7 +229,13 @@ declare
   v_org uuid;
   v_sessions jsonb;
   v_name text;
+  v_until timestamptz;
 begin
+  -- When the account of the agent ends (null: no end). The phone refuses to decide after that time, even offline (T26).
+  select case when bool_or(m.expires_at is null) then null else max(m.expires_at) end into v_until
+    from public.members m
+   where m.profile_id = auth.uid() and m.role in ('door_agent', 'event_manager')
+     and (m.event_id = d.event_id or m.event_id is null) and (m.expires_at is null or m.expires_at > now());
   select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'starts_at', s.starts_at, 'ends_at', s.ends_at) order by s.position), '[]'::jsonb)
     into v_sessions from public.event_sessions s where s.event_id = d.event_id;
   select e.name into v_name from public.events e where e.id = d.event_id;
@@ -269,6 +275,7 @@ begin
     'event_id', d.event_id,
     'device_id', d.id,
     'event_name', v_name,
+    'agent_until', v_until,
     'sessions', v_sessions,
     'tickets', v_tickets,
     'revoked', v_revoked,
@@ -451,3 +458,67 @@ create policy checkin_scans_select on public.checkin_scans for select to authent
   using ((select private.can_manage_event(event_id)));
 create policy checkin_incidents_select on public.checkin_incidents for select to authenticated
   using ((select private.can_manage_event(event_id)));
+
+-- ---------------------------------------------------------------------
+-- Back-office reads (managers only): the devices, the incidents, the printable attendance sheet.
+-- Names come through these functions, never through a table the browser could query freely.
+-- ---------------------------------------------------------------------
+create function public.checkin_overview(p_event_id uuid)
+returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.can_manage_event(p_event_id) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'devices', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', d.id, 'label', d.label, 'agent', nullif(btrim(coalesce(p.first_name, '') || ' ' || coalesce(p.last_name, '')), ''),
+        'phone_tail', right(coalesce(p.phone, ''), 2), 'enrolled_at', d.enrolled_at, 'last_seen_at', d.last_seen_at,
+        'clock_offset_ms', d.clock_offset_ms, 'revoked_at', d.revoked_at,
+        'scans', (select count(*) from public.checkin_scans s where s.device_id = d.id)
+      ) order by d.enrolled_at desc)
+      from public.checkin_devices d join public.profiles p on p.id = d.agent_id
+      where d.event_id = p_event_id), '[]'::jsonb),
+    'incidents', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', i.id, 'kind', i.kind, 'created_at', i.created_at, 'note', i.note, 'resolved_at', i.resolved_at,
+        'resolution', i.resolution, 'device', d.label,
+        'person', (select pa.first_name || ' ' || pa.last_name from public.tickets t join public.participants pa on pa.id = t.participant_id where t.id = i.ticket_id),
+        'ref', (select 'INS-' || upper(left(replace(t.registration_id::text, '-', ''), 8)) from public.tickets t where t.id = i.ticket_id)
+      ) order by i.resolved_at is not null, i.created_at desc)
+      from public.checkin_incidents i left join public.checkin_devices d on d.id = i.device_id
+      where i.event_id = p_event_id), '[]'::jsonb),
+    'supervisor_pin_set', exists (select 1 from public.checkin_settings s where s.event_id = p_event_id),
+    'scans', (select count(*) from public.checkin_scans s where s.event_id = p_event_id),
+    'present', (select count(*) from public.checkin_scans s where s.event_id = p_event_id and s.is_first)
+  );
+end $$;
+revoke all on function public.checkin_overview(uuid) from public, anon;
+grant execute on function public.checkin_overview(uuid) to authenticated;
+
+create function public.checkin_attendance_sheet(p_event_id uuid)
+returns table (category text, last_name text, first_name text, age integer, ref text, session_name text, status public.ticket_status, first_at timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_org uuid;
+begin
+  if not private.can_manage_event(p_event_id) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  select e.organization_id into v_org from public.events e where e.id = p_event_id;
+  perform private.write_audit('checkin', 'attendance_sheet.read', 'event', p_event_id::text, null, null, v_org);
+  return query
+    select c.label, p.last_name, p.first_name, r.age_at_reference, 'INS-' || upper(left(replace(r.id::text, '-', ''), 8)),
+           es.name, t.status, f.scanned_at
+      from public.tickets t
+      join public.registrations r on r.id = t.registration_id
+      join public.participants p on p.id = t.participant_id
+      join public.categories c on c.id = r.category_id
+      join public.event_sessions es on es.id = t.session_id
+      left join public.checkin_scans f on f.ticket_id = t.id and f.is_first
+     where t.event_id = p_event_id and t.status <> 'revoked'
+     order by c.label, p.last_name, p.first_name;
+end $$;
+revoke all on function public.checkin_attendance_sheet(uuid) from public, anon;
+grant execute on function public.checkin_attendance_sheet(uuid) to authenticated;

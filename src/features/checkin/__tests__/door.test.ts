@@ -30,7 +30,8 @@ const kid = "k1";
 function uuid(n: number): string {
   return `00000000-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
 }
-const tokenOf = (n: number, session = SESSION) => signTicketToken({ ticketId: uuid(n), sessionId: session, kid, privateKey });
+const tokenOf = (n: number, session = SESSION) =>
+  signTicketToken({ ticketId: uuid(n), sessionId: session, kid, privateKey });
 
 function ticket(n: number, over: Partial<ManifestTicket> = {}): ManifestTicket {
   return {
@@ -56,6 +57,7 @@ function manifest(tickets: ManifestTicket[], revoked: string[] = []): Manifest {
     server_time: new Date().toISOString(),
     event_id: EVENT,
     event_name: "Exemple",
+    agent_until: null,
     device_id: DEVICE,
     sessions: [{ id: SESSION, name: "Samedi", starts_at: "2026-12-20T09:00:00Z", ends_at: "2026-12-20T13:00:00Z" }],
     tickets,
@@ -98,7 +100,10 @@ describe("the decision at the door (RG-12)", () => {
   });
   it("refuses a forged or garbage code before anything else", () => {
     expect(decide("v1.AAAA.BBBB.k1.CCCC", index, used, SESSION)).toMatchObject({ verdict: "invalid" });
-    expect(decide(`${tokenOf(1).slice(0, -3)}AAA`, index, used, SESSION)).toMatchObject({ verdict: "invalid", why: "bad_signature" });
+    expect(decide(`${tokenOf(1).slice(0, -3)}AAA`, index, used, SESSION)).toMatchObject({
+      verdict: "invalid",
+      why: "bad_signature",
+    });
     expect(decide("hello", index, used, SESSION).verdict).toBe("invalid");
   });
   it("sends an authentic ticket absent from the list to the search screen, and tells a revoked one", () => {
@@ -186,7 +191,8 @@ describe("the queue of passes and the sync (RG-13)", () => {
           seen.set(s.scanId, { n: seen.size, at: s.scannedAt });
           order.push(s.scanId);
         }
-        const outcome = s.ticketId && firstOf.has(s.ticketId) && firstOf.get(s.ticketId) !== s.scanId ? "duplicate" : "accepted";
+        const outcome =
+          s.ticketId && firstOf.has(s.ticketId) && firstOf.get(s.ticketId) !== s.scanId ? "duplicate" : "accepted";
         if (s.ticketId && !firstOf.has(s.ticketId)) firstOf.set(s.ticketId, s.scanId);
         return { scan_id: s.scanId, outcome: outcome as "accepted" | "duplicate", reason: null };
       });
@@ -250,7 +256,13 @@ describe("the queue of passes and the sync (RG-13)", () => {
   });
 
   it("measures the clock drift against the server and stamps passes with the corrected time", async () => {
-    expect(measureOffset("2026-12-20T10:00:10.000Z", Date.parse("2026-12-20T09:59:59.000Z"), Date.parse("2026-12-20T10:00:01.000Z"))).toBe(10_000);
+    expect(
+      measureOffset(
+        "2026-12-20T10:00:10.000Z",
+        Date.parse("2026-12-20T09:59:59.000Z"),
+        Date.parse("2026-12-20T10:00:01.000Z"),
+      ),
+    ).toBe(10_000);
     const key = await freshDevice();
     const session = await installManifest(key, manifest([ticket(1)]), 600_000);
     const before = Date.now();
@@ -260,12 +272,38 @@ describe("the queue of passes and the sync (RG-13)", () => {
   });
 });
 
+describe("the account of the agent ends by itself (T26)", () => {
+  it("refuses to open after the end of the account, with no network, and erases the list", async () => {
+    const key = await freshDevice();
+    await installManifest(
+      key,
+      { ...manifest([ticket(1)]), agent_until: new Date(Date.now() - 60_000).toISOString() },
+      null,
+    );
+    expect(await unlock("4821")).toEqual({ status: "expired" });
+    expect(await store.readSealedManifest()).toBeNull();
+  });
+  it("opens while the account is valid", async () => {
+    const key = await freshDevice();
+    await installManifest(
+      key,
+      { ...manifest([ticket(1)]), agent_until: new Date(Date.now() + 3_600_000).toISOString() },
+      null,
+    );
+    expect((await unlock("4821")).status).toBe("ok");
+  });
+});
+
 describe("entry by waiver offline (S22)", () => {
   async function pinRecord(pin: string) {
     const salt = new Uint8Array(16).fill(3);
     const iterations = 100_000;
-    const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
-    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations }, material, 256));
+    const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, [
+      "deriveBits",
+    ]);
+    const bits = new Uint8Array(
+      await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations }, material, 256),
+    );
     return { hash: toBase64Url(bits), salt: toBase64Url(salt), iterations };
   }
 
@@ -274,10 +312,17 @@ describe("entry by waiver offline (S22)", () => {
     const withPin: Manifest = { ...manifest([ticket(1)]), supervisor: await pinRecord("9021") };
     const session = await installManifest(key, withPin, null);
     const base = { ticketId: uuid(1), sessionId: SESSION, gate: "A" };
-    expect(await recordWaiver(session, { ...base, reason: "ok", supervisorPin: "9021" })).toEqual({ ok: false, why: "reason_required" });
-    expect(await recordWaiver(session, { ...base, reason: "Billet perdu, identité vérifiée", supervisorPin: "0000" })).toEqual({ ok: false, why: "bad_pin" });
+    expect(await recordWaiver(session, { ...base, reason: "ok", supervisorPin: "9021" })).toEqual({
+      ok: false,
+      why: "reason_required",
+    });
+    expect(
+      await recordWaiver(session, { ...base, reason: "Billet perdu, identité vérifiée", supervisorPin: "0000" }),
+    ).toEqual({ ok: false, why: "bad_pin" });
     expect(await pendingCount()).toBe(0);
-    expect(await recordWaiver(session, { ...base, reason: "Billet perdu, identité vérifiée", supervisorPin: "9021" })).toEqual({ ok: true });
+    expect(
+      await recordWaiver(session, { ...base, reason: "Billet perdu, identité vérifiée", supervisorPin: "9021" }),
+    ).toEqual({ ok: true });
     const [scan] = await store.listScans();
     expect(scan).toMatchObject({ kind: "override", note: "Billet perdu, identité vérifiée", ticketId: uuid(1) });
   });
@@ -285,6 +330,14 @@ describe("entry by waiver offline (S22)", () => {
   it("is impossible when no supervisor PIN was set for the event", async () => {
     const key = await freshDevice();
     const session = await installManifest(key, manifest([ticket(1)]), null);
-    expect(await recordWaiver(session, { ticketId: uuid(1), sessionId: SESSION, gate: "A", reason: "Billet perdu", supervisorPin: "1234" })).toEqual({ ok: false, why: "no_supervisor" });
+    expect(
+      await recordWaiver(session, {
+        ticketId: uuid(1),
+        sessionId: SESSION,
+        gate: "A",
+        reason: "Billet perdu",
+        supervisorPin: "1234",
+      }),
+    ).toEqual({ ok: false, why: "no_supervisor" });
   });
 });
