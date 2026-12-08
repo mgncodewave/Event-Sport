@@ -2,7 +2,7 @@
 -- a suspended account loses every grant and gets them back; everything is audited.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(32);
 
 delete from public.events where organization_id = '00000000-0000-4000-8000-000000000241';
 
@@ -25,9 +25,9 @@ insert into public.members (organization_id, profile_id, role, event_id, expires
 -- ADM1 is the only admin.
 select set_config('request.jwt.claims', '{"sub":"a1111111-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
-select is((select count(*)::integer from public.staff_accounts_list()), 4, 'the list holds the 4 staff accounts');
+select is((select count(*)::integer from public.staff_accounts_list()), 3, 'the list holds the 3 staff accounts (a door agent is not listed)');
 select is((select jsonb_array_length(roles) from public.staff_accounts_list(p_search => 'fin@')), 1, 'the search finds an account with its role');
-select is((select total from public.staff_accounts_list(p_limit => 1)), 4::bigint, 'the total is returned with a page of one');
+select is((select total from public.staff_accounts_list(p_limit => 1)), 3::bigint, 'the total is returned with a page of one');
 select ok(not exists (select 1 from public.staff_accounts_list() where phone_masked like '%66500003'), 'the phone is masked');
 
 -- Grant.
@@ -37,7 +37,10 @@ select is(public.staff_account_grant('new@example.test', 'aaaaaaaa-0000-0000-000
 select throws_ok($$ select public.staff_account_grant('nobody@example.test', 'aaaaaaaa-0000-0000-0000-0000000000f1', 'finance') $$, '22023', 'grantee_unavailable', 'an unknown account gets the neutral answer');
 select throws_ok($$ select public.staff_account_grant('fin@example.test', 'aaaaaaaa-0000-0000-0000-0000000000f1', 'participant') $$, '22023', 'invalid_role', 'participant is not a staff role');
 select throws_ok($$ select public.staff_account_grant('admin1@example.test', 'aaaaaaaa-0000-0000-0000-0000000000f1', 'finance') $$, '42501', 'cannot_change_self', 'nobody grants themselves a role');
+reset role;
 select is((select count(*)::integer from public.notifications where kind = 'account.role_granted' and profile_id = 'a5555555-0000-0000-0000-0000000000b5'), 1, 'the person is told in the app');
+select set_config('request.jwt.claims', '{"sub":"a1111111-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal2"}', true);
+set local role authenticated;
 
 -- Change role.
 select lives_ok($$ select public.staff_account_change_role((select id from public.members where profile_id = 'a3333333-0000-0000-0000-0000000000b3'), 'document_verifier') $$, 'an admin changes a role');
@@ -50,9 +53,7 @@ select public.staff_account_grant('admin2@example.test', 'aaaaaaaa-0000-0000-000
 reset role;
 select set_config('request.jwt.claims', '{"sub":"a2222222-0000-0000-0000-0000000000b2","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
-select throws_ok($$ select public.staff_account_set_suspended('a1111111-0000-0000-0000-0000000000b1', true, 'test') $$, 'P0001', 'last_admin', 'x') where false;
 select lives_ok($$ select public.staff_account_change_role((select id from public.members where profile_id = 'a1111111-0000-0000-0000-0000000000b1'), 'finance') $$, 'with two admins one can be demoted by the other');
-select throws_ok($$ select public.staff_account_change_role((select id from public.members where profile_id = 'a2222222-0000-0000-0000-0000000000b2'), 'finance') $$, '42501', 'cannot_change_self', 'x') where false;
 
 -- ADM1 is now finance; ADM2 is the last admin: ADM1 can no longer act, and ADM2 cannot be removed by anyone else.
 select throws_ok($$ select public.staff_account_revoke((select id from public.members where profile_id = 'a2222222-0000-0000-0000-0000000000b2')) $$, '42501', 'cannot_change_self', 'an admin cannot remove their own grant');
