@@ -2,7 +2,7 @@
 -- rates it; any staff member of the event reports an incident, only the manager resolves it; strangers see nothing; every change is audited.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(40);
 
 delete from public.events where organization_id = '00000000-0000-4000-8000-000000000241';
 
@@ -90,6 +90,33 @@ select throws_ok($$ select * from public.risk_library $$, '42501', null, 'the li
 reset role;
 select ok((select count(*) from public.audit_log where action = 'risks.instantiated' and target_id = 'eeeeeeee-0000-0000-0000-0000000011e1') = 1, 'the copy is audited');
 select ok((select count(*) from public.audit_log where action in ('risk.updated', 'incident.created', 'incident.resolved')) >= 4, 'updates, incident reports and resolutions are audited');
+
+
+-- Technical health: platform admin only, counts only.
+reset role;
+insert into public.members (organization_id, profile_id, role) values ('aaaaaaaa-0000-0000-0000-0000000000d1', 'e4444444-0000-0000-0000-000000000004', 'platform_admin');
+select set_config('request.jwt.claims', '{"sub":"e4444444-0000-0000-0000-000000000004","role":"authenticated","aal":"aal2"}', true);
+set local role authenticated;
+select is((public.platform_health() ->> 'incidents_open')::integer, 0, 'the health board counts open incidents (the only one is resolved)');
+select is((public.platform_health() ->> 'critical_risks_open')::integer, 5, 'the health board counts the open critical risks (R29 was lowered)');
+select ok(public.platform_health() ? 'last_audit_at', 'the health board returns the last audit time');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"e1111111-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}', true);
+set local role authenticated;
+select throws_ok($$ select public.platform_health() $$, '42501', 'forbidden', 'a manager cannot read the health board');
+
+-- Audit viewer: platform admins read, filters work, nobody rewrites the log.
+reset role;
+select set_config('request.jwt.claims', '{"sub":"e4444444-0000-0000-0000-000000000004","role":"authenticated","aal":"aal2"}', true);
+set local role authenticated;
+select ok((select count(*) from public.audit_search()) > 0, 'a platform admin reads the audit log');
+select ok((select count(*) from public.audit_search(p_action => 'risks.instantiated')) >= 1, 'the action filter finds the copy of the risks');
+select is((select count(*)::integer from public.audit_search(p_action => 'risks.instantiated', p_from => now() + interval '1 day')), 0, 'the period filter excludes it');
+select throws_ok($$ update public.audit_log set action = 'tampered.xx' $$, '42501', null, 'nobody can rewrite the audit log');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"e1111111-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}', true);
+set local role authenticated;
+select throws_ok($$ select * from public.audit_search() $$, '42501', 'forbidden', 'a manager cannot read the audit log');
 
 select * from finish();
 rollback;

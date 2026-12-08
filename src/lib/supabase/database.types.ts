@@ -369,6 +369,47 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      event_risks: {
+        Row: {
+          id: string;
+          event_id: string;
+          library_id: string | null;
+          category: string;
+          title: string;
+          probability: number;
+          impact: number;
+          score: number;
+          prevention: string;
+          plan_b: string;
+          status: Database["public"]["Enums"]["risk_status"];
+          owner_id: string | null;
+          note: string | null;
+          created_at: Timestamp;
+          updated_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      event_incidents: {
+        Row: {
+          id: string;
+          event_id: string;
+          risk_id: string | null;
+          title: string;
+          description: string | null;
+          severity: Database["public"]["Enums"]["incident_severity"];
+          status: Database["public"]["Enums"]["incident_status"];
+          reported_by: string;
+          created_at: Timestamp;
+          resolved_at: Timestamp | null;
+          resolved_by: string | null;
+          resolution: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       checkin_incidents: {
         Row: {
           id: string;
@@ -826,6 +867,41 @@ export interface Database {
         };
         Returns: undefined;
       };
+      risks_instantiate: { Args: { p_event_id: string }; Returns: number };
+      risk_add: {
+        Args: {
+          p_event_id: string;
+          p_category: string;
+          p_title: string;
+          p_probability: number;
+          p_impact: number;
+          p_prevention?: string;
+          p_plan_b?: string;
+        };
+        Returns: string;
+      };
+      risk_update: {
+        Args: {
+          p_risk_id: string;
+          p_probability?: number;
+          p_impact?: number;
+          p_status?: Database["public"]["Enums"]["risk_status"];
+          p_owner_id?: string;
+          p_note?: string;
+        };
+        Returns: undefined;
+      };
+      incident_create: {
+        Args: {
+          p_event_id: string;
+          p_title: string;
+          p_description?: string;
+          p_severity?: Database["public"]["Enums"]["incident_severity"];
+          p_risk_id?: string;
+        };
+        Returns: string;
+      };
+      incident_resolve: { Args: { p_incident_id: string; p_resolution: string }; Returns: undefined };
       participants_list: {
         Args: {
           p_event_id: string;
@@ -851,6 +927,41 @@ export interface Database {
       event_registration_rows: {
         Args: { p_event_id: string };
         Returns: { status: Database["public"]["Enums"]["registration_status"]; created_at: Timestamp }[];
+      };
+      participants_statistics: {
+        Args: { p_event_id: string };
+        Returns: {
+          category: string;
+          status: Database["public"]["Enums"]["registration_status"] | null;
+          sex: string;
+          age_band: string;
+          n: number;
+        }[];
+      };
+      log_export: { Args: { p_event_id: string; p_type: string; p_rows: number }; Returns: undefined };
+      platform_health: { Args: Record<string, never>; Returns: Json };
+      audit_search: {
+        Args: {
+          p_category?: Database["public"]["Enums"]["audit_category"];
+          p_action?: string;
+          p_actor?: string;
+          p_from?: string;
+          p_to?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: {
+          id: number;
+          at: Timestamp;
+          category: Database["public"]["Enums"]["audit_category"];
+          action: string;
+          actor_id: string | null;
+          actor_role: string | null;
+          target_type: string | null;
+          target_id: string | null;
+          meta: Json | null;
+          total: number;
+        }[];
       };
       log_payments_export: { Args: { p_event_id: string; p_rows: number }; Returns: undefined };
       desk_lookup: {
@@ -1045,6 +1156,9 @@ export interface Database {
       payment_mode: "mobile_money" | "cash" | "free";
       ticket_status: "pending" | "active" | "used" | "revoked";
       checkin_outcome: "accepted" | "duplicate" | "refused" | "pending" | "override";
+      risk_status: "open" | "mitigating" | "accepted" | "closed";
+      incident_severity: "low" | "medium" | "high" | "critical";
+      incident_status: "open" | "resolved";
       checkin_incident_kind: "double_pass" | "override" | "unknown_ticket" | "clock_skew";
       ticket_revocation_reason: "reissued" | "refunded" | "cancelled" | "fraud" | "correction";
       refund_status: "requested" | "awaiting_second" | "approved" | "rejected" | "refunded";
