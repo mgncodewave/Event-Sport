@@ -40,7 +40,9 @@ export function eventPulse(rows: PulseRegistration[], now: Date, days = 14): Eve
 }
 
 /** Total confirmed money of an event, in whole FCFA (RG-07). */
-export function collectedFcfa(rows: { status: string; amount_fcfa: number; received_amount_fcfa: number | null }[]): number {
+export function collectedFcfa(
+  rows: { status: string; amount_fcfa: number; received_amount_fcfa: number | null }[],
+): number {
   return rows
     .filter((row) => row.status === "confirmed")
     .reduce((sum, row) => sum + (row.received_amount_fcfa ?? row.amount_fcfa), 0);

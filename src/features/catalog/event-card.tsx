@@ -33,7 +33,10 @@ export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {
   return (
     <li className="theme-night reveal group relative flex min-w-0 flex-col overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#0f1f1a] text-white shadow-lift transition-transform duration-300 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral motion-safe:hover:-translate-y-1">
       <div className="relative h-36 overflow-hidden bg-[radial-gradient(80%_120%_at_90%_0%,rgb(184_242_59/0.28),transparent_60%),linear-gradient(150deg,#1b3a2e,#0b1714)]">
-        <span aria-hidden className="absolute top-[62%] -left-10 h-7 w-[130%] -rotate-[14deg] bg-lime/90 transition-transform duration-500 motion-safe:group-hover:translate-x-3" />
+        <span
+          aria-hidden
+          className="absolute top-[62%] -left-10 h-7 w-[130%] -rotate-[14deg] bg-lime/90 transition-transform duration-500 motion-safe:group-hover:translate-x-3"
+        />
         <span aria-hidden className="absolute top-[82%] -left-10 h-3 w-[130%] -rotate-[14deg] bg-coral" />
         <Trophy aria-hidden className="absolute -top-3 right-24 size-28 rotate-12 text-white/5" />
         <span className="absolute top-4 left-4 inline-flex items-center rounded-full bg-white/12 px-3 py-1 text-xs font-bold tracking-wide uppercase backdrop-blur">

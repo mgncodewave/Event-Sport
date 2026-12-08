@@ -33,7 +33,7 @@ export function StaffShell({
   return (
     <div className="min-h-dvh bg-forest p-2 sm:p-3">
       <div className="relative isolate flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-night text-white sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] lg:flex-row">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div className="absolute -top-40 left-1/4 size-[34rem] rounded-full bg-lime/10 blur-3xl" />
           <div className="absolute -right-32 bottom-0 size-[28rem] rounded-full bg-coral/10 blur-3xl" />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_23_20/0.2),rgb(5_13_11/0.6))]" />
@@ -71,7 +71,10 @@ export function StaffShell({
                   {officialContact.phoneDisplay}
                 </a>
               </div>
-              <div aria-hidden className="h-1.5 rounded-full bg-[linear-gradient(90deg,var(--color-lime)_0_40%,var(--color-coral)_40%_60%,transparent_60%)]" />
+              <div
+                aria-hidden
+                className="h-1.5 rounded-full bg-[linear-gradient(90deg,var(--color-lime)_0_40%,var(--color-coral)_40%_60%,transparent_60%)]"
+              />
             </div>
           </div>
         </aside>
