@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 
 const W = 520;
 const H = 180;
-const PAD = { top: 18, right: 10, bottom: 22, left: 10 };
+const PAD = { top: 18, right: 10, bottom: 8, left: 10 };
 
 /**
  * Small area chart in plain SVG (no chart library): a lime curve with a soft fill, dots on each point, the last value
@@ -69,29 +69,21 @@ export function AreaChart({
         {xy.map(([x, y], i) => (
           <circle key={i} cx={x} cy={y} r={i === xy.length - 1 ? 4.5 : 2.5} fill="var(--color-lime)" />
         ))}
-        {labels.map((label, i) => (
-          <text
-            key={label + i}
-            x={i === 0 ? PAD.left : i === 1 ? W / 2 : W - PAD.right}
-            y={H - 4}
-            textAnchor={i === 0 ? "start" : i === 1 ? "middle" : "end"}
-            fontSize="10"
-            fill="currentColor"
-            fillOpacity="0.6"
-          >
-            {label}
-          </text>
-        ))}
       </svg>
       {last && (
         <span
           aria-hidden
-          className="absolute -translate-x-full -translate-y-full rounded-full bg-lime px-2.5 py-1 text-xs font-bold whitespace-nowrap text-night shadow-glow"
+          className="absolute -translate-x-full -translate-y-full rounded-full bg-lime px-2.5 py-1 text-sm font-bold whitespace-nowrap text-night shadow-glow"
           style={{ left: `${(last[0] / W) * 100}%`, top: `${(last[1] / H) * 100}%` }}
         >
           {lastLabel}
         </span>
       )}
+      <div aria-hidden className="mt-2 flex justify-between text-sm font-medium text-muted">
+        {labels.map((label, i) => (
+          <span key={label + i}>{label}</span>
+        ))}
+      </div>
       <figcaption className="sr-only">{summary}</figcaption>
     </figure>
   );

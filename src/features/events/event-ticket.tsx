@@ -1,4 +1,4 @@
-import { CalendarDays } from "lucide-react";
+import { ArrowRight, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { dayAndMonth } from "@/lib/dates";
@@ -22,57 +22,52 @@ export interface EventTicketData {
 }
 
 /**
- * An event as a ticket: date stub on the left, perforation, details on the right. The whole ticket is one link
- * (the name), so a finger or a click anywhere opens the event. Notches are a CSS mask (see `.ticket`); browsers
- * without mask support just show a plain rectangle.
+ * An event of the back-office as a rich card (D-107, like the public cards): a dark visual band with the diagonal
+ * brand strips and the date chip, then the name, the dates and the badges. The whole card is one link (the name).
  */
 export function EventTicket({ event }: { event: EventTicketData }) {
   const stub = event.firstStart ? dayAndMonth(new Date(event.firstStart)) : null;
   return (
-    <li className="ticket-wrap reveal group relative flex min-w-0 rounded-card transition-transform has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral motion-safe:hover:-translate-y-0.5">
-      <div className="ticket flex w-full overflow-hidden rounded-card bg-surface text-ink">
-        <div className="relative flex w-(--stub) shrink-0 flex-col items-center justify-center gap-1 bg-night px-2 py-6 text-white">
-          <span
-            aria-hidden
-            className="absolute inset-y-0 left-0 w-1.5"
-            style={{
-              background:
-                "linear-gradient(180deg, var(--color-green) 0 33.3%, var(--color-coral) 33.3% 66.6%, var(--color-lime) 66.6%)",
-            }}
-          />
+    <li className="reveal group relative flex min-w-0 flex-col overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#0f1f1a] text-white shadow-lift transition-transform duration-300 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral motion-safe:hover:-translate-y-1">
+      <div
+        aria-hidden
+        className="relative h-20 overflow-hidden bg-[radial-gradient(80%_120%_at_90%_0%,rgb(184_242_59/0.26),transparent_60%),linear-gradient(150deg,#1b3a2e,#0b1714)] sm:h-28"
+      >
+        <span className="absolute top-[58%] -left-10 h-6 w-[130%] -rotate-[12deg] bg-lime/90 transition-transform duration-500 motion-safe:group-hover:translate-x-3" />
+        <span className="absolute top-[80%] -left-10 h-2.5 w-[130%] -rotate-[12deg] bg-coral" />
+        <span className="absolute top-3 right-3 flex min-w-16 flex-col items-center rounded-2xl border border-white/15 bg-night/85 px-3 py-2">
           {stub ? (
             <>
-              <span aria-hidden className="num-display text-5xl sm:text-6xl">
-                {stub.day}
-              </span>
-              <span aria-hidden className="font-display text-xl font-extrabold tracking-wide text-coral uppercase">
-                {stub.month}
-              </span>
+              <span className="num-display text-3xl text-lime">{stub.day}</span>
+              <span className="text-sm font-bold tracking-wide text-coral uppercase">{stub.month}</span>
             </>
           ) : (
-            <CalendarDays aria-hidden className="size-10 text-coral" strokeWidth={1.5} />
+            <CalendarDays className="size-7 text-coral" />
           )}
-        </div>
-        <span aria-hidden className="absolute inset-y-5 left-(--stub) border-l-2 border-dashed border-line" />
-        <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 pl-6 sm:p-5 sm:pl-7">
-          <h2 className="text-lg leading-snug font-bold break-words text-ink">
-            <Link
-              href={event.href ?? `/staff/evenements/${event.id}`}
-              className="underline decoration-forest/40 underline-offset-4 outline-none group-hover:decoration-forest after:absolute after:inset-0 after:content-['']"
-            >
-              {event.name}
-            </Link>
-          </h2>
-          <p className="text-sm text-muted">{event.datesLabel}</p>
-          {event.details}
-          <div className="mt-auto flex flex-wrap gap-2">
-            {event.badges ?? (
-              <>
-                <EventStatusBadge status={event.status} />
-                <RegistrationBadge state={event.registration} />
-              </>
-            )}
-          </div>
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <h2 className="font-display text-xl leading-tight font-bold break-words uppercase">
+          <Link
+            href={event.href ?? `/staff/evenements/${event.id}`}
+            className="outline-none after:absolute after:inset-0 after:content-['']"
+          >
+            {event.name}
+          </Link>
+        </h2>
+        <p className="text-sm text-white/85 first-letter:uppercase">{event.datesLabel}</p>
+        {event.details}
+        <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+          {event.badges ?? (
+            <>
+              <EventStatusBadge status={event.status} />
+              <RegistrationBadge state={event.registration} />
+            </>
+          )}
+          <ArrowRight
+            aria-hidden
+            className="ml-auto size-5 text-lime transition-transform motion-safe:group-hover:translate-x-1"
+          />
         </div>
       </div>
     </li>

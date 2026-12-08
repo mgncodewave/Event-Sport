@@ -34,7 +34,7 @@ export function PhoneTicket({ target, className }: { target: string; className?:
             <CheckCircle2 className="size-5" />
             {t.valid}
           </p>
-          <p className="text-xs text-[#4f5a55]">{t.hint}</p>
+          <p className="text-sm text-[#4f5a55]">{t.hint}</p>
         </div>
         <div className="relative h-14 overflow-hidden bg-[#0b1714]">
           <span className="absolute bottom-3 -left-6 h-3 w-[140%] -rotate-[8deg] bg-[#b8f23b]" />

@@ -39,7 +39,7 @@ export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {
         />
         <span aria-hidden className="absolute top-[82%] -left-10 h-3 w-[130%] -rotate-[14deg] bg-coral" />
         <Trophy aria-hidden className="absolute -top-3 right-24 size-28 rotate-12 text-white/5" />
-        <span className="absolute top-4 left-4 inline-flex items-center rounded-full bg-white/12 px-3 py-1 text-xs font-bold tracking-wide uppercase backdrop-blur">
+        <span className="absolute top-4 left-4 inline-flex items-center rounded-full bg-white/12 px-3 py-1 text-sm font-bold tracking-wide uppercase backdrop-blur">
           {event.sport}
         </span>
         <span
@@ -49,7 +49,7 @@ export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {
           {stub ? (
             <>
               <span className="num-display text-3xl text-lime">{stub.day}</span>
-              <span className="text-xs font-bold tracking-wide text-coral uppercase">{stub.month}</span>
+              <span className="text-sm font-bold tracking-wide text-coral uppercase">{stub.month}</span>
             </>
           ) : (
             <CalendarDays className="size-7 text-coral" />
@@ -62,7 +62,7 @@ export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {
             {event.name}
           </Link>
         </h2>
-        <p className="text-sm text-white/75 first-letter:uppercase">{datesLabel(event)}</p>
+        <p className="text-sm text-white/85 first-letter:uppercase">{datesLabel(event)}</p>
         <ul className="flex flex-col gap-1.5 text-sm text-white/90">
           {event.venue && (
             <li className="flex items-start gap-2">
@@ -76,7 +76,7 @@ export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {
               <span>
                 {t.from} <strong>{price === 0 ? t.free : formatFcfa(price)}</strong>
                 {availability === "open" && (
-                  <span className="text-white/70"> · {left > 0 ? t.placesLeft(left) : t.noPlace}</span>
+                  <span className="text-white/85"> · {left > 0 ? t.placesLeft(left) : t.noPlace}</span>
                 )}
               </span>
             </li>

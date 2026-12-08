@@ -109,7 +109,7 @@ export function StaffDashboard({
           aria-hidden
           className="pointer-events-none absolute -right-8 -bottom-10 -z-10 size-52 rotate-[-12deg] text-lime/[0.06] @3xl:right-[38%] @3xl:size-64"
         />
-        <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-white/80">
+        <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-white/90">
           <CalendarClock aria-hidden className="size-4 text-lime" />
           {t.dashboard.nextTitle}
         </p>
@@ -122,7 +122,7 @@ export function StaffDashboard({
               >
                 {next.name}
               </h2>
-              <p className="mt-2 text-white/80 first-letter:uppercase">{formatDay(nextStart)}</p>
+              <p className="mt-2 text-white/90 first-letter:uppercase">{formatDay(nextStart)}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <EventStatusBadge status={next.status} />
                 <RegistrationBadge state={next.registration} />
@@ -147,7 +147,7 @@ export function StaffDashboard({
             <h2 id="next-event" className="h-section">
               {t.dashboard.nextNone}
             </h2>
-            <p className="max-w-md text-white/80">{t.dashboard.nextNoneHint}</p>
+            <p className="max-w-md text-white/90">{t.dashboard.nextNoneHint}</p>
             {canCreate && (
               <Button asChild size="lg" className="self-start">
                 <Link href="/staff/evenements/nouveau">{messages.events.list.create}</Link>
