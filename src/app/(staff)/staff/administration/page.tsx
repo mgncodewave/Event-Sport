@@ -97,6 +97,9 @@ export default async function AdministrationPage({ searchParams }: PageProps<"/s
   return (
     <StaffShell title={t.title} lead={t.lead}>
       <div className="flex flex-col gap-(--space-stack)">
+        <Link href="/staff/administration/comptes" className="font-semibold underline">
+          {t.accountsLink}
+        </Link>
         <section aria-labelledby="health">
           <h2 id="health" className="h-sub mb-3">
             {t.health.title}
