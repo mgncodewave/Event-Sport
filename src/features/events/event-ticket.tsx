@@ -31,7 +31,7 @@ export function EventTicket({ event }: { event: EventTicketData }) {
   return (
     <li className="ticket-wrap reveal group relative flex min-w-0 rounded-card transition-transform has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral motion-safe:hover:-translate-y-0.5">
       <div className="ticket flex w-full overflow-hidden rounded-card bg-surface text-ink">
-        <div className="relative flex w-(--stub) shrink-0 flex-col items-center justify-center gap-1 bg-ink px-2 py-6 text-paper">
+        <div className="relative flex w-(--stub) shrink-0 flex-col items-center justify-center gap-1 bg-night px-2 py-6 text-white">
           <span
             aria-hidden
             className="absolute inset-y-0 left-0 w-1.5"
