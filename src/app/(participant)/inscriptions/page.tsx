@@ -65,7 +65,7 @@ function PeopleTabs({ people, current }: { people: RegistrationFile["participant
             <Link
               href={item.id ? `/inscriptions?pour=${item.id}` : "/inscriptions"}
               aria-current={item.id === current ? "page" : undefined}
-              className="inline-flex min-h-11 items-center rounded-full border-2 border-ink px-4 text-sm font-bold aria-[current=page]:bg-ink aria-[current=page]:text-white"
+              className="inline-flex min-h-11 items-center rounded-full border-2 border-ink px-4 text-sm font-bold aria-[current=page]:bg-ink aria-[current=page]:text-paper"
             >
               {item.label}
             </Link>

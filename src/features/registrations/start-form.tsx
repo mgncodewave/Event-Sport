@@ -91,7 +91,7 @@ export function StartForm({ eventId, options }: { eventId: string; options: Star
                 return (
                   <label
                     key={category.id}
-                    className="flex min-h-14 cursor-pointer items-center gap-3 rounded-field border border-line bg-white px-4 py-3 has-checked:border-forest has-checked:bg-forest-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest has-disabled:cursor-not-allowed has-disabled:bg-paper has-disabled:text-muted"
+                    className="flex min-h-14 cursor-pointer items-center gap-3 rounded-field border border-line bg-surface px-4 py-3 has-checked:border-forest has-checked:bg-forest-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest has-disabled:cursor-not-allowed has-disabled:bg-paper has-disabled:text-muted"
                   >
                     <input
                       type="radio"

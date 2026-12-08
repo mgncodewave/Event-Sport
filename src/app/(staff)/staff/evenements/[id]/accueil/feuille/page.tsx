@@ -22,7 +22,7 @@ export default async function AttendanceSheetPage({ params }: PageProps<"/staff/
   for (const row of rows) byCategory.set(row.category, [...(byCategory.get(row.category) ?? []), row]);
 
   return (
-    <main id="contenu" className="mx-auto max-w-5xl bg-white p-6 text-ink print:p-0">
+    <main id="contenu" className="mx-auto max-w-5xl bg-surface p-6 text-ink print:p-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-extrabold">{t.heading(detail.event.name)}</h1>
         <PrintButton />

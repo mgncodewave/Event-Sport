@@ -17,7 +17,7 @@ Phase en cours : **P09 codée sur la branche `p09-door` (ARRÊT P09 : test sur v
 | P07 | Paiement Mobile Money (mock), espèces, rapprochement | R2 | Terminé (ARRÊT) | 07/12/2026 | Agrégateur non choisi, société non formalisée (bloquant pour le réel) ; politique de remboursement RG-10 ; plafonds D-085 ; e2e et k6 non exécutés |
 | P08 | Billets QR et espace participant (S09, S10) | R2 | Codé (ARRÊT) | 07/12/2026 | e2e `@supabase` non exécutés ici ; rotation à répéter en préproduction ; écran de scan avec P09 |
 | P09 | Accueil hors ligne (S21, S22) | R2 | Codé (ARRÊT) | 08/12/2026 | Test sur vrais téléphones Android à faire par Richard (procédure dans `docs/EXPLOITATION.md` §2) ; e2e sans base exécutés ici, caméra non testable ici |
-| P10 | Notifications SMS et e-mail | R2 | Codé (ARRÊT) | 08/12/2026 | Textes à valider par la communication ; expéditeur SMS et adresse e-mail (D-109) ; planificateur par minute externe (D-111) ; e2e non écrit (mocks vérifiés en unitaire et pgTAP) |
+| P10 | Notifications SMS et e-mail | R2 | Codé (ARRÊT) | 08/12/2026 | Textes à valider par la communication ; expéditeur SMS et adresse e-mail (D-110) ; planificateur par minute externe (D-112) ; e2e non écrit (mocks vérifiés en unitaire et pgTAP) |
 | P10 | Notifications SMS et e-mail | R2 | À faire | | Nom d'expéditeur SMS, adresse d'envoi |
 | P11 | Tableau de bord, participants, exports, risques, admin, audit | R2 | À faire | | X1 et X2 périmètre R2 |
 | P12 | Qualité, sécurité, mise en production | — | À faire | | Test d'intrusion externe, relecture juridique |
@@ -96,7 +96,7 @@ Phase en cours : **P09 codée sur la branche `p09-door` (ARRÊT P09 : test sur v
 ### Phase P10
 
 - Boîte d'envoi + déclencheurs (migration `20261213090000`), 68 tests pgTAP, 130 tests de textes, 9 tests du worker, route `/api/cron/notifications`, route `/api/account/promotions`, page `/messages-officiels`.
-- Décisions D-107 à D-111. Reste : validation des textes, expéditeur, planificateur externe, lien de pied de page et écran du journal (périmètre design).
+- Décisions D-108 à D-112. Reste : validation des textes, expéditeur, planificateur externe, lien de pied de page et écran du journal (périmètre design).
 
 ### Phase P09
 - Migration `20261212090000_checkin.sql` : téléphones déclarés et retirables à distance, passages (jamais supprimés, un seul premier passage par billet), incidents, code responsable (hash PBKDF2), liste pour la porte (`checkin_manifest`), synchronisation idempotente (`checkin_sync`, le plus ancien gagne), vues du gestionnaire (`checkin_overview`, `checkin_attendance_sheet`), plafond du compte d'agent (SEC-21) ; pgTAP `0019` (73 assertions, 919+ au total).

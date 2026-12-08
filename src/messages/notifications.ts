@@ -8,7 +8,7 @@ import { formatFcfa } from "@/lib/money";
  *   - informal voice for the participant ("tu"), formal voice for a parent or guardian ("vous");
  *   - the SMS is the same text turned into plain GSM-7 characters (one segment = 160 characters when the variables are
  *     reasonable), always ending with the single sender name.
- * The texts are submitted to the communication team for validation of the tone (ARRÊT P10, D-109).
+ * The texts are submitted to the communication team for validation of the tone (ARRÊT P10, D-110).
  */
 
 export type NotificationKind =

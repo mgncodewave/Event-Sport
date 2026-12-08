@@ -296,7 +296,7 @@ export function ReviewWorkspace({
                   className={`flex min-h-11 flex-col items-start gap-1 rounded-xl border-2 px-3 py-2 text-left text-sm font-semibold ${
                     doc.id === activeId
                       ? "border-forest bg-forest-bg text-ink"
-                      : "border-line bg-white text-ink hover:bg-paper"
+                      : "border-line bg-surface text-ink hover:bg-paper"
                   }`}
                 >
                   {typeLabel(doc.type)}

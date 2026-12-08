@@ -24,7 +24,7 @@ export default async function DoorHomePage() {
   const events = data ?? [];
   return (
     <div className="min-h-dvh bg-forest p-2 sm:p-3">
-      <main id="contenu" className="mx-auto min-h-[calc(100dvh-1rem)] max-w-xl rounded-[1.75rem] bg-white p-5 sm:p-8">
+      <main id="contenu" className="mx-auto min-h-[calc(100dvh-1rem)] max-w-xl rounded-[1.75rem] bg-surface p-5 sm:p-8">
         <h1 className="h-section mb-2">{t.title}</h1>
         <p className="mb-6">{t.lead}</p>
         {events.length === 0 ? (

@@ -48,7 +48,7 @@ export default function ThanksPage() {
           <li>
             <Link
               href="/evenements"
-              className="press lift flex min-h-16 items-center gap-3 rounded-card border border-line bg-white p-4 font-bold"
+              className="press lift flex min-h-16 items-center gap-3 rounded-card border border-line bg-surface p-4 font-bold"
             >
               <CalendarDays aria-hidden className="size-6 text-forest" />
               {t.events}
@@ -57,7 +57,7 @@ export default function ThanksPage() {
           <li>
             <Link
               href="/#faq"
-              className="press lift flex min-h-16 items-center gap-3 rounded-card border border-line bg-white p-4 font-bold"
+              className="press lift flex min-h-16 items-center gap-3 rounded-card border border-line bg-surface p-4 font-bold"
             >
               <HelpCircle aria-hidden className="size-6 text-forest" />
               {t.faq}

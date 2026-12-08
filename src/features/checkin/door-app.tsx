@@ -507,7 +507,7 @@ export function DoorApp({ eventId, eventName }: { eventId: string; eventName: st
       {session && (
         <nav
           aria-label={t.tabs.label}
-          className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-white p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+          className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
         >
           <ul className="mx-auto grid max-w-xl grid-cols-3 gap-2">
             {tabs.map(({ id, label, Icon }) => (
@@ -518,7 +518,7 @@ export function DoorApp({ eventId, eventName }: { eventId: string; eventName: st
                   onClick={() => setTab(id)}
                   className={cn(
                     "press flex min-h-16 w-full flex-col items-center justify-center gap-1 rounded-2xl text-base font-bold",
-                    tab === id ? "bg-ink text-white" : "bg-neutral-bg text-ink",
+                    tab === id ? "bg-ink text-paper" : "bg-neutral-bg text-ink",
                   )}
                 >
                   <Icon aria-hidden className="size-6" />

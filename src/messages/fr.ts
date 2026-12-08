@@ -37,6 +37,7 @@ export const messages = {
       payment: { title: "Paiement reçu", text: "Mobile Money" },
       ticket: { title: "Billet QR prêt", text: "À présenter à l’entrée" },
     },
+    phone: { title: "Ton billet", valid: "Billet validé", hint: "Présente-le à l’entrée" },
     live: {
       open: (n: number) =>
         n === 1 ? "1 événement ouvert aux inscriptions" : `${n} événements ouverts aux inscriptions`,
@@ -230,6 +231,7 @@ export const messages = {
       sessions: (n: number) => (n === 1 ? "1 session" : `${n} sessions`),
       placesLeft: (n: number) => (n === 1 ? "1 place restante" : `${n} places restantes`),
       noPlace: "Plus de place",
+      cta: "Voir et s’inscrire",
     },
     unavailable: "Les événements sont momentanément indisponibles. Réessaie dans un instant.",
   },
@@ -1206,6 +1208,8 @@ export const messages = {
       soon: "Bientôt",
       site: "Voir le site",
       help: "Besoin d’aide ?",
+      section: "Pilotage",
+      space: "Espace du personnel",
     },
     dashboard: {
       nextTitle: "Prochain événement",
@@ -1227,6 +1231,44 @@ export const messages = {
       breakdownLabel: "Répartition de vos événements par statut",
       breakdownEmpty: "Aucun événement pour l’instant.",
       total: "au total",
+      orgTitle: "Vos événements",
+      pulse: {
+        label: "Chiffres clés du prochain événement",
+        registered: "Inscrits",
+        places: "Places restantes",
+        placesOf: (total: number) => `sur ${total} places`,
+        collected: "Encaissé",
+        collectedHidden: "Visible par l’équipe finances",
+        alerts: "Alertes à traiter",
+        alertsDetail: (documents: number, cash: number) =>
+          `${documents} dossier${documents > 1 ? "s" : ""} à vérifier, ${cash} paiement${cash > 1 ? "s" : ""} au guichet`,
+        unavailable: "Chiffres indisponibles pour votre rôle.",
+      },
+      chart: {
+        title: "Évolution des inscriptions",
+        lead: "Sur les 14 derniers jours",
+        last: (n: number) => `${n} inscrit${n > 1 ? "s" : ""}`,
+        summary: (from: number, to: number) =>
+          `Les inscriptions sont passées de ${from} à ${to} sur les 14 derniers jours.`,
+        today: "Aujourd’hui",
+        middle: "J-7",
+        start: "J-13",
+      },
+      planning: { title: "Planning de l’événement", empty: "Aucune session pour l’instant." },
+      checklist: {
+        title: "Checklist de l’événement",
+        progress: (percent: number) => `${percent} % prêt`,
+        items: {
+          no_session: "Dates et horaires",
+          no_venue: "Lieu indiqué",
+          no_category: "Catégories et tarifs",
+          no_rules: "Règlement rédigé",
+          rules_placeholders: "Règlement complété",
+          registration_closes_after_event: "Clôture des inscriptions avant l’événement",
+        },
+        done: "Fait",
+        todo: "À faire",
+      },
     },
     roles: {
       participant: "Participant",

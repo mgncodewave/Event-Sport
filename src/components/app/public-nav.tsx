@@ -36,7 +36,7 @@ export function PublicNav({ current }: { current: PublicSection }) {
           aria-current={item.current ? "page" : undefined}
           className={cn(
             "press flex min-h-11 items-center rounded-full px-4 text-sm whitespace-nowrap transition-colors duration-200 xl:px-5",
-            item.current ? "bg-lime font-bold text-ink" : "font-medium text-white/90 hover:bg-white/10",
+            item.current ? "bg-lime font-bold text-night" : "font-medium text-white/90 hover:bg-white/10",
           )}
         >
           {item.label}
