@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
-import { Card, EmptyState, Skeleton, TricolorRule } from "@/components/ui/layout";
+import { Card, EmptyState, Skeleton } from "@/components/ui/layout";
 import { DataTable } from "@/components/ui/data-table";
 import { SportScene } from "@/components/ui/sport-scene";
 import { Stadium } from "@/components/ui/stadium";
@@ -47,8 +47,7 @@ export default async function StyleguidePage() {
       <main id="contenu" className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-10">
         <header>
           <h1 className="h-section">{messages.styleguide.title}</h1>
-          <TricolorRule />
-          <p className="text-muted">{messages.styleguide.intro}</p>
+          <p className="mt-4 text-muted">{messages.styleguide.intro}</p>
         </header>
 
         <section aria-labelledby="sg-colors">

@@ -29,7 +29,7 @@ export function DataTable<T>({
       <div className="hidden overflow-x-auto rounded-card border border-line bg-surface shadow-soft-sm md:block">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className="bg-paper text-xs tracking-[0.08em] text-muted uppercase">
+          <thead className="bg-paper text-sm tracking-[0.08em] text-muted uppercase">
             <tr>
               {columns.map((c) => (
                 <th key={c.key} scope="col" className={cn("px-4 py-3 font-bold", c.numeric && "text-right")}>

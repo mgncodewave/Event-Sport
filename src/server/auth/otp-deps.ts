@@ -1,5 +1,5 @@
 import "server-only";
-import { serverEnv } from "@/lib/env";
+import { publicEnv, serverEnv } from "@/lib/env";
 import { parseAllowedCodes, type E164 } from "@/lib/phone";
 import { DatabaseRateLimiter } from "@/lib/rate-limit";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
@@ -19,6 +19,9 @@ export async function otpDeps(): Promise<OtpDeps> {
         const { data, error } = await admin.rpc("otp_last_sent", { p_phone_hash: phoneHash });
         return error || !data ? null : new Date(data);
       },
+      async record(phoneHash) {
+        await admin.rpc("otp_send_record", { p_phone_hash: phoneHash });
+      },
     },
     auth: {
       async sendCode(phone: E164) {
@@ -36,7 +39,11 @@ export async function otpDeps(): Promise<OtpDeps> {
       },
       async sendEmailCode(email: string) {
         // shouldCreateUser: the same screen signs people in and creates accounts (neutral answer, doc 09 §6.1).
-        const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+        // emailRedirectTo: when Auth sends its own message (link, no hook), the link signs the person in (/auth/confirm).
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: true, emailRedirectTo: `${publicEnv().NEXT_PUBLIC_APP_URL}/auth/confirm` },
+        });
         if (!error) return { ok: true };
         return {
           ok: false,

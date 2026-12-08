@@ -1,7 +1,6 @@
 import { ArrowRight, CheckCircle2, Clock, MessageCircle, Phone, Plus, Quote, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { TricolorRule } from "@/components/ui/layout";
 import { ContactForm } from "@/components/site/contact-form";
 import { officialContact } from "@/config/contact";
 import { reviews } from "@/config/reviews";
@@ -170,8 +169,7 @@ export function Team() {
       <h2 id="equipe" className="h-section">
         {t.team.title}
       </h2>
-      <TricolorRule onDark />
-      <figure className="glass overflow-hidden p-2">
+      <figure className="glass mt-4 overflow-hidden p-2">
         <Image
           src={teamPhoto.src}
           alt={teamPhoto.alt}
@@ -244,8 +242,7 @@ export function Contact() {
           <h2 id="contact-titre" className="h-section">
             {t.contact.title}
           </h2>
-          <TricolorRule onDark />
-          <p className="text-white/90">{t.contact.lead}</p>
+          <p className="mt-4 text-white/90">{t.contact.lead}</p>
           <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-lime px-4 py-2 font-bold text-night">
             <Clock aria-hidden className="size-5" />
             {t.contact.promise(officialContact.responseDelay)}

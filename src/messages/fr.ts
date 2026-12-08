@@ -275,7 +275,8 @@ export const messages = {
       left: (n: number) => (n === 1 ? "1 place restante" : `${n} places restantes`),
       full: "Complet",
       closed: "Inscriptions closes",
-      progress: (taken: number, quota: number) => `${taken} places prises sur ${quota}`,
+      progress: (taken: number, quota: number) =>
+        `${taken} ${taken > 1 ? "places prises" : "place prise"} sur ${quota}`,
     },
     categoryDeadline: (when: string) => `Inscription jusqu’au ${when}`,
     documentsTitle: "Documents à fournir",
@@ -1098,7 +1099,8 @@ export const messages = {
     toSignup: { question: "Pas encore de compte ?", link: "Créer un compte" },
     oneFlow: "Un seul code suffit : si tu n’as pas encore de compte, il est créé à ce moment-là.",
     editEmail: "Modifier l’adresse",
-    checkSpam: "Rien reçu ? Regarde aussi dans tes courriers indésirables.",
+    checkSpam:
+      "Rien reçu ? Regarde aussi dans tes courriers indésirables. Si le message contient un lien, ouvre-le sur ce téléphone.",
     help: "Besoin d’aide ?",
     staffLink: { question: "Tu organises un événement ?", link: "Espace organisateur" },
     participantLink: { question: "Vous participez à un événement ?", link: "Connexion participant" },
@@ -1126,6 +1128,8 @@ export const messages = {
     signOutEverywhere: "Se déconnecter de tous les appareils",
     signedOutEverywhere: "Tu es déconnecté de tous tes appareils.",
     sessionEnded: "Ta session a pris fin. Connecte-toi à nouveau.",
+    linkInvalid:
+      "Ce lien de connexion n’est plus valable. Ouvre-le sur le téléphone qui l’a demandé, ou demande un nouveau code.",
   },
   profile: {
     title: "Mon profil",
@@ -1171,6 +1175,12 @@ export const messages = {
       revoked: "Lien retiré",
     },
     profileIncomplete: "Complète d’abord ton profil (nom, prénom, date de naissance, sexe).",
+    team: {
+      title: "Équipe d’accueil",
+      lead: "Tu fais partie de l’équipe d’un événement. Ouvre ton outil de travail.",
+      door: "Contrôle des billets",
+      desk: "Guichet",
+    },
   },
   staff: {
     loginTitle: "Espace du personnel",

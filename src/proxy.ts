@@ -6,7 +6,7 @@ import { buildCsp, cspHeaderName, generateNonce, resolveCspMode, staticSecurityH
 import { checkSession, effectiveLastActivity, strictestRule } from "@/lib/session-policy";
 import type { Database } from "@/lib/supabase/database.types";
 import { authenticatedAt, isAal2, type VerifiedClaims } from "@/server/auth/claims";
-import { isStaffPath, STAFF_LOGIN_PATH } from "@/server/auth/staff-paths";
+import { DESK_HOME_PATH, isDeskPath, isStaffPath, STAFF_LOGIN_PATH } from "@/server/auth/staff-paths";
 
 /**
  * Next.js 16 proxy (runs before every page and API route):
@@ -18,6 +18,13 @@ import { isStaffPath, STAFF_LOGIN_PATH } from "@/server/auth/staff-paths";
  * skip the gate. A prefetch is gated like any request but does not renew the inactivity clock (X1-05).
  */
 export async function proxy(request: NextRequest) {
+  // An e-mail sign-in link whose address is not on Auth's allow list falls back to the site root with ?code=:
+  // send it to the page that opens the session (/auth/confirm) instead of showing the home page signed out.
+  if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const confirm = new URL("/auth/confirm", request.url);
+    confirm.search = request.nextUrl.search;
+    return NextResponse.redirect(confirm);
+  }
   const dev = process.env.NODE_ENV === "development";
   const mode = resolveCspMode(process.env.CSP_MODE, process.env.NODE_ENV);
   const nonce = generateNonce();
@@ -103,12 +110,24 @@ async function staffGate(
   };
 
   if (!claims) return deny("connexion");
-  if (!isAal2(claims)) return deny("second_facteur");
 
   const at = authenticatedAt(claims);
   const { data: grants } = await supabase.rpc("my_roles");
   const roles = (grants ?? []).map((g) => g.role);
-  if (!roles.some((role) => role !== "door_agent")) return deny("acces", 403);
+  // Door agents sign in by SMS code without a second factor (D-043): the cash desk is the only staff area they open.
+  // At aal1 a staff member also sees only their door_agent grants, so has_staff_grant tells the two apart.
+  const deskAgentOnly = roles.length > 0 && roles.every((role) => role === "door_agent");
+  if (deskAgentOnly && !isAal2(claims)) {
+    const { data: isStaff } = await supabase.rpc("has_staff_grant");
+    if (isStaff) return deny("second_facteur");
+    if (!isDeskPath(request.nextUrl.pathname)) {
+      if (isApi) return deny("acces", 403);
+      return { deny: NextResponse.redirect(new URL(DESK_HOME_PATH, request.url)) };
+    }
+  } else {
+    if (!isAal2(claims)) return deny("second_facteur");
+    if (deskAgentOnly && !isDeskPath(request.nextUrl.pathname)) return deny("acces", 403);
+  }
 
   const secret = process.env.SESSION_ACTIVITY_SECRET;
   if (!secret || at === null) return deny("expiree");

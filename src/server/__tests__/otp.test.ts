@@ -21,7 +21,12 @@ function setup(overrides: Partial<OtpDeps> = {}) {
     pepper: "fake-pepper-for-unit-tests-000000000000",
     allowedCountryCodes: ["241"],
     now: () => clock,
-    sends: { lastSent: async () => sent.get("last") ?? null },
+    sends: {
+      lastSent: async () => sent.get("last") ?? null,
+      record: async () => {
+        sent.set("last", new Date(clock));
+      },
+    },
     auth: {
       sendCode: vi.fn(async (to: E164) => {
         issued.set(to, "123456");
@@ -176,5 +181,25 @@ describe("sign-in code by e-mail", () => {
     expect(await codeOf(verifyEmailLoginCode(deps, { email: "moi@exemple.test", code: "654321" }))).toBe(
       "VALIDATION:code_invalide",
     );
+  });
+});
+
+describe("send log without the hook (Auth test numbers)", () => {
+  it("the code is accepted even when Auth does not call the Send SMS hook", async () => {
+    const { deps } = setup();
+    // Auth's test numbers: a fixed code, no hook call, so nothing but the request itself records the send.
+    deps.auth.sendCode = vi.fn(async () => ({ ok: true as const }));
+    deps.auth.verifyCode = vi.fn(async (_to: E164, code: string) => ({ ok: code === "123456" }));
+    await requestLoginCode(deps, { phone, ip: "203.0.113.9" });
+    await expect(verifyLoginCode(deps, { phone, code: "123456" })).resolves.toEqual({ verified: true });
+  });
+
+  it("a refused send records nothing, so no code can be verified", async () => {
+    const recorded: string[] = [];
+    const { deps } = setup();
+    deps.sends.record = async (hash) => void recorded.push(hash);
+    deps.auth.sendCode = vi.fn(async () => ({ ok: false as const, kind: "sms_unavailable" as const }));
+    expect(await codeOf(requestLoginCode(deps, { phone, ip: "203.0.113.9" }))).toBe("SERVICE_INDISPONIBLE:");
+    expect(recorded).toEqual([]);
   });
 });

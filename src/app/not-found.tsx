@@ -2,7 +2,7 @@ import { BrandLogo } from "@/components/app/brand-logo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Bib, TricolorRule } from "@/components/ui/layout";
+import { Bib } from "@/components/ui/layout";
 import { Stadium } from "@/components/ui/stadium";
 import { TrackScene } from "@/components/ui/track-scene";
 import { messages } from "@/messages/fr";
@@ -38,8 +38,7 @@ export default function NotFound() {
           </div>
           <div className="flex flex-col items-start">
             <h1 className="h-hero text-[clamp(2.2rem,1.2rem+3.6vw,4rem)]">{t.title}</h1>
-            <TricolorRule onDark className="my-5 w-28" />
-            <p className="max-w-md text-lg text-white/90">{t.lead}</p>
+            <p className="mt-5 max-w-md text-lg text-white/90">{t.lead}</p>
             <p className="mt-2 max-w-md text-white/85">{t.hint}</p>
             <Button asChild size="lg" className="mt-8">
               <Link href="/">{t.home}</Link>

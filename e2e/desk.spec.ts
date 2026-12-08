@@ -5,7 +5,8 @@ import { messages } from "../src/messages/fr";
 import { expectNoSeriousA11yViolations } from "./a11y";
 import { expectNoLayoutProblems } from "./layout";
 import { holdSeat, paymentsOf, receiptsOf, registrationStatusOf } from "./helpers/payments";
-import { adminClient, createStaff, staffSignIn } from "./helpers/staff";
+import { createAccount, signInByPhone } from "./helpers/participants";
+import { adminClient, createStaff, ORGANIZATION_ID, staffSignIn } from "./helpers/staff";
 
 /*
  * P07, the cash desk (S15) and the closing of the cash, end to end. A person reserved a seat "to pay at the desk"; an agent
@@ -36,8 +37,24 @@ test.describe("P07 guichet et clôture de caisse avec Supabase @supabase", () =>
     const amount = formatFcfa(3000);
 
     // The agent opens the cash: nothing can be collected before.
-    const agent = await createStaff("door_agent", { eventId: file.event.id });
-    await staffSignIn(page, agent);
+    // A door agent signs in like everybody, with an SMS code (no password, no second factor, D-043).
+    const agent = await createAccount({ firstName: "Agent", lastName: "Guichet" });
+    const grant = await adminClient()
+      .from("members")
+      .insert({
+        organization_id: ORGANIZATION_ID,
+        profile_id: agent.id,
+        role: "door_agent",
+        event_id: file.event.id,
+        expires_at: new Date(Date.now() + 2 * 86_400_000).toISOString(),
+      });
+    expect(grant.error).toBeNull();
+    await signInByPhone(page, agent);
+    // Their account page leads to the desk; the desk is the only staff area open to them.
+    await page.getByRole("link", { name: messages.profile.team.desk }).click();
+    await expect(page).toHaveURL(new RegExp(`/staff/evenements/${file.event.id}/guichet$`));
+    await page.goto(`/staff/evenements/${file.event.id}/paiements`);
+    await expect(page).toHaveURL(/\/staff\/guichet$|\/guichet$/);
     await page.goto(`/staff/evenements/${file.event.id}/guichet`);
     await expect(page.getByRole("heading", { name: desk.session.closedTitle })).toBeVisible();
     await expectSound(page);

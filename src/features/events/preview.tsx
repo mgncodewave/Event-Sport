@@ -1,5 +1,4 @@
 import { CalendarDays, ExternalLink, FileText, MapPin, ShieldCheck, Ticket } from "lucide-react";
-import { TricolorRule } from "@/components/ui/layout";
 import { formatDay, fromLibrevilleWallTime, isWallTime } from "@/lib/dates";
 import { formatFcfa, parseFcfa } from "@/lib/money";
 import { messages } from "@/messages/fr";
@@ -144,11 +143,10 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
           <EventStatusBadge status={model.status} />
           {model.status !== "draft" && <RegistrationBadge state={model.registration} />}
           {model.sport && (
-            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs leading-6 font-bold">{model.sport}</span>
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-sm leading-6 font-bold">{model.sport}</span>
           )}
         </div>
         <h2 className="h-section mt-3 text-white">{model.name || <Missing>{t.preview.nameMissing}</Missing>}</h2>
-        <TricolorRule />
       </header>
 
       <div className="flex flex-col gap-5 px-5 py-5">

@@ -58,6 +58,11 @@ function sentence(error: PgError): FinanceResult & { ok: false } {
   return fail(t.errors.generic);
 }
 
+/**
+ * Only for actions that answer outside a modal. An action answered inside a modal (FormDialog) must NOT revalidate:
+ * the page would re-render at once, the row holding the modal would disappear with its answer, and the person would
+ * never read "Paiement confirmé" (found by the P07 e2e). The modal refreshes the page when it is closed.
+ */
 function refresh(eventId: string) {
   revalidatePath(`/staff/evenements/${eventId}/paiements`);
   revalidatePath(`/staff/evenements/${eventId}/guichet`);
@@ -83,7 +88,6 @@ export async function settlePayment(input: unknown): Promise<FinanceResult> {
   const row = data?.[0];
   if (!row) return fail(t.errors.generic);
   if (!row.ok) return fail(lookup(t.verify.refusals, row.code, t.errors.generic));
-  refresh(eventId);
   return { ok: true, message: t.verify.done(row.decision ?? "") };
 }
 
@@ -103,7 +107,6 @@ export async function requestRefund(input: unknown): Promise<FinanceResult> {
   const row = data?.[0];
   if (!row) return fail(t.errors.generic);
   if (!row.ok) return fail(lookup(t.refunds.refusals, row.code, t.errors.generic));
-  refresh(eventId);
   return { ok: true, message: t.refunds.done.requested };
 }
 
@@ -135,7 +138,6 @@ export async function rejectRefund(input: unknown): Promise<FinanceResult> {
   const row = data?.[0];
   if (!row) return fail(t.errors.generic);
   if (!row.ok) return fail(lookup(t.refunds.refusals, row.code, t.errors.generic));
-  refresh(eventId);
   return { ok: true, message: t.refunds.done.rejected };
 }
 
@@ -154,7 +156,6 @@ export async function markRefunded(input: unknown): Promise<FinanceResult> {
   const row = data?.[0];
   if (!row) return fail(t.errors.generic);
   if (!row.ok) return fail(lookup(t.refunds.refusals, row.code, t.errors.generic));
-  refresh(eventId);
   return { ok: true, message: t.refunds.done.paid };
 }
 
@@ -174,7 +175,6 @@ export async function closeCashSession(input: unknown): Promise<FinanceResult> {
   const row = data?.[0];
   if (!row) return fail(t.errors.generic);
   if (!row.ok) return fail(lookup(t.cash.refusals, row.code, t.errors.generic));
-  refresh(eventId);
   const gap = row.gap_fcfa ?? 0;
   return {
     ok: true,

@@ -7,7 +7,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/layout";
 import { EventStatusBadge } from "@/features/events/event-badges";
 import { listEvents, type EventListItem } from "@/server/events/queries";
-import { guardStaffPage } from "@/server/events/page-guard";
+import { canUseDesk, guardStaffPage } from "@/server/events/page-guard";
 import { messages } from "@/messages/fr";
 
 const t = messages.payments.desk;
@@ -17,8 +17,9 @@ export const instant = false;
 /** Entry of the desk: its cash belongs to one event, so pick it (or go straight to the only one). */
 export default async function DeskEventsPage() {
   const context = await guardStaffPage(["door_agent", "finance", "event_manager"]);
+  // Only the events whose desk this account tends (a door agent is named for one event).
   const events = (await listEvents(context.supabase)).filter(
-    (event) => event.status === "public" || event.status === "closed",
+    (event) => (event.status === "public" || event.status === "closed") && canUseDesk(context, event.id),
   );
   if (events.length === 1) redirect(`/staff/evenements/${events[0].id}/guichet`);
 

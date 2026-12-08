@@ -158,7 +158,7 @@ export function EventWizard({
                       type="button"
                       onClick={() => goTo(number)}
                       aria-current={current ? "step" : undefined}
-                      className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-field border-2 px-2 text-[13px] sm:justify-start sm:px-3 ${
+                      className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-field border-2 px-2 text-sm sm:justify-start sm:px-3 ${
                         current ? "border-ink bg-ink font-bold text-paper" : "border-line bg-surface"
                       }`}
                     >

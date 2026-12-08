@@ -51,7 +51,7 @@ export default async function EventPage({ params }: PageProps<"/evenements/[slug
       lead={lead || undefined}
       back={{ href: "/evenements", label: t.back }}
       badges={
-        <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs leading-6 font-bold">
+        <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-sm leading-6 font-bold">
           {event.sport}
         </span>
       }

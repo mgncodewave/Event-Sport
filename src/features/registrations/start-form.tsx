@@ -112,7 +112,7 @@ export function StartForm({ eventId, options }: { eventId: string; options: Star
                       </span>
                     </span>
                     {blocked && (
-                      <span className="shrink-0 rounded-full bg-neutral-bg px-2.5 py-0.5 text-xs font-bold text-ink">
+                      <span className="shrink-0 rounded-full bg-neutral-bg px-2.5 py-0.5 text-sm font-bold text-ink">
                         {!open ? t.closed : t.full}
                       </span>
                     )}

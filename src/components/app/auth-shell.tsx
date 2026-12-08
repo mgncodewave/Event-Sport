@@ -3,7 +3,7 @@ import { Phone, QrCode, Wallet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Bib, TricolorRule } from "@/components/ui/layout";
+import { Bib } from "@/components/ui/layout";
 import { Stadium } from "@/components/ui/stadium";
 import { TrackScene } from "@/components/ui/track-scene";
 import { officialContact } from "@/config/contact";
@@ -104,8 +104,7 @@ export function AuthShell({
                 <Image src="/brand/badge-96.webp" alt="" width={96} height={96} className="size-12 rounded-full" />
               </span>
               <h1 className="h-section text-[clamp(1.75rem,1.2rem+1.8vw,2.6rem)]">{title}</h1>
-              <TricolorRule />
-              <p className="text-muted">{lead}</p>
+              <p className="mt-4 text-muted">{lead}</p>
             </div>
             {children}
             <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted lg:hidden">
