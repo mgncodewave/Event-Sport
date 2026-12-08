@@ -9,17 +9,6 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   );
 }
 
-/** Green, gold, royal blue rule under titles (charte): three slanted strips like track markings. Decorative. */
-export function TricolorRule({ className, onDark = false }: { className?: string; onDark?: boolean }) {
-  return (
-    <span aria-hidden className={cn("my-4 flex h-1.5 w-28 -skew-x-[24deg] gap-1", className)}>
-      <span className="flex-1 bg-green" />
-      <span className="flex-1 bg-coral" />
-      <span className={cn("flex-1", onDark ? "bg-lime" : "bg-forest")} />
-    </span>
-  );
-}
-
 /** Loading placeholder. Hidden from assistive tech: announce loading with text elsewhere. */
 export function Skeleton({ className, onDark = false }: { className?: string; onDark?: boolean }) {
   return (

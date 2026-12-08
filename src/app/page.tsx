@@ -30,7 +30,7 @@ import {
 import { cn } from "@/lib/cn";
 import { publicEnv } from "@/lib/env";
 import { Button } from "@/components/ui/button";
-import { Skeleton, TricolorRule } from "@/components/ui/layout";
+import { Skeleton } from "@/components/ui/layout";
 import { SportScene } from "@/components/ui/sport-scene";
 import { Stadium } from "@/components/ui/stadium";
 import { BrandStrips, PhoneTicket } from "@/components/site/phone-ticket";
@@ -311,8 +311,7 @@ export default async function HomePage() {
                   </span>
                 ))}
               </h1>
-              <TricolorRule onDark className="my-6 w-32" />
-              <p className="max-w-lg text-lg text-white/90 md:text-xl">{t.lead}</p>
+              <p className="mt-6 max-w-lg text-lg text-white/90 md:text-xl">{t.lead}</p>
               <Suspense fallback={<LiveStatusFallback />}>
                 <LiveStatus />
               </Suspense>

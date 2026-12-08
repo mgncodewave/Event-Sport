@@ -140,7 +140,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
         >
           {t.views[value]}
           {value === "a-verifier" && toVerify.length > 0 && (
-            <span className="rounded-full bg-warning px-2 text-xs text-white">{toVerify.length}</span>
+            <span className="rounded-full bg-warning px-2 text-sm text-white">{toVerify.length}</span>
           )}
         </Link>
       </li>
@@ -156,7 +156,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
     {
       key: "reference",
       header: t.payments.columns.reference,
-      cell: (p) => <span className="font-mono text-xs break-all">{p.reference}</span>,
+      cell: (p) => <span className="font-mono text-sm break-all">{p.reference}</span>,
     },
     {
       key: "mode",
@@ -227,7 +227,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
       header: t.verify.columns.payment,
       cell: (p) => (
         <span className="flex flex-col">
-          <span className="font-mono text-xs break-all">{p.reference}</span>
+          <span className="font-mono text-sm break-all">{p.reference}</span>
           <span className="text-muted">
             {formatDayTime(new Date(p.createdAt))} · {p.payerMasked ?? t.payments.none} · {formatFcfa(p.amountFcfa)}
           </span>
@@ -270,7 +270,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
     {
       key: "reference",
       header: t.refunds.columns.reference,
-      cell: (r) => <span className="font-mono text-xs break-all">{r.reference}</span>,
+      cell: (r) => <span className="font-mono text-sm break-all">{r.reference}</span>,
     },
     {
       key: "reason",
@@ -304,7 +304,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
             <span className="text-sm text-muted">{t.refunds.needsSecond}</span>
           )}
           {r.status === "refunded" && r.refundReference && (
-            <span className="font-mono text-xs break-all">{r.refundReference}</span>
+            <span className="font-mono text-sm break-all">{r.refundReference}</span>
           )}
         </span>
       ),

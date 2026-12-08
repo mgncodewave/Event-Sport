@@ -49,7 +49,7 @@ function Seats({ category, now }: { category: PublicCategory; now: Date }) {
       <div aria-hidden className="h-2 overflow-hidden rounded-full bg-neutral-bg">
         <div className="h-full rounded-full bg-forest" style={{ width: `${Math.round(ratio * 100)}%` }} />
       </div>
-      <p className="sr-only">{t.places.progress(category.taken, category.quota)}</p>
+      {category.quota > 0 && <p className="sr-only">{t.places.progress(category.taken, category.quota)}</p>}
     </div>
   );
 }

@@ -175,7 +175,7 @@ export function TicketScreen({ registrationId, initial }: { registrationId: stri
             aria-hidden
             className="absolute -right-10 -bottom-1 h-2 w-2/3 -rotate-[10deg] bg-[#ff704d] print:hidden"
           />
-          <p className="text-xs font-bold tracking-[0.14em] text-[#b8f23b] uppercase print:text-black">
+          <p className="text-sm font-bold tracking-[0.14em] text-[#b8f23b] uppercase print:text-black">
             {t.sheet.brand}
           </p>
           <h2 id="ticket-title" className="font-display text-2xl leading-tight font-bold break-words uppercase">

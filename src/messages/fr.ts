@@ -275,7 +275,8 @@ export const messages = {
       left: (n: number) => (n === 1 ? "1 place restante" : `${n} places restantes`),
       full: "Complet",
       closed: "Inscriptions closes",
-      progress: (taken: number, quota: number) => `${taken} places prises sur ${quota}`,
+      progress: (taken: number, quota: number) =>
+        `${taken} ${taken > 1 ? "places prises" : "place prise"} sur ${quota}`,
     },
     categoryDeadline: (when: string) => `Inscription jusqu’au ${when}`,
     documentsTitle: "Documents à fournir",

@@ -193,7 +193,7 @@ export function StaffDashboard({
                           className="flex w-14 shrink-0 flex-col items-center rounded-xl border border-white/10 bg-night py-2 text-white"
                         >
                           <span className="num-display text-3xl">{stub.day}</span>
-                          <span className="text-[11px] font-bold tracking-wide text-coral uppercase">{stub.month}</span>
+                          <span className="text-sm font-bold tracking-wide text-coral uppercase">{stub.month}</span>
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="font-bold text-ink">{event.name}</span>
