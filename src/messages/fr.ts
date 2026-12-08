@@ -1171,6 +1171,12 @@ export const messages = {
       revoked: "Lien retiré",
     },
     profileIncomplete: "Complète d’abord ton profil (nom, prénom, date de naissance, sexe).",
+    team: {
+      title: "Équipe d’accueil",
+      lead: "Tu fais partie de l’équipe d’un événement. Ouvre ton outil de travail.",
+      door: "Contrôle des billets",
+      desk: "Guichet",
+    },
   },
   staff: {
     loginTitle: "Espace du personnel",

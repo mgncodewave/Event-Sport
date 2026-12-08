@@ -10,7 +10,7 @@ import {
   strictestRule,
 } from "@/lib/session-policy";
 import { signWebhook, verifyWebhook } from "@/lib/standard-webhooks";
-import { safeNextPath, isStaffPath } from "@/server/auth/staff-paths";
+import { isDeskPath, safeNextPath, isStaffPath } from "@/server/auth/staff-paths";
 import { authenticatedAt } from "@/server/auth/claims";
 
 describe("phone (M01-01)", () => {
@@ -137,6 +137,14 @@ describe("staff paths and redirects", () => {
   it("leaves the document routes to their own refusal and log: the inactivity of the staff is checked in getAuthContext (X1-05)", () => {
     expect(isStaffPath("/api/documents/0b000000-0000-4000-8000-000000000001/view")).toBe(false);
     expect(isStaffPath("/api/documents/upload-url")).toBe(false);
+  });
+  it("opens only the cash desk to door agents (SMS sign-in, D-043)", () => {
+    expect(isDeskPath("/staff/guichet")).toBe(true);
+    expect(isDeskPath("/staff/evenements/0e000000-0000-4000-8000-000000000001/guichet")).toBe(true);
+    expect(isDeskPath("/staff/evenements/0e000000-0000-4000-8000-000000000001/guichet/recu/abc")).toBe(true);
+    expect(isDeskPath("/staff/evenements/0e000000-0000-4000-8000-000000000001/paiements")).toBe(false);
+    expect(isDeskPath("/staff/guichetx")).toBe(false);
+    expect(isDeskPath("/staff")).toBe(false);
   });
   it("refuses open redirects", () => {
     expect(safeNextPath("/staff/evenements")).toBe("/staff/evenements");

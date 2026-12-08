@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageShell } from "@/components/app/page-shell";
+import { Button } from "@/components/ui/button";
 import { Card, EmptyState } from "@/components/ui/layout";
 import { AddChildForm, ProfileForm, SignOutButtons } from "@/features/auth/profile-forms";
 import { formatCalendarDate, toCalendarDate } from "@/lib/dates";
@@ -30,6 +31,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
       .order("created_at"),
     supabase.from("guardian_links").select("participant_id, status").eq("guardian_id", userId),
   ]);
+  const doorAgent = context.roles.some((grant) => grant.role === "door_agent");
   const linkStatus = new Map((links ?? []).map((link) => [link.participant_id, link.status]));
   if (!profile) redirect("/connexion?raison=session");
 
@@ -65,6 +67,22 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
         </section>
 
         <div className="flex flex-col gap-(--space-stack)">
+          {doorAgent && (
+            <section aria-labelledby="equipe">
+              <h2 id="equipe" className="h-sub mb-1">
+                {t.team.title}
+              </h2>
+              <p className="mb-4 text-muted">{t.team.lead}</p>
+              <div className="flex flex-wrap gap-3">
+                <Button asChild>
+                  <Link href="/accueil">{t.team.door}</Link>
+                </Button>
+                <Button asChild variant="secondary">
+                  <Link href="/staff/guichet">{t.team.desk}</Link>
+                </Button>
+              </div>
+            </section>
+          )}
           <section aria-labelledby="enfants">
             <h2 id="enfants" className="h-sub mb-1">
               {t.children}
