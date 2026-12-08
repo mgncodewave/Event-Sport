@@ -27,7 +27,7 @@
   --color-warning: #8a4b00;
   --color-warning-bg: #fff3e8;
   --color-neutral-bg: #eef0ec;
-  /* Card and field surface: white by default, deep green in the night theme of the back-office (D-107). */
+  /* Card and field surface: white by default, deep green in the night theme of the back-office (D-112). */
   --color-surface: #ffffff;
 
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -910,7 +910,7 @@
 }
 
 /*
- * Night theme of the back-office (D-107, brand board and dashboard models): the same components, re-tinted by
+ * Night theme of the back-office (D-112, brand board and dashboard models): the same components, re-tinted by
  * swapping the tokens. Text tokens become light, surfaces become deep green glass, links and accents become lime.
  * `.theme-day` restores the light tokens for white islands (receipt, ticket) placed inside a night page.
  */
@@ -967,7 +967,7 @@
     inset 0 1px 0 rgb(255 255 255 / 0.06),
     var(--shadow-soft-sm);
 }
-/* The chart line draws itself once (D-107). */
+/* The chart line draws itself once (D-112). */
 @keyframes draw-line {
   from {
     stroke-dashoffset: 1;

@@ -21,7 +21,7 @@ function datesLabel(event: PublicEvent): string {
 }
 
 /**
- * A published event as a rich card (D-107, brand board): a dark visual band with the diagonal brand strips, the sport
+ * A published event as a rich card (D-112, brand board): a dark visual band with the diagonal brand strips, the sport
  * and the date, then the name, the venue, the price and the seats. The whole card is one link (the name).
  */
 export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {

@@ -55,7 +55,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * The hero picture (D-107, brand board): the phone with a real QR ticket in front of the diagonal brand strips, with
+ * The hero picture (D-112, brand board): the phone with a real QR ticket in front of the diagonal brand strips, with
  * two glass cards overlapping the panel (what the platform does, in one picture). With `heroPhoto` set
  * (src/config/site.ts), the photo fills the panel behind the phone and is loaded first (LCP).
  */

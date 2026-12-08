@@ -22,7 +22,7 @@ export interface EventTicketData {
 }
 
 /**
- * An event of the back-office as a rich card (D-107, like the public cards): a dark visual band with the diagonal
+ * An event of the back-office as a rich card (D-112, like the public cards): a dark visual band with the diagonal
  * brand strips and the date chip, then the name, the dates and the badges. The whole card is one link (the name).
  */
 export function EventTicket({ event }: { event: EventTicketData }) {

@@ -11,7 +11,7 @@ import { messages } from "@/messages/fr";
 const t = messages.home;
 
 /**
- * Head of a home section (D-107): a numbered lime eyebrow, the title in the display face, an optional lead and an
+ * Head of a home section (D-112): a numbered lime eyebrow, the title in the display face, an optional lead and an
  * optional action on the right. Gives every section the same editorial rhythm as the brand board.
  */
 export function SectionHead({
