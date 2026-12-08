@@ -50,6 +50,23 @@ export const messages = {
       participants: "Inscrits",
     },
     stepsLabel: "Comment ça marche",
+    stepsTitle: "Trois étapes, depuis ton téléphone",
+    stepLabel: (n: number) => `Étape ${n}`,
+    eyebrows: {
+      how: "Comment ça marche",
+      events: "À l’affiche",
+      cases: "Sur le terrain",
+      reviews: "Ils en parlent",
+      partners: "Ils nous soutiennent",
+      faq: "Questions",
+    },
+    band: ["Airtel Money", "Moov Money", "Billet QR", "Accueil même sans réseau", "Mineurs encadrés", "Libreville"],
+    bandLabel: "Ce que fait la plateforme",
+    caseBoard: { challenge: "Le défi", solution: "Avec Events Sporting", result: "Résultat" },
+    faqAside: {
+      lead: "Tu ne trouves pas ta réponse\u00a0? L’équipe répond sur WhatsApp.",
+      cta: "Poser ma question",
+    },
     steps: [
       { title: "Inscris-toi", text: "Choisis ton événement et ta catégorie." },
       { title: "Paie en Mobile Money", text: "Depuis ton téléphone, sans espèces." },

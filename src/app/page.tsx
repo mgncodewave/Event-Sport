@@ -1,4 +1,13 @@
-import { CheckCircle2, ClipboardCheck, QrCode, Smartphone, Trophy, Users } from "lucide-react";
+import {
+  CalendarClock,
+  CheckCircle2,
+  ClipboardCheck,
+  Handshake,
+  QrCode,
+  Smartphone,
+  Trophy,
+  Users,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +17,17 @@ import { Suspense } from "react";
 import { PageEnter } from "@/components/app/page-enter";
 import { PublicFooter } from "@/components/app/public-footer";
 import { PublicHeader } from "@/components/app/public-header";
-import { CaseStudies, Contact, Faq, HomeJsonLd, Reviews, Team } from "@/components/site/home-sections";
+import {
+  CaseStudies,
+  Contact,
+  Faq,
+  FeatureBand,
+  HomeJsonLd,
+  Reviews,
+  SectionHead,
+  Team,
+} from "@/components/site/home-sections";
+import { cn } from "@/lib/cn";
 import { publicEnv } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { Skeleton, TricolorRule } from "@/components/ui/layout";
@@ -71,7 +90,7 @@ function HeroArt({ target }: { target: string }) {
         </span>
         <span className="leading-tight">
           <span className="block font-bold">{t.cards.payment.title}</span>
-          <span className="block text-sm text-white/80">{t.cards.payment.text}</span>
+          <span className="block text-sm text-white/90">{t.cards.payment.text}</span>
         </span>
       </div>
       <div
@@ -83,7 +102,7 @@ function HeroArt({ target }: { target: string }) {
         </span>
         <span className="leading-tight">
           <span className="block font-bold">{t.cards.ticket.title}</span>
-          <span className="block text-sm text-white/80">{t.cards.ticket.text}</span>
+          <span className="block text-sm text-white/90">{t.cards.ticket.text}</span>
         </span>
       </div>
     </div>
@@ -176,24 +195,35 @@ async function NextEvents() {
   );
   const shown = upcoming.slice(0, NEXT_EVENTS);
   return (
-    <section aria-labelledby="prochains" className="page-wide pb-10 md:pb-14">
-      <h2 id="prochains" className="h-section">
-        {t.next.title}
-      </h2>
-      <TricolorRule onDark />
+    <section aria-labelledby="prochains" className="page-wide pb-14 md:pb-20">
+      <SectionHead
+        id="prochains"
+        index={2}
+        eyebrow={t.eyebrows.events}
+        title={t.next.title}
+        action={
+          upcoming.length > shown.length ? (
+            <Button asChild variant="light">
+              <Link href="/evenements">{t.next.all}</Link>
+            </Button>
+          ) : undefined
+        }
+      />
       {shown.length === 0 ? (
-        <p className="glass px-5 py-6 text-white/90">{events === null ? messages.catalog.unavailable : t.next.empty}</p>
+        <div className="flex flex-col items-start gap-5 rounded-[1.75rem] border border-dashed border-white/25 bg-white/5 p-6 sm:flex-row sm:items-center md:p-8">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-lime/15 text-lime">
+            <CalendarClock aria-hidden className="size-7" />
+          </span>
+          <p className="flex-1 text-lg text-white/90">
+            {events === null ? messages.catalog.unavailable : t.next.empty}
+          </p>
+        </div>
       ) : (
         <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {shown.map((event) => (
             <EventCard key={event.id} event={event} now={now} />
           ))}
         </ul>
-      )}
-      {upcoming.length > shown.length && (
-        <Button asChild variant="light" className="mt-6">
-          <Link href="/evenements">{t.next.all}</Link>
-        </Button>
       )}
     </section>
   );
@@ -213,17 +243,15 @@ function NextEventsFallback() {
 }
 
 /** Partners from `src/config/partners.ts`; an invitation while the list is empty (no invented logos). */
-function Partners() {
+function Partners({ index }: { index: number }) {
   return (
-    <section aria-labelledby="partenaires" className="page-wide pb-10 md:pb-14">
-      <h2 id="partenaires" className="h-section">
-        {t.partners.title}
-      </h2>
-      <TricolorRule onDark />
+    <section aria-labelledby="partenaires" className="flex flex-col">
+      <SectionHead id="partenaires" index={index} eyebrow={t.eyebrows.partners} title={t.partners.title} />
       {partners.length === 0 ? (
-        <div className="glass flex flex-col items-start gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-xl text-white/90">{t.partners.empty}</p>
-          <Button asChild variant="light" size="sm" className="shrink-0">
+        <div className="flex flex-1 flex-col justify-between gap-6 rounded-[1.75rem] border border-white/12 bg-white/5 p-6 md:p-8">
+          <Handshake aria-hidden className="size-14 text-coral" strokeWidth={1.5} />
+          <p className="text-lg text-white/90">{t.partners.empty}</p>
+          <Button asChild variant="light" className="w-fit">
             <a href={`mailto:${officialContact.email}?subject=${encodeURIComponent(t.partners.ctaSubject)}`}>
               {t.partners.cta}
             </a>
@@ -305,41 +333,69 @@ export default async function HomePage() {
             <Stats />
           </Suspense>
 
-          <section id="comment" aria-label={t.stepsLabel} className="page-wide scroll-mt-6 pb-10 md:pb-14">
+          <section id="comment" aria-labelledby="comment-titre" className="page-wide scroll-mt-6 pb-10 md:pb-14">
+            <SectionHead id="comment-titre" index={1} eyebrow={t.eyebrows.how} title={t.stepsTitle} />
             <ol className="grid gap-4 md:grid-cols-3">
               {t.steps.map((step, index) => {
                 const Icon = stepIcons[index] ?? QrCode;
+                const first = index === 0;
                 return (
                   <li
                     key={step.title}
-                    data-allow-overflow
-                    className="glass lift reveal group relative overflow-hidden p-6 hover:border-coral/60 md:after:absolute md:after:top-1/2 md:after:-right-4 md:after:z-10 md:after:w-4 md:after:border-t-2 md:after:border-dashed md:after:border-white/40 md:last:after:hidden"
+                    className={cn(
+                      "lift reveal relative flex min-h-56 flex-col overflow-hidden rounded-[1.75rem] p-6 md:min-h-72 md:p-7",
+                      first ? "bg-lime text-night shadow-glow" : "border border-white/12 bg-white/5",
+                    )}
                   >
                     <span
                       aria-hidden
-                      className="num-display absolute top-3 right-4 text-[4rem] leading-none text-transparent [-webkit-text-stroke:2px_rgb(184_242_59/0.45)] md:text-[5rem]"
+                      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
                     >
-                      {index + 1}
+                      <span
+                        className={cn(
+                          "num-display absolute -right-2 -bottom-8 text-[9rem] leading-none md:text-[11rem]",
+                          first ? "text-night/10" : "text-white/[0.06]",
+                        )}
+                      >
+                        {index + 1}
+                      </span>
                     </span>
-                    <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-lime text-night">
-                      <Icon aria-hidden className="size-6" />
+                    <span
+                      className={cn(
+                        "grid size-14 place-items-center rounded-2xl",
+                        first ? "bg-night text-lime" : "bg-lime/15 text-lime",
+                      )}
+                    >
+                      <Icon aria-hidden className="size-7" />
                     </span>
-                    <p className="text-xl font-bold">{step.title}</p>
-                    <p className="mt-1 text-white/80">{step.text}</p>
+                    <p
+                      className={cn(
+                        "mt-auto pt-8 text-sm font-bold tracking-[0.14em] uppercase",
+                        first ? "text-night" : "text-coral",
+                      )}
+                    >
+                      {t.stepLabel(index + 1)}
+                    </p>
+                    <p className="mt-1 font-display text-2xl font-bold uppercase md:text-3xl">{step.title}</p>
+                    <p className={cn("mt-2", first ? "text-night" : "text-white/90")}>{step.text}</p>
                   </li>
                 );
               })}
             </ol>
           </section>
 
+          <FeatureBand />
+
           <Suspense fallback={<NextEventsFallback />}>
             <NextEvents />
           </Suspense>
 
           <CaseStudies />
-          <Reviews />
+          <div className="page-wide grid gap-10 pb-14 md:pb-20 lg:grid-cols-2 lg:gap-8">
+            <Reviews index={4} />
+            <Partners index={5} />
+          </div>
           <Team />
-          <Partners />
           <Faq />
           <Contact />
         </main>
