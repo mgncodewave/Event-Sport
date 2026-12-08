@@ -164,7 +164,7 @@ export function TicketScreen({ registrationId, initial }: { registrationId: stri
 
       <article
         aria-labelledby="ticket-title"
-        className="ticket-sheet flex max-w-xl flex-col gap-5 rounded-field border border-line bg-white p-6"
+        className="ticket-sheet flex max-w-xl flex-col gap-5 rounded-field border border-line bg-surface p-6"
       >
         <header className="flex flex-col gap-1">
           <p className="text-sm font-bold text-muted print:text-black">{t.sheet.brand}</p>
@@ -277,7 +277,7 @@ function QrSvg({ matrix, label }: { matrix: boolean[][]; label: string }) {
       aria-label={label}
       viewBox={`0 0 ${size} ${size}`}
       shapeRendering="crispEdges"
-      className="mx-auto aspect-square w-full max-w-80 bg-white"
+      className="mx-auto aspect-square w-full max-w-80 bg-surface"
     >
       <path d={d} fill="#000" />
     </svg>

@@ -81,7 +81,7 @@ function HeroArt() {
         aria-hidden
         className="absolute -right-4 bottom-2 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-right-6"
       >
-        <span className="grid size-10 place-items-center rounded-full bg-lime text-ink">
+        <span className="grid size-10 place-items-center rounded-full bg-lime text-night">
           <QrCode className="size-6" />
         </span>
         <span className="leading-tight">
@@ -246,7 +246,7 @@ function Partners() {
               />
             );
             return (
-              <li key={partner.name} className="grid min-h-20 place-items-center rounded-card bg-white px-5 py-3">
+              <li key={partner.name} className="grid min-h-20 place-items-center rounded-card bg-surface px-5 py-3">
                 {partner.href ? (
                   <a
                     href={partner.href}
@@ -324,7 +324,7 @@ export default async function HomePage() {
                     >
                       {index + 1}
                     </span>
-                    <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-lime text-ink">
+                    <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-lime text-night">
                       <Icon aria-hidden className="size-6" />
                     </span>
                     <p className="text-xl font-bold">{step.title}</p>

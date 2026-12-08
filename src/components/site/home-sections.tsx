@@ -24,7 +24,7 @@ export function CaseStudies() {
             <details className="expand glass group p-0" open>
               <summary className="press flex min-h-14 cursor-pointer items-start justify-between gap-4 rounded-card p-5 md:p-6">
                 <span>
-                  <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-coral px-2.5 py-0.5 text-xs font-bold text-ink">
+                  <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-coral px-2.5 py-0.5 text-xs font-bold text-night">
                     <Clock aria-hidden className="size-3.5" />
                     {t.cases.current}
                   </span>
@@ -148,7 +148,7 @@ export function Contact() {
           </h2>
           <TricolorRule onDark />
           <p className="text-white/90">{t.contact.lead}</p>
-          <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-lime px-4 py-2 font-bold text-ink">
+          <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-lime px-4 py-2 font-bold text-night">
             <Clock aria-hidden className="size-5" />
             {t.contact.promise(officialContact.responseDelay)}
           </p>

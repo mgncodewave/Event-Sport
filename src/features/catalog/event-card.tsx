@@ -59,7 +59,7 @@ export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {
         ),
         badges: (
           <>
-            <span className="inline-flex items-center rounded-full bg-ink px-2.5 py-0.5 text-xs leading-6 font-bold whitespace-nowrap text-white">
+            <span className="inline-flex items-center rounded-full bg-ink px-2.5 py-0.5 text-xs leading-6 font-bold whitespace-nowrap text-paper">
               {event.sport}
             </span>
             <AvailabilityBadge availability={availability} />

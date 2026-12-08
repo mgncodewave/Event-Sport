@@ -21,7 +21,7 @@ export function StatTile({
   compact?: boolean;
 }) {
   return (
-    <li className="reveal @container relative min-w-0 overflow-hidden rounded-card border border-line bg-white p-4 pt-5 shadow-soft-sm md:p-5 md:pt-6">
+    <li className="reveal @container relative min-w-0 overflow-hidden rounded-card border border-line bg-surface p-4 pt-5 shadow-soft-sm md:p-5 md:pt-6">
       <span aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ background: color }} />
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 text-sm leading-snug font-semibold text-muted">{label}</p>

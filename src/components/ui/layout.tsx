@@ -5,7 +5,7 @@ import { messages } from "@/messages/fr";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("rounded-card border border-line bg-white p-5 shadow-soft-sm md:p-6", className)} {...props} />
+    <div className={cn("rounded-card border border-line bg-surface p-5 shadow-soft-sm md:p-6", className)} {...props} />
   );
 }
 
@@ -98,7 +98,7 @@ export function Bib({
     <div
       aria-hidden
       className={cn(
-        "relative flex aspect-[4/5] -rotate-3 flex-col justify-between overflow-hidden bg-white text-ink shadow-lift motion-safe:animate-[bib-in_1s_cubic-bezier(0.2,0.8,0.2,1)_0.35s_both]",
+        "relative flex aspect-[4/5] -rotate-3 flex-col justify-between overflow-hidden bg-surface text-ink shadow-lift motion-safe:animate-[bib-in_1s_cubic-bezier(0.2,0.8,0.2,1)_0.35s_both]",
         sizing.box,
         className,
       )}

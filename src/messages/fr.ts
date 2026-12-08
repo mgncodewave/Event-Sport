@@ -1206,6 +1206,8 @@ export const messages = {
       soon: "Bientôt",
       site: "Voir le site",
       help: "Besoin d’aide ?",
+      section: "Pilotage",
+      space: "Espace du personnel",
     },
     dashboard: {
       nextTitle: "Prochain événement",

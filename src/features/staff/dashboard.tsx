@@ -140,7 +140,7 @@ export function StaffDashboard({
                       >
                         <span
                           aria-hidden
-                          className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-ink py-2 text-white"
+                          className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-ink py-2 text-paper"
                         >
                           <span className="num-display text-3xl">{stub.day}</span>
                           <span className="text-[11px] font-bold tracking-wide text-coral uppercase">{stub.month}</span>
@@ -188,7 +188,7 @@ export function StaffDashboard({
       <div className="@container">
         <div className="grid grid-cols-1 gap-(--space-stack) @2xl:grid-cols-2">
           {canCreate && (
-            <div className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-card bg-ink p-5 text-white shadow-soft-sm transition-shadow has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral motion-safe:hover:shadow-soft md:p-6">
+            <div className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-card bg-ink p-5 text-paper shadow-soft-sm transition-shadow has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral motion-safe:hover:shadow-soft md:p-6">
               <div>
                 <h2 className="h-sub">
                   <Link href="/staff/evenements/nouveau" className="after:absolute after:inset-0 after:content-['']">
@@ -199,7 +199,7 @@ export function StaffDashboard({
               </div>
               <span
                 aria-hidden
-                className="grid size-12 shrink-0 place-items-center rounded-full bg-lime text-ink transition-transform motion-safe:group-hover:rotate-90"
+                className="grid size-12 shrink-0 place-items-center rounded-full bg-lime text-night transition-transform motion-safe:group-hover:rotate-90"
               >
                 <Plus className="size-6" />
               </span>

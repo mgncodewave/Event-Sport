@@ -9,10 +9,10 @@ type Size = "lg" | "md" | "sm";
 
 const variants: Record<Variant, string> = {
   // One primary per screen (doc 03 §3.4). Ink focus ring: lime would be invisible on lime.
-  primary: "bg-lime text-ink hover:bg-lime-hover focus-ink",
+  primary: "bg-lime text-night hover:bg-lime-hover focus-ink",
   secondary: "border-2 border-ink text-ink bg-transparent hover:bg-paper",
   ghost: "text-forest hover:bg-forest-bg",
-  danger: "bg-danger text-white hover:brightness-110",
+  danger: "bg-danger text-paper hover:brightness-110",
   // For dark stadium surfaces: white outline, white text.
   light: "border-2 border-white/70 bg-transparent text-white hover:bg-white/10",
 };

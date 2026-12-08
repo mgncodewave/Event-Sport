@@ -19,7 +19,7 @@ export function FiltersForm({ filters, sports }: { filters: CatalogFilters; spor
       method="get"
       action="/evenements"
       aria-label={t.label}
-      className="flex flex-col gap-4 rounded-card border border-line bg-white p-4 shadow-soft-sm md:p-5"
+      className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-soft-sm md:p-5"
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto] lg:items-end">
         <div className="flex flex-col gap-1.5">
