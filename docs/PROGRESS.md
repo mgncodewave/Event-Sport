@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 7 décembre 2026 (P08 codée).
-Phase en cours : **P08 codée sur la branche `p08-tickets` (en attente de validation de Richard, ARRÊT P08)**. P07 est fusionnée. Prochaine phase : P09 Accueil hors ligne.
+Dernière mise à jour : 8 décembre 2026 (P09 codée).
+Phase en cours : **P09 codée sur la branche `p09-door` (ARRÊT P09 : test sur vrais téléphones Android par Richard)**. P08 est fusionnée. Prochaine phase : P10 Notifications.
 
 ## Tableau des phases
 
@@ -16,7 +16,7 @@ Phase en cours : **P08 codée sur la branche `p08-tickets` (en attente de valida
 | P06 | Documents et vérification d'âge (S11, S13, S14) | R1 | Terminé (ARRÊT) | 04/12/2026 | Textes juridiques à relire ; X1 périmètre R1 faite : 2 failles élevées et 4 moyennes corrigées, 7 faibles ouvertes (`docs/securite/REVUE_2026-12-04_R1.md`) |
 | P07 | Paiement Mobile Money (mock), espèces, rapprochement | R2 | Terminé (ARRÊT) | 07/12/2026 | Agrégateur non choisi, société non formalisée (bloquant pour le réel) ; politique de remboursement RG-10 ; plafonds D-085 ; e2e et k6 non exécutés |
 | P08 | Billets QR et espace participant (S09, S10) | R2 | Codé (ARRÊT) | 07/12/2026 | e2e `@supabase` non exécutés ici ; rotation à répéter en préproduction ; écran de scan avec P09 |
-| P09 | Accueil hors ligne (S21, S22) | R2 | À faire | | Test sur vrais téléphones (ARRÊT obligatoire) |
+| P09 | Accueil hors ligne (S21, S22) | R2 | Codé (ARRÊT) | 08/12/2026 | Test sur vrais téléphones Android à faire par Richard (procédure dans `docs/EXPLOITATION.md` §2) ; e2e sans base exécutés ici, caméra non testable ici |
 | P10 | Notifications SMS et e-mail | R2 | À faire | | Nom d'expéditeur SMS, adresse d'envoi |
 | P11 | Tableau de bord, participants, exports, risques, admin, audit | R2 | À faire | | X1 et X2 périmètre R2 |
 | P12 | Qualité, sécurité, mise en production | — | À faire | | Test d'intrusion externe, relecture juridique |
@@ -92,9 +92,16 @@ Phase en cours : **P08 codée sur la branche `p08-tickets` (en attente de valida
 - Tests : vitest (jetons, clés, rotation, secret absent du navigateur), e2e sans base (hors ligne, purge, billet falsifié) ; `scripts/check-bundle-secrets.sh` après build.
 - Reste pour clore P08 : première exécution CI des e2e `@supabase`, mesure manuelle de la lisibilité du QR sur écran peu lumineux, validation de Richard.
 
+### Phase P09
+- Migration `20261212090000_checkin.sql` : téléphones déclarés et retirables à distance, passages (jamais supprimés, un seul premier passage par billet), incidents, code responsable (hash PBKDF2), liste pour la porte (`checkin_manifest`), synchronisation idempotente (`checkin_sync`, le plus ancien gagne), vues du gestionnaire (`checkin_overview`, `checkin_attendance_sheet`), plafond du compte d'agent (SEC-21) ; pgTAP `0019` (73 assertions, 919+ au total).
+- Serveur : `/api/checkin/{appareils,manifeste,sync,superviseur}`, retrait d'un téléphone, résolution d'un incident (D-102, D-104).
+- Application d'accueil `/accueil/<événement>` : PIN et liste chiffrée (D-103), scan caméra ou saisie (S21), recherche et exception d'un responsable (S22, D-105), état et envoi, verrouillage automatique ; service worker `public/sw-accueil.js` (D-106). Back-office : téléphones, exceptions à revoir, code responsable, feuille de présence imprimable.
+- Tests : 18 tests vitest (décision, PIN, 500 passages, conflits, horloge, compte expiré), e2e sans base `e2e/door-offline.spec.ts` (réseau coupé, 500 passages sans perte ni doublon, deux téléphones, PIN faux, compte expiré, horloge, axe).
+- Reste pour clore P09 : test sur au moins 2 vrais téléphones Android (caméra, faible luminosité, réseau coupé réellement, 500 passages), première exécution CI ; validation de Richard.
+
 ## Reste à faire
 
-P09 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
+P10 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.
 
 ## Points bloquants
 

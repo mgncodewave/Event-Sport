@@ -24,7 +24,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request).catch(
         async () =>
-          (await caches.match(url.pathname.replace(/\/$/, ""), { cacheName: CACHE })) || Response.error(),
+          (await caches.match(url.pathname.replace(/\/$/, ""), { cacheName: CACHE, ignoreVary: true })) || Response.error(),
       ),
     );
   }
