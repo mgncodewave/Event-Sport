@@ -49,7 +49,9 @@ export function StatTile({
           >
             {value}
           </p>
-          <p className="mt-1 text-sm leading-snug font-semibold text-muted">{label}</p>
+          <p className="mt-1 text-sm leading-snug font-semibold [overflow-wrap:anywhere] hyphens-auto text-muted">
+            {label}
+          </p>
         </div>
       </div>
       {hint && <p className="mt-3 text-sm text-muted">{hint}</p>}
