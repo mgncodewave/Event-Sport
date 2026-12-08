@@ -11,10 +11,10 @@ import { PublicHeader } from "@/components/app/public-header";
 import { CaseStudies, Contact, Faq, HomeJsonLd, Reviews, Team } from "@/components/site/home-sections";
 import { publicEnv } from "@/lib/env";
 import { Button } from "@/components/ui/button";
-import { Bib, Skeleton, TricolorRule } from "@/components/ui/layout";
+import { Skeleton, TricolorRule } from "@/components/ui/layout";
 import { SportScene } from "@/components/ui/sport-scene";
 import { Stadium } from "@/components/ui/stadium";
-import { TrackScene } from "@/components/ui/track-scene";
+import { BrandStrips, PhoneTicket } from "@/components/site/phone-ticket";
 import { officialContact } from "@/config/contact";
 import { partners } from "@/config/partners";
 import { heroPhoto } from "@/config/site";
@@ -36,14 +36,14 @@ export const metadata: Metadata = {
 };
 
 /**
- * The hero picture: the athletics track in its own rounded panel, the bib floating in front and two cards that
- * overlap the panel edge (what the platform does, in one picture). Drawn in SVG, nothing to download. Decorative.
- * With `heroPhoto` set (src/config/site.ts), the photo replaces the track and is loaded first (LCP).
+ * The hero picture (D-098, brand board): the phone with a real QR ticket in front of the diagonal brand strips, with
+ * two glass cards overlapping the panel (what the platform does, in one picture). With `heroPhoto` set
+ * (src/config/site.ts), the photo fills the panel behind the phone and is loaded first (LCP).
  */
-function HeroArt() {
+function HeroArt({ target }: { target: string }) {
   return (
-    <div aria-hidden={heroPhoto ? undefined : true} className="relative isolate mx-auto w-full max-w-xl lg:max-w-none">
-      <div className="relative min-h-[28rem] overflow-hidden rounded-[1.75rem] border border-white/15 bg-night shadow-lift lg:min-h-[32rem]">
+    <div className="relative isolate mx-auto w-full max-w-xl lg:max-w-none">
+      <div className="relative min-h-[34rem] overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(90%_70%_at_70%_20%,rgb(184_242_59/0.25),transparent_60%),linear-gradient(160deg,#13241f,#050d0b)] shadow-lift">
         {heroPhoto ? (
           <Image
             src={heroPhoto.src}
@@ -52,22 +52,19 @@ function HeroArt() {
             height={heroPhoto.height}
             priority
             sizes="(min-width: 1024px) 40vw, 90vw"
-            className="absolute inset-0 size-full object-cover"
+            className="absolute inset-0 size-full object-cover opacity-70"
           />
-        ) : (
-          <TrackScene />
-        )}
-        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-night/85 to-transparent" />
+        ) : null}
+        <BrandStrips />
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="motion-safe:animate-[float-slow_7s_ease-in-out_infinite_alternate]">
+            <PhoneTicket target={target} className="rotate-[-4deg]" />
+          </div>
+        </div>
       </div>
       <div
         aria-hidden
-        className="absolute inset-0 grid place-items-center motion-safe:animate-[float-slow_7s_ease-in-out_infinite_alternate]"
-      >
-        <Bib size="lg" />
-      </div>
-      <div
-        aria-hidden
-        className="absolute top-8 -left-4 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-left-10"
+        className="absolute top-10 -left-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-night/80 px-4 py-3 shadow-lift backdrop-blur-md lg:-left-10"
       >
         <span className="grid size-10 place-items-center rounded-full bg-green">
           <CheckCircle2 className="size-6" />
@@ -79,7 +76,7 @@ function HeroArt() {
       </div>
       <div
         aria-hidden
-        className="absolute -right-4 bottom-2 flex items-center gap-3 rounded-card border border-white/20 bg-night/90 px-4 py-3 shadow-lift lg:-right-6"
+        className="absolute -right-4 bottom-10 flex items-center gap-3 rounded-2xl border border-white/15 bg-night/80 px-4 py-3 shadow-lift backdrop-blur-md lg:-right-6"
       >
         <span className="grid size-10 place-items-center rounded-full bg-lime text-night">
           <QrCode className="size-6" />
@@ -93,18 +90,17 @@ function HeroArt() {
   );
 }
 
-/** Phone version of the hero picture: the track panel with the bib, short enough to keep the call to action in view. */
-function HeroArtCompact() {
+/** Phone version of the hero picture: the phone over the strips, short enough to keep the call to action in view. */
+function HeroArtCompact({ target }: { target: string }) {
   return (
     <div
       aria-hidden
-      className="relative mt-10 grid h-64 w-full place-items-center overflow-hidden rounded-[1.75rem] border border-white/15 bg-night shadow-lift md:hidden"
+      className="relative mt-10 h-80 w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-[linear-gradient(160deg,#13241f,#050d0b)] shadow-lift md:hidden"
     >
-      <TrackScene />
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-night/85 to-transparent" />
-      <div className="relative scale-[0.54]">
-        <div className="motion-safe:animate-[float-slow_7s_ease-in-out_infinite_alternate]">
-          <Bib size="md" />
+      <BrandStrips />
+      <div className="absolute inset-x-0 top-6 flex justify-center">
+        <div className="origin-top scale-[0.78]">
+          <PhoneTicket target={target} className="rotate-[-4deg]" />
         </div>
       </div>
     </div>
@@ -271,6 +267,7 @@ function Partners() {
 /** S01 Accueil: hero, live figures, how it works, next events, case studies, reviews, team, partners, FAQ, contact. */
 export default async function HomePage() {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const eventsUrl = `${publicEnv().NEXT_PUBLIC_APP_URL.replace(/\/+$/, "")}/evenements`;
   return (
     <PageEnter className="min-h-dvh bg-forest p-2 sm:p-3">
       <Stadium className="flex min-h-[calc(100dvh-1rem)] flex-col rounded-[1.75rem] sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
@@ -280,8 +277,8 @@ export default async function HomePage() {
           <div className="page-wide grid items-center gap-10 py-8 md:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12 lg:py-14">
             <div className="flex flex-col items-start">
               <h1 className="h-hero text-[clamp(2.5rem,1rem+6.6vw,5rem)] lg:text-[clamp(3rem,0.4rem+4.4vw,4.6rem)]">
-                {t.headline.map((line) => (
-                  <span key={line} className="block">
+                {t.headline.map((line, i) => (
+                  <span key={line} className={i === t.headline.length - 1 ? "block text-lime" : "block"}>
                     {line}
                   </span>
                 ))}
@@ -297,10 +294,10 @@ export default async function HomePage() {
                   <Link href="/evenements">{t.cta}</Link>
                 </Button>
               </div>
-              <HeroArtCompact />
+              <HeroArtCompact target={eventsUrl} />
             </div>
             <div data-allow-overflow className="hidden md:block">
-              <HeroArt />
+              <HeroArt target={eventsUrl} />
             </div>
           </div>
 
