@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { StaffDashboard } from "@/features/staff/dashboard";
 import { AppError } from "@/lib/errors";
 import { requireRole } from "@/server/auth/guards";
-import { canCreateEvents } from "@/server/events/page-guard";
-import { listEvents } from "@/server/events/queries";
+import { loadEventPulse } from "@/server/dashboard/queries";
+import { canCreateEvents, canSeeMoney } from "@/server/events/page-guard";
+import { listEvents, loadEvent } from "@/server/events/queries";
 import { messages } from "@/messages/fr";
 
 export const metadata: Metadata = { title: messages.staff.homeTitle, robots: { index: false } };
@@ -21,6 +22,14 @@ export default async function StaffHomePage() {
   });
 
   const events = await listEvents(context.supabase);
+  const now = new Date();
+  const next = events
+    .filter((e) => e.firstStart && new Date(e.firstStart) >= now && e.status !== "cancelled" && e.status !== "closed")
+    .sort((a, b) => (a.firstStart ?? "").localeCompare(b.firstStart ?? ""))[0];
+  const detail = next ? await loadEvent(context.supabase, next.id) : null;
+  const focus = detail
+    ? { detail, ...(await loadEventPulse(context.supabase, detail.event.id, canSeeMoney(context, detail.event.id), now)) }
+    : null;
   return (
     <StaffDashboard
       events={events}
@@ -29,7 +38,8 @@ export default async function StaffHomePage() {
         role: grant.role,
       }))}
       canCreate={canCreateEvents(context)}
-      now={new Date()}
+      now={now}
+      focus={focus}
     />
   );
 }

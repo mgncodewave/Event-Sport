@@ -137,9 +137,9 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
   return (
     <article
       aria-label={t.preview.title}
-      className="overflow-hidden rounded-card border border-line bg-white shadow-soft-sm"
+      className="overflow-hidden rounded-card border border-line bg-surface shadow-soft-sm"
     >
-      <header className="bg-ink px-5 py-6 text-white">
+      <header className="bg-ink px-5 py-6 text-paper">
         <div className="flex flex-wrap items-center gap-2">
           <EventStatusBadge status={model.status} />
           {model.status !== "draft" && <RegistrationBadge state={model.registration} />}
@@ -278,7 +278,7 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
         <div>
           <span
             aria-disabled="true"
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-lime px-6 font-bold text-ink opacity-45"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-lime px-6 font-bold text-night opacity-45"
           >
             {t.preview.cta}
           </span>

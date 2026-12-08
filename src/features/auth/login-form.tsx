@@ -61,7 +61,7 @@ function Segmented<T extends string>({
               className={cn(
                 "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-center text-sm leading-tight transition-colors",
                 "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral",
-                checked ? "bg-ink font-bold text-white shadow-soft-sm" : "font-medium text-ink hover:bg-white",
+                checked ? "bg-ink font-bold text-paper shadow-soft-sm" : "font-medium text-ink hover:bg-surface",
               )}
             >
               <input

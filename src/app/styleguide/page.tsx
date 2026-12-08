@@ -43,7 +43,7 @@ export default async function StyleguidePage() {
   if (process.env.APP_ENV === "production") notFound();
 
   return (
-    <div className="min-h-dvh bg-white">
+    <div className="min-h-dvh bg-surface">
       <main id="contenu" className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-10">
         <header>
           <h1 className="h-section">{messages.styleguide.title}</h1>

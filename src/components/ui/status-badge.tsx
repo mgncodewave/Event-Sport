@@ -24,7 +24,7 @@ const tones: Record<Tone, string> = {
   info: "bg-forest-bg text-forest",
   danger: "bg-danger-bg text-danger",
   success: "bg-green-bg text-green-ink",
-  navy: "bg-ink text-white",
+  navy: "bg-ink text-paper",
 };
 
 /** Doc 01 §6: color + icon + text, never color alone. */

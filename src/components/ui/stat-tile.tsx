@@ -3,14 +3,15 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * One key figure: label and icon on top, the figure in the display face, a colored bar along the top edge.
- * The color is decoration only (the label says what the figure is). Long values (a price range) use a smaller size.
+ * One key figure, as on the brand board: a tinted icon badge, the figure in the display face, the label under it and
+ * an optional hint. The color is decoration only (the label says what the figure is). Long values use a smaller size.
  */
 export function StatTile({
   label,
   value,
   icon: Icon,
   color,
+  hint,
   compact = false,
 }: {
   label: string;
@@ -18,29 +19,37 @@ export function StatTile({
   icon: LucideIcon;
   /** Any CSS color (token or hex). */
   color: string;
+  hint?: ReactNode;
   compact?: boolean;
 }) {
   return (
-    <li className="reveal @container relative min-w-0 overflow-hidden rounded-card border border-line bg-white p-4 pt-5 shadow-soft-sm md:p-5 md:pt-6">
-      <span aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ background: color }} />
-      <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 text-sm leading-snug font-semibold text-muted">{label}</p>
+    <li className="reveal night-card @container relative min-w-0 overflow-hidden rounded-card border border-line bg-surface p-4 shadow-soft-sm transition-transform motion-safe:hover:-translate-y-0.5 md:p-5">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-10 -right-10 size-28 rounded-full opacity-25 blur-2xl"
+        style={{ background: color }}
+      />
+      <div className={cn("flex gap-3 @min-[15rem]:gap-4", compact ? "flex-col items-start" : "items-center")}>
         <span
           aria-hidden
-          className="pop-in hidden size-9 shrink-0 place-items-center rounded-full text-ink @min-[12rem]:grid"
-          style={{ background: `color-mix(in srgb, ${color} 16%, white)` }}
+          className="pop-in grid size-11 shrink-0 place-items-center rounded-2xl @min-[15rem]:size-12"
+          style={{ background: `color-mix(in srgb, ${color} 18%, transparent)`, color }}
         >
-          <Icon className="size-[1.1rem]" />
+          <Icon className="size-5 @min-[15rem]:size-6" />
         </span>
+        <div className="min-w-0">
+          <p
+            className={cn(
+              "num-display text-ink",
+              compact ? "text-2xl leading-tight @min-[16rem]:text-3xl" : "text-4xl @min-[15rem]:text-5xl",
+            )}
+          >
+            {value}
+          </p>
+          <p className="mt-1 text-sm leading-snug font-semibold text-muted">{label}</p>
+        </div>
       </div>
-      <p
-        className={cn(
-          "num-display mt-3 text-ink",
-          compact ? "text-[1.65rem] md:text-4xl @min-[11rem]:text-3xl" : "text-5xl md:text-6xl",
-        )}
-      >
-        {value}
-      </p>
+      {hint && <p className="mt-3 text-sm text-muted">{hint}</p>}
     </li>
   );
 }

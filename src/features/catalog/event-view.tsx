@@ -69,7 +69,7 @@ function Categories({ event, now }: { event: PublicEvent; now: Date }) {
         {event.categories.map((category) => (
           <li
             key={category.id}
-            className="flex flex-col gap-3 rounded-card border border-line bg-white p-4 shadow-soft-sm md:p-5"
+            className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-soft-sm md:p-5"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h3 className="text-lg font-bold break-words">{category.label}</h3>
@@ -136,7 +136,7 @@ function RegistrationCard({ event, now, baseUrl }: { event: PublicEvent; now: Da
   return (
     <aside
       aria-label={t.summaryLabel}
-      className="flex flex-col gap-4 rounded-card border border-line bg-white p-5 shadow-soft md:p-6 lg:sticky lg:top-6"
+      className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-soft md:p-6 lg:sticky lg:top-6"
     >
       <div className="flex flex-wrap items-center gap-2">
         <AvailabilityBadge availability={availability} />
@@ -211,7 +211,7 @@ export function EventView({
                 const starts = new Date(session.startsAt);
                 const ends = new Date(session.endsAt);
                 return (
-                  <li key={session.id} className="rounded-field border border-line bg-white p-4">
+                  <li key={session.id} className="rounded-field border border-line bg-surface p-4">
                     <p className="font-bold break-words">{session.name}</p>
                     <p>{formatDay(starts)}</p>
                     <p className="text-muted">{t.sessionTime(formatTime(starts), formatTime(ends))}</p>
@@ -284,7 +284,7 @@ export function EventView({
             {t.rulesTitle}
           </SectionTitle>
           {detail.rules ? (
-            <details className="rounded-field border border-line bg-white p-4">
+            <details className="rounded-field border border-line bg-surface p-4">
               <summary className="min-h-11 cursor-pointer py-2 font-medium">
                 {t.rulesOpen(detail.rules.version)}
               </summary>
@@ -301,7 +301,7 @@ export function EventView({
           </SectionTitle>
           <div className="flex flex-col gap-2">
             {t.faq.map((item) => (
-              <details key={item.question} className="rounded-field border border-line bg-white p-4">
+              <details key={item.question} className="rounded-field border border-line bg-surface p-4">
                 <summary className="min-h-11 cursor-pointer py-2 font-medium">{item.question}</summary>
                 <p className="mt-2 max-w-prose">{item.answer}</p>
               </details>

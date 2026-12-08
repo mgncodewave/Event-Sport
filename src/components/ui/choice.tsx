@@ -20,7 +20,7 @@ export function Checkbox({
       <CheckboxPrimitive.Root
         id={id}
         aria-describedby={description ? `${id}-desc` : undefined}
-        className="flex size-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-white data-[state=checked]:border-green data-[state=checked]:bg-green"
+        className="flex size-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-surface data-[state=checked]:border-green data-[state=checked]:bg-green"
         {...props}
       >
         <CheckboxPrimitive.Indicator>
@@ -67,7 +67,7 @@ export function RadioGroup({
             <RadioGroupPrimitive.Item
               id={`${id}-${option.value}`}
               value={option.value}
-              className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-white"
+              className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-surface"
             >
               <RadioGroupPrimitive.Indicator className="size-3 rounded-full bg-forest" />
             </RadioGroupPrimitive.Item>
@@ -110,7 +110,7 @@ export function Select({
         aria-describedby={describedBy}
         aria-invalid={invalid}
         className={cn(
-          "flex min-h-12 w-full items-center justify-between rounded-field border border-line bg-white px-4 text-left aria-invalid:border-danger",
+          "flex min-h-12 w-full items-center justify-between rounded-field border border-line bg-surface px-4 text-left aria-invalid:border-danger",
           className,
         )}
       >
@@ -123,7 +123,7 @@ export function Select({
         <SelectPrimitive.Content
           position="popper"
           sideOffset={4}
-          className="z-50 max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-field border border-line bg-white shadow-soft"
+          className="z-50 max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-field border border-line bg-surface shadow-soft"
         >
           <SelectPrimitive.Viewport className="p-1">
             {options.map((option) => (
