@@ -16,6 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/connexion"
   const next = typeof params.suite === "string" ? safeNextPath(params.suite, "/profil") : null;
   if (await getAuthContext()) redirect(next ?? "/profil");
   const ended = params.raison === "session";
+  const badLink = params.raison === "lien";
   const initialMode = params.mode === "inscription" ? "signup" : "login";
 
   return (
@@ -24,9 +25,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/connexion"
       lead={messages.auth.loginLead}
       otherSpace="staff"
       notice={
-        ended && (
+        (ended || badLink) && (
           <p role="status" className="rounded-field bg-warning-bg px-4 py-3 text-warning">
-            {messages.auth.sessionEnded}
+            {badLink ? messages.auth.linkInvalid : messages.auth.sessionEnded}
           </p>
         )
       }

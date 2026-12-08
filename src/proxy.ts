@@ -18,6 +18,13 @@ import { DESK_HOME_PATH, isDeskPath, isStaffPath, STAFF_LOGIN_PATH } from "@/ser
  * skip the gate. A prefetch is gated like any request but does not renew the inactivity clock (X1-05).
  */
 export async function proxy(request: NextRequest) {
+  // An e-mail sign-in link whose address is not on Auth's allow list falls back to the site root with ?code=:
+  // send it to the page that opens the session (/auth/confirm) instead of showing the home page signed out.
+  if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const confirm = new URL("/auth/confirm", request.url);
+    confirm.search = request.nextUrl.search;
+    return NextResponse.redirect(confirm);
+  }
   const dev = process.env.NODE_ENV === "development";
   const mode = resolveCspMode(process.env.CSP_MODE, process.env.NODE_ENV);
   const nonce = generateNonce();
