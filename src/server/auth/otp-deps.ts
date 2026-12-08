@@ -19,6 +19,9 @@ export async function otpDeps(): Promise<OtpDeps> {
         const { data, error } = await admin.rpc("otp_last_sent", { p_phone_hash: phoneHash });
         return error || !data ? null : new Date(data);
       },
+      async record(phoneHash) {
+        await admin.rpc("otp_send_record", { p_phone_hash: phoneHash });
+      },
     },
     auth: {
       async sendCode(phone: E164) {

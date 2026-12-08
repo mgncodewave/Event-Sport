@@ -15,9 +15,13 @@ export interface OtpAuth {
   verifyEmailCode(email: string, code: string): Promise<{ ok: boolean }>;
 }
 
-/** Last send time per hashed number, recorded by the Send SMS hook. */
+/**
+ * Last send time per hashed number. Recorded here as soon as Auth accepts the request (and again by the Send SMS/e-mail
+ * hooks): Auth does not call the hooks for its test numbers, and without a record their code was always refused.
+ */
 export interface OtpSendLog {
   lastSent(phoneHash: string): Promise<Date | null>;
+  record(phoneHash: string): Promise<void>;
 }
 
 export interface OtpDeps {
@@ -61,6 +65,7 @@ export async function requestLoginCode(deps: OtpDeps, input: { phone: E164; ip: 
     log.error("otp_send_failed", { kind: result.kind });
     throw new AppError(result.kind === "sms_unavailable" ? "SERVICE_INDISPONIBLE" : "ERREUR_INTERNE");
   }
+  await deps.sends.record(phoneKey);
   return { sent: true as const, resendAfterSeconds: RESEND_AFTER_SECONDS };
 }
 
@@ -82,6 +87,7 @@ export async function requestEmailLoginCode(deps: OtpDeps, input: { email: strin
     log.error("otp_email_send_failed", { kind: result.kind });
     throw new AppError(result.kind === "email_unavailable" ? "SERVICE_INDISPONIBLE" : "ERREUR_INTERNE");
   }
+  await deps.sends.record(emailKey);
   return { sent: true as const, resendAfterSeconds: RESEND_AFTER_SECONDS };
 }
 
