@@ -943,6 +943,39 @@ export interface Database {
         Returns: Json;
       };
       resolve_checkin_incident: { Args: { p_incident_id: string; p_resolution: string }; Returns: undefined };
+      notifications_queue_reminders: { Args: { p_at?: string }; Returns: number };
+      notifications_claim: {
+        Args: { p_limit?: number };
+        Returns: {
+          id: string;
+          kind: string;
+          channel: "sms" | "email";
+          audience: "self" | "guardian";
+          registration_id: string | null;
+          event_id: string | null;
+          vars: Json;
+          attempts: number;
+          phone: string | null;
+          email: string | null;
+        }[];
+      };
+      notifications_mark: { Args: { p_id: string; p_result: string; p_error?: string | null }; Returns: string };
+      notifications_housekeeping: { Args: Record<string, never>; Returns: number };
+      notification_journal: {
+        Args: { p_event_id: string; p_limit?: number };
+        Returns: {
+          id: string;
+          kind: string;
+          channel: "sms" | "email";
+          status: "queued" | "sent" | "failed" | "skipped";
+          attempts: number;
+          created_at: Timestamp;
+          sent_at: Timestamp | null;
+          error_code: string | null;
+          skipped_reason: string | null;
+        }[];
+      };
+      set_promotional_consent: { Args: { p_granted: boolean }; Returns: undefined };
       record_ticket_token: { Args: { p_ticket_id: string; p_token_hash: string }; Returns: undefined };
       ticket_check: {
         Args: { p_ticket_id: string; p_session_id: string };
