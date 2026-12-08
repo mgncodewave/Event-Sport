@@ -53,14 +53,12 @@ export function StaffNav({ variant }: { variant: "side" | "top" }) {
                 href={href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center justify-center gap-2.5 rounded-full px-3 text-sm font-semibold whitespace-nowrap transition-colors sm:justify-start sm:gap-3 sm:px-4",
-                  current ? "bg-white text-ink shadow-soft-sm" : "text-white/90 hover:bg-white/10",
+                  "flex min-h-11 items-center justify-center gap-2.5 px-3 text-sm font-semibold whitespace-nowrap transition-colors sm:justify-start sm:gap-3 sm:px-4",
+                  side ? "min-h-12 rounded-xl" : "rounded-full",
+                  current ? "bg-lime text-night shadow-glow" : "text-white/80 hover:bg-white/8 hover:text-white",
                 )}
               >
-                <Icon
-                  aria-hidden
-                  className={cn("size-[1.15rem]", current && "text-forest", !side && "max-[380px]:hidden")}
-                />
+                <Icon aria-hidden className={cn("size-[1.15rem]", !side && "max-[380px]:hidden")} />
                 {label}
               </Link>
             </li>

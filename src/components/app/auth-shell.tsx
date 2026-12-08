@@ -38,7 +38,7 @@ export function AuthShell({
   const cards = messages.home.cards;
   return (
     <PageEnter as="main" id="contenu" className="min-h-dvh bg-forest p-2 sm:p-3">
-      <div className="flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-night sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3 lg:bg-white lg:p-3">
+      <div className="flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-night sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3 lg:bg-surface lg:p-3">
         <Stadium
           sports="over-track"
           className="flex min-h-[17rem] shrink-0 flex-col sm:min-h-[21rem] lg:min-h-0 lg:rounded-[1.75rem]"
@@ -63,7 +63,7 @@ export function AuthShell({
                   { icon: QrCode, ...cards.ticket },
                 ].map(({ icon: Icon, title: chipTitle, text }) => (
                   <li key={chipTitle} className="glass flex items-center gap-4 self-start py-3 pr-6 pl-3">
-                    <span className="grid size-11 place-items-center rounded-full bg-lime text-ink">
+                    <span className="grid size-11 place-items-center rounded-full bg-lime text-night">
                       <Icon className="size-5" />
                     </span>
                     <span className="flex flex-col leading-snug">
@@ -84,7 +84,7 @@ export function AuthShell({
           </div>
         </Stadium>
 
-        <div className="relative z-10 flex flex-1 flex-col rounded-t-[2rem] bg-white px-5 pt-7 pb-5 max-lg:-mt-9 sm:px-8 lg:rounded-none lg:px-10 lg:py-6">
+        <div className="relative z-10 flex flex-1 flex-col rounded-t-[2rem] bg-surface px-5 pt-7 pb-5 max-lg:-mt-9 sm:px-8 lg:rounded-none lg:px-10 lg:py-6">
           <p className="flex flex-wrap items-center justify-end gap-x-2 text-sm text-muted max-lg:hidden">
             {other.question}
             <Link
@@ -99,7 +99,7 @@ export function AuthShell({
             <div>
               <span
                 aria-hidden
-                className="mb-5 hidden size-14 place-items-center rounded-full bg-white shadow-soft ring-1 ring-line lg:[@media(min-height:800px)]:grid"
+                className="mb-5 hidden size-14 place-items-center rounded-full bg-surface shadow-soft ring-1 ring-line lg:[@media(min-height:800px)]:grid"
               >
                 <Image src="/brand/badge-96.webp" alt="" width={96} height={96} className="size-12 rounded-full" />
               </span>

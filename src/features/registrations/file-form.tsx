@@ -108,7 +108,7 @@ export function FileForm(props: FileFormProps) {
 
       <section aria-label={t.rulesLead} className="flex flex-col gap-3">
         {props.rules ? (
-          <details className="rounded-field border border-line bg-white p-4">
+          <details className="rounded-field border border-line bg-surface p-4">
             <summary className="min-h-11 cursor-pointer py-2 font-medium">{t.rulesRead(props.rules.version)}</summary>
             <p className="mt-2 max-w-prose break-words whitespace-pre-line">{props.rules.body}</p>
           </details>

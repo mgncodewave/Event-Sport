@@ -164,32 +164,56 @@ export function TicketScreen({ registrationId, initial }: { registrationId: stri
 
       <article
         aria-labelledby="ticket-title"
-        className="ticket-sheet flex max-w-xl flex-col gap-5 rounded-field border border-line bg-white p-6"
+        className="ticket-sheet theme-day relative flex max-w-md flex-col overflow-hidden rounded-[1.75rem] bg-surface text-ink shadow-lift print:max-w-xl print:rounded-none print:shadow-none"
       >
-        <header className="flex flex-col gap-1">
-          <p className="text-sm font-bold text-muted print:text-black">{t.sheet.brand}</p>
-          <h2 id="ticket-title" className="text-2xl font-extrabold break-words text-ink">
+        <header className="relative flex flex-col gap-2 overflow-hidden bg-[#0b1714] px-6 pt-5 pb-6 text-white print:bg-white print:text-black">
+          <span
+            aria-hidden
+            className="absolute -right-10 bottom-2 h-3 w-2/3 -rotate-[10deg] bg-[#b8f23b] print:hidden"
+          />
+          <span
+            aria-hidden
+            className="absolute -right-10 -bottom-1 h-2 w-2/3 -rotate-[10deg] bg-[#ff704d] print:hidden"
+          />
+          <p className="text-xs font-bold tracking-[0.14em] text-[#b8f23b] uppercase print:text-black">
+            {t.sheet.brand}
+          </p>
+          <h2 id="ticket-title" className="font-display text-2xl leading-tight font-bold break-words uppercase">
             {view.eventName}
           </h2>
-          <p className="font-semibold" data-ticket-status={view.status}>
+          <p
+            className={`inline-flex items-center gap-2 self-start rounded-full px-3 py-1 text-sm font-bold ${
+              view.status === "active" ? "bg-[#b8f23b] text-[#050d0b]" : "bg-white/15 text-white"
+            } print:bg-white print:text-black`}
+            data-ticket-status={view.status}
+          >
             {t.status[view.status]}
           </p>
         </header>
 
-        {matrix && view.status === "active" ? (
-          <QrSvg matrix={matrix} label={t.qrLabel(who, view.eventName)} />
-        ) : (
-          <p className="rounded-field bg-neutral-bg p-4">
-            {view.status === "used"
-              ? t.statusNote.used
-              : view.status === "revoked"
-                ? t.statusNote.revoked
-                : t.pendingTitle}
-            {verified === false && view.status === "active" ? ` ${t.check.bad}` : null}
-          </p>
-        )}
+        <div className="flex flex-col items-center px-6 pt-6">
+          {matrix && view.status === "active" ? (
+            <div className="w-full max-w-72 rounded-2xl border border-line bg-white p-3 shadow-soft-sm">
+              <QrSvg matrix={matrix} label={t.qrLabel(who, view.eventName)} />
+            </div>
+          ) : (
+            <p className="w-full rounded-field bg-neutral-bg p-4">
+              {view.status === "used"
+                ? t.statusNote.used
+                : view.status === "revoked"
+                  ? t.statusNote.revoked
+                  : t.pendingTitle}
+              {verified === false && view.status === "active" ? ` ${t.check.bad}` : null}
+            </p>
+          )}
+        </div>
 
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+        <div aria-hidden className="relative my-6 h-0 border-t-2 border-dashed border-line print:hidden">
+          <span className="absolute -top-3 -left-3 size-6 rounded-full bg-paper" />
+          <span className="absolute -top-3 -right-3 size-6 rounded-full bg-paper" />
+        </div>
+
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-6">
           {(
             [
               [t.fields.participant, who],
@@ -200,11 +224,11 @@ export function TicketScreen({ registrationId, initial }: { registrationId: stri
           ).map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="text-muted print:text-black">{label}</dt>
-              <dd className="font-medium break-words">{value}</dd>
+              <dd className="font-semibold break-words">{value}</dd>
             </div>
           ))}
         </dl>
-        <p className="text-sm text-muted print:text-black">
+        <p className="px-6 pt-4 pb-6 text-sm text-muted print:text-black">
           {t.sheet.instruction} {t.sheet.reference(reference)}
         </p>
       </article>
@@ -277,7 +301,7 @@ function QrSvg({ matrix, label }: { matrix: boolean[][]; label: string }) {
       aria-label={label}
       viewBox={`0 0 ${size} ${size}`}
       shapeRendering="crispEdges"
-      className="mx-auto aspect-square w-full max-w-80 bg-white"
+      className="mx-auto aspect-square w-full max-w-80 bg-surface"
     >
       <path d={d} fill="#000" />
     </svg>

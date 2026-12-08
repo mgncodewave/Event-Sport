@@ -78,7 +78,7 @@ export function Input({ className, icon: Icon, ...props }: ComponentProps<"input
   const input = (
     <input
       className={cn(
-        "min-h-13 w-full rounded-field border border-line bg-white px-4 text-base text-ink placeholder:text-muted",
+        "min-h-13 w-full rounded-field border border-line bg-surface px-4 text-base text-ink placeholder:text-muted",
         "aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
         "disabled:cursor-not-allowed disabled:bg-paper",
         Icon && "pr-12",
@@ -120,7 +120,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       className={cn(
-        "min-h-32 w-full rounded-field border border-line bg-white px-4 py-3 text-base text-ink placeholder:text-muted",
+        "min-h-32 w-full rounded-field border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted",
         "aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
         className,
       )}
@@ -142,7 +142,7 @@ export function NativeSelect({
     <div className="relative">
       <select
         className={cn(
-          "min-h-13 w-full appearance-none rounded-field border border-line bg-white py-0 pr-11 pl-4 text-base text-ink",
+          "min-h-13 w-full appearance-none rounded-field border border-line bg-surface py-0 pr-11 pl-4 text-base text-ink",
           "disabled:cursor-not-allowed disabled:bg-paper aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
           className,
         )}

@@ -27,7 +27,7 @@ export default async function NewEventPage() {
                 <li key={label} className="flex items-start gap-3">
                   <span
                     aria-hidden
-                    className="num-display grid size-9 shrink-0 place-items-center rounded-full bg-ink pt-0.5 text-lg text-white"
+                    className="num-display grid size-9 shrink-0 place-items-center rounded-full bg-ink pt-0.5 text-lg text-paper"
                   >
                     {index + 1}
                   </span>

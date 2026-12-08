@@ -159,13 +159,13 @@ export function EventWizard({
                       onClick={() => goTo(number)}
                       aria-current={current ? "step" : undefined}
                       className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-field border-2 px-2 text-[13px] sm:justify-start sm:px-3 ${
-                        current ? "border-ink bg-ink font-bold text-white" : "border-line bg-white"
+                        current ? "border-ink bg-ink font-bold text-paper" : "border-line bg-surface"
                       }`}
                     >
                       <span
                         aria-hidden
                         className={`flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                          current ? "bg-coral text-ink" : "bg-paper text-ink"
+                          current ? "bg-coral text-night" : "bg-paper text-night"
                         }`}
                       >
                         {number}
@@ -188,7 +188,7 @@ export function EventWizard({
             </p>
           )}
 
-          <div className="rounded-card border border-line bg-white p-4 shadow-soft-sm md:p-6 [&_section]:border-t [&_section]:border-line [&_section]:pt-8 [&_section:first-child]:border-t-0 [&_section:first-child]:pt-0">
+          <div className="rounded-card border border-line bg-surface p-4 shadow-soft-sm md:p-6 [&_section]:border-t [&_section]:border-line [&_section]:pt-8 [&_section:first-child]:border-t-0 [&_section:first-child]:pt-0">
             {step === 1 && <StepInfo values={info} onChange={setInfo} errors={infoSave.errors} locked={locked} />}
             {step === 2 && (
               <StepCategories
