@@ -24,11 +24,12 @@ export function StatTile({
 }) {
   return (
     <li className="reveal night-card @container relative min-w-0 overflow-hidden rounded-card border border-line bg-surface p-4 shadow-soft-sm transition-transform motion-safe:hover:-translate-y-0.5 md:p-5">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-10 -right-10 size-28 rounded-full opacity-25 blur-2xl"
-        style={{ background: color }}
-      />
+      <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+        <span
+          className="absolute -top-10 -right-10 size-28 rounded-full opacity-25 blur-2xl"
+          style={{ background: color }}
+        />
+      </span>
       <div className={cn("flex gap-3 @min-[15rem]:gap-4", compact ? "flex-col items-start" : "items-center")}>
         <span
           aria-hidden
@@ -37,11 +38,13 @@ export function StatTile({
         >
           <Icon className="size-5 @min-[15rem]:size-6" />
         </span>
-        <div className="min-w-0">
+        <div className="w-full min-w-0">
           <p
             className={cn(
-              "num-display text-ink",
-              compact ? "text-2xl leading-tight @min-[16rem]:text-3xl" : "text-4xl @min-[15rem]:text-5xl",
+              "num-display [overflow-wrap:anywhere] text-ink",
+              compact
+                ? "text-lg leading-tight @min-[10rem]:text-2xl @min-[16rem]:text-3xl"
+                : "text-4xl @min-[15rem]:text-5xl",
             )}
           >
             {value}
