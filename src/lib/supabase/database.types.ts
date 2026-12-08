@@ -826,6 +826,32 @@ export interface Database {
         };
         Returns: undefined;
       };
+      participants_list: {
+        Args: {
+          p_event_id: string;
+          p_search?: string;
+          p_category_id?: string;
+          p_status?: Database["public"]["Enums"]["registration_status"];
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: {
+          registration_id: string;
+          ref: string;
+          last_name: string;
+          first_name: string;
+          age: number | null;
+          sex: Database["public"]["Enums"]["sex"];
+          category: string;
+          status: Database["public"]["Enums"]["registration_status"];
+          phone_masked: string | null;
+          total: number;
+        }[];
+      };
+      event_registration_rows: {
+        Args: { p_event_id: string };
+        Returns: { status: Database["public"]["Enums"]["registration_status"]; created_at: Timestamp }[];
+      };
       log_payments_export: { Args: { p_event_id: string; p_rows: number }; Returns: undefined };
       desk_lookup: {
         Args: { p_event_id: string; p_query: string };
