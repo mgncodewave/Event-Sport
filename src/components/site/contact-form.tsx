@@ -9,7 +9,7 @@ import { messages } from "@/messages/fr";
 
 const t = messages.home.contact;
 const fieldClass =
-  "w-full rounded-field border border-white/25 bg-white/10 px-4 py-3 text-white placeholder:text-white/55 focus:border-lime";
+  "w-full rounded-field border border-white/25 bg-white/10 px-4 py-3 text-white placeholder:text-white/85 focus:border-lime";
 
 /**
  * Contact form: nothing is stored on our side. The request opens WhatsApp (the club's fastest channel) with the
@@ -81,7 +81,7 @@ export function ContactForm() {
           aria-describedby={`contact-message-hint${errors.message ? " contact-message-error" : ""}`}
           className={fieldClass}
         />
-        <span id="contact-message-hint" className="text-sm font-normal text-white/75">
+        <span id="contact-message-hint" className="text-sm font-normal text-white/85">
           {t.messageHint}
         </span>
         {errors.message && (

@@ -66,7 +66,7 @@ export function Donut({
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="num-display text-5xl text-ink">{total}</span>
-          <span className="text-xs font-medium text-muted">{totalLabel}</span>
+          <span className="text-sm font-medium text-muted">{totalLabel}</span>
         </div>
       </div>
       <ul className="grid max-w-xs min-w-0 flex-1 basis-44 gap-2">

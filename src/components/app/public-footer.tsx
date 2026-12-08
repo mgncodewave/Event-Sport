@@ -24,7 +24,7 @@ export function PublicFooter({ tone = "solid" }: { tone?: "solid" | "overlay" })
         <div className="flex flex-col items-start gap-3">
           <BrandLogo size="lg" />
           <p className="font-display text-sm font-bold tracking-wide text-lime uppercase">{messages.app.brandSlogan}</p>
-          <p className="max-w-xs text-white/80">{messages.app.tagline}</p>
+          <p className="max-w-xs text-white/90">{messages.app.tagline}</p>
         </div>
         <nav aria-label={t.explore} className="flex flex-col items-start">
           <p className="mb-1 font-bold">{t.explore}</p>
@@ -65,7 +65,7 @@ export function PublicFooter({ tone = "solid" }: { tone?: "solid" | "overlay" })
           </a>
         </div>
       </div>
-      <p className="page-wide pb-8 text-white/70">
+      <p className="page-wide pb-8 text-white/85">
         © 2026 {messages.app.name}. {t.rights}
       </p>
       {/* Room for the phone action bar, so it never hides the last line. */}

@@ -57,7 +57,7 @@ export function StaffShell({
               <StaffNav variant="top" />
             </div>
             <div className="hidden lg:block">
-              <p className="mb-2 px-4 text-xs font-semibold tracking-[0.14em] text-white/55 uppercase">{t.section}</p>
+              <p className="mb-2 px-4 text-sm font-semibold tracking-[0.14em] text-white/85 uppercase">{t.section}</p>
               <StaffNav variant="side" />
             </div>
             <div className="mt-auto hidden flex-col gap-3 lg:flex">
@@ -80,8 +80,7 @@ export function StaffShell({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="hidden min-h-16 items-center justify-between gap-4 border-b border-white/8 px-8 lg:flex">
-            <p className="text-sm text-white/60">{t.space}</p>
+          <div className="hidden min-h-16 items-center justify-end gap-4 border-b border-white/8 px-8 lg:flex">
             <Link
               href="/"
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-sm font-semibold text-white/90 hover:border-lime hover:text-lime"
@@ -95,22 +94,33 @@ export function StaffShell({
             id="contenu"
             className="theme-night flex min-w-0 flex-1 flex-col gap-(--space-stack) px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10"
           >
-            <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
-              <div className="min-w-0">
-                {back && (
-                  <Link
-                    href={back.href}
-                    className="mb-2 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-forest underline-offset-4 hover:underline"
-                  >
-                    <ArrowLeft aria-hidden className="size-4" />
-                    {back.label}
-                  </Link>
-                )}
-                <h1 className="h-section break-words">{title}</h1>
-                {lead && <p className="mt-2 max-w-prose text-muted md:text-lg">{lead}</p>}
-                {badges && <div className="mt-3 flex flex-wrap gap-2">{badges}</div>}
+            <header className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(90%_140%_at_100%_0%,rgb(184_242_59/0.16),transparent_55%),radial-gradient(70%_120%_at_0%_100%,rgb(255_112_77/0.12),transparent_60%),linear-gradient(160deg,#13261f,#08120f)] p-5 shadow-soft sm:p-6 lg:p-8">
+              <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden xl:block">
+                <span className="absolute -top-4 -right-24 h-6 w-80 -rotate-[24deg] bg-lime/70" />
+                <span className="absolute top-6 -right-24 h-2.5 w-80 -rotate-[24deg] bg-coral/80" />
+              </span>
+              <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
+                <div className="min-w-0">
+                  {back ? (
+                    <Link
+                      href={back.href}
+                      className="mb-2 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-lime underline-offset-4 hover:underline"
+                    >
+                      <ArrowLeft aria-hidden className="size-4" />
+                      {back.label}
+                    </Link>
+                  ) : (
+                    <p className="mb-3 inline-flex items-center gap-3 text-sm font-bold tracking-[0.14em] text-lime uppercase">
+                      <span aria-hidden className="h-px w-8 bg-lime" />
+                      {t.space}
+                    </p>
+                  )}
+                  <h1 className="h-section break-words">{title}</h1>
+                  {lead && <p className="mt-2 max-w-prose text-muted md:text-lg">{lead}</p>}
+                  {badges && <div className="mt-3 flex flex-wrap gap-2">{badges}</div>}
+                </div>
+                {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}
               </div>
-              {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}
             </header>
             {children}
           </PageEnter>
