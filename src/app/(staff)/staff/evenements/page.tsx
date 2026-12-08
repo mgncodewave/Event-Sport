@@ -54,7 +54,7 @@ export default async function EventsPage({ searchParams }: PageProps<"/staff/eve
       <form
         method="get"
         aria-label={t.list.filtersLabel}
-        className="grid gap-4 rounded-card border border-line bg-white p-4 shadow-soft-sm sm:grid-cols-2 md:p-5 lg:flex lg:flex-wrap lg:items-end"
+        className="grid gap-4 rounded-card border border-line bg-surface p-4 shadow-soft-sm sm:grid-cols-2 md:p-5 lg:flex lg:flex-wrap lg:items-end"
       >
         <div className="flex flex-col gap-1.5 lg:min-w-56">
           <label htmlFor="filter-status" className="font-medium">

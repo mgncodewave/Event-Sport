@@ -167,7 +167,7 @@ export function SearchScreen({
             <button
               type="button"
               onClick={() => setPicked(ticket)}
-              className="press flex min-h-16 w-full flex-col items-start rounded-2xl border-2 border-line bg-white p-3 text-left hover:border-ink"
+              className="press flex min-h-16 w-full flex-col items-start rounded-2xl border-2 border-line bg-surface p-3 text-left hover:border-ink"
             >
               <span className="text-lg font-bold">{ticket.name}</span>
               <span className="text-sm text-muted">

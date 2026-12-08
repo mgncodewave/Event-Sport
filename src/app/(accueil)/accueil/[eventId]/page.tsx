@@ -28,7 +28,7 @@ export default async function DoorEventPage({ params }: PageProps<"/accueil/[eve
     : { data: null };
   return (
     <div className="min-h-dvh bg-forest p-2 sm:p-3">
-      <main id="contenu" className="min-h-[calc(100dvh-1rem)] rounded-[1.75rem] bg-white text-ink">
+      <main id="contenu" className="min-h-[calc(100dvh-1rem)] rounded-[1.75rem] bg-surface text-ink">
         <DoorApp eventId={eventId} eventName={data?.name ?? messages.door.title} />
       </main>
     </div>

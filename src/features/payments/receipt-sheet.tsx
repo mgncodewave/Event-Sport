@@ -36,7 +36,7 @@ export function ReceiptSheet({ receipt }: { receipt: ReceiptData }) {
   return (
     <article
       aria-labelledby="receipt-title"
-      className="flex max-w-xl flex-col gap-4 rounded-field border border-line bg-white p-6 print:border-0 print:p-0"
+      className="theme-day flex max-w-xl flex-col gap-4 rounded-field border border-line bg-surface p-6 print:border-0 print:p-0"
     >
       <h2 id="receipt-title" className="text-2xl font-extrabold text-ink tabular-nums">
         {t.number(receipt.number)}

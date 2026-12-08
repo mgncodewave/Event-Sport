@@ -133,7 +133,7 @@ export function StaffLogin({ initialStep, next }: { initialStep: "password" | "v
                 alt={t.qrAlt}
                 width={200}
                 height={200}
-                className="self-center rounded-lg bg-white p-2"
+                className="self-center rounded-lg bg-surface p-2"
               />
               <p className="text-sm">
                 {t.enrollSecret} <code className="font-mono break-all select-all">{enrolment.secret}</code>

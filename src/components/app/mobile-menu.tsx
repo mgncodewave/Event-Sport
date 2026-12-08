@@ -41,7 +41,7 @@ export function MobileMenu({ items, login }: { items: NavItem[]; login: { href: 
                     aria-current={item.current ? "page" : undefined}
                     className={cn(
                       "press flex min-h-12 items-center rounded-2xl px-4 text-base",
-                      item.current ? "bg-lime font-bold text-ink" : "font-medium hover:bg-white/10",
+                      item.current ? "bg-lime font-bold text-night" : "font-medium hover:bg-white/10",
                     )}
                   >
                     {item.label}
