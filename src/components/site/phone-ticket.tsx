@@ -37,8 +37,8 @@ export function PhoneTicket({ target, className }: { target: string; className?:
           <p className="text-xs text-[#4f5a55]">{t.hint}</p>
         </div>
         <div className="relative h-14 overflow-hidden bg-[#0b1714]">
-          <span className="absolute -left-6 bottom-3 h-3 w-[140%] -rotate-[8deg] bg-[#b8f23b]" />
-          <span className="absolute -left-6 bottom-0 h-2 w-[140%] -rotate-[8deg] bg-[#ff704d]" />
+          <span className="absolute bottom-3 -left-6 h-3 w-[140%] -rotate-[8deg] bg-[#b8f23b]" />
+          <span className="absolute bottom-0 -left-6 h-2 w-[140%] -rotate-[8deg] bg-[#ff704d]" />
         </div>
       </div>
     </div>

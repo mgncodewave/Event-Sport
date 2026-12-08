@@ -28,7 +28,10 @@ export default async function StaffHomePage() {
     .sort((a, b) => (a.firstStart ?? "").localeCompare(b.firstStart ?? ""))[0];
   const detail = next ? await loadEvent(context.supabase, next.id) : null;
   const focus = detail
-    ? { detail, ...(await loadEventPulse(context.supabase, detail.event.id, canSeeMoney(context, detail.event.id), now)) }
+    ? {
+        detail,
+        ...(await loadEventPulse(context.supabase, detail.event.id, canSeeMoney(context, detail.event.id), now)),
+      }
     : null;
   return (
     <StaffDashboard

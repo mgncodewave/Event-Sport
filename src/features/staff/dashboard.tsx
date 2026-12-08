@@ -101,7 +101,10 @@ export function StaffDashboard({
         aria-labelledby="next-event"
         className="@container relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(120%_140%_at_85%_10%,rgb(184_242_59/0.22),transparent_55%),radial-gradient(90%_120%_at_10%_100%,rgb(255_112_77/0.18),transparent_60%),linear-gradient(135deg,#13241f,#0b1714_60%,#050d0b)] p-5 text-white shadow-lift sm:p-7 lg:p-9"
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-40 [background:repeating-linear-gradient(115deg,transparent_0_46px,rgb(255_255_255/0.05)_46px_48px)]" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 opacity-40 [background:repeating-linear-gradient(115deg,transparent_0_46px,rgb(255_255_255/0.05)_46px_48px)]"
+        />
         <Trophy
           aria-hidden
           className="pointer-events-none absolute -right-8 -bottom-10 -z-10 size-52 rotate-[-12deg] text-lime/[0.06] @3xl:right-[38%] @3xl:size-64"
@@ -113,7 +116,10 @@ export function StaffDashboard({
         {next && nextStart && nextStub ? (
           <div className="flex flex-col gap-6 @3xl:flex-row @3xl:items-end @3xl:justify-between @3xl:gap-10">
             <div className="min-w-0">
-              <h2 id="next-event" className="font-display text-[clamp(1.8rem,1.1rem+3vw,3.4rem)] leading-[1.02] font-bold tracking-[-0.02em] break-words uppercase">
+              <h2
+                id="next-event"
+                className="font-display text-[clamp(1.8rem,1.1rem+3vw,3.4rem)] leading-[1.02] font-bold tracking-[-0.02em] break-words uppercase"
+              >
                 {next.name}
               </h2>
               <p className="mt-2 text-white/80 first-letter:uppercase">{formatDay(nextStart)}</p>
@@ -288,7 +294,10 @@ function EventFocus({ focus }: { focus: DashboardFocus }) {
     <>
       {pulse ? (
         <div className="@container">
-          <ul aria-label={d.pulse.label} className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-(--space-stack) @3xl:grid-cols-4">
+          <ul
+            aria-label={d.pulse.label}
+            className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-(--space-stack) @3xl:grid-cols-4"
+          >
             <StatTile label={d.pulse.registered} value={pulse.registered} icon={Users} color={pulseColors.registered} />
             <StatTile
               label={d.pulse.places}
@@ -389,7 +398,10 @@ function EventFocus({ focus }: { focus: DashboardFocus }) {
                 aria-label={d.checklist.title}
                 className="h-2.5 overflow-hidden rounded-full bg-neutral-bg"
               >
-                <div className="h-full rounded-full bg-lime transition-[width] duration-700" style={{ width: `${percent}%` }} />
+                <div
+                  className="h-full rounded-full bg-lime transition-[width] duration-700"
+                  style={{ width: `${percent}%` }}
+                />
               </div>
               <p className="mt-2 text-right text-sm font-bold tabular-nums">{d.checklist.progress(percent)}</p>
             </div>

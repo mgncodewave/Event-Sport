@@ -71,7 +71,10 @@ export function StaffShell({
                   {officialContact.phoneDisplay}
                 </a>
               </div>
-              <div aria-hidden className="h-1.5 rounded-full bg-[linear-gradient(90deg,var(--color-lime)_0_40%,var(--color-coral)_40%_60%,transparent_60%)]" />
+              <div
+                aria-hidden
+                className="h-1.5 rounded-full bg-[linear-gradient(90deg,var(--color-lime)_0_40%,var(--color-coral)_40%_60%,transparent_60%)]"
+              />
             </div>
           </div>
         </aside>

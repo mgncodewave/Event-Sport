@@ -167,9 +167,17 @@ export function TicketScreen({ registrationId, initial }: { registrationId: stri
         className="ticket-sheet theme-day relative flex max-w-md flex-col overflow-hidden rounded-[1.75rem] bg-surface text-ink shadow-lift print:max-w-xl print:rounded-none print:shadow-none"
       >
         <header className="relative flex flex-col gap-2 overflow-hidden bg-[#0b1714] px-6 pt-5 pb-6 text-white print:bg-white print:text-black">
-          <span aria-hidden className="absolute -right-10 bottom-2 h-3 w-2/3 -rotate-[10deg] bg-[#b8f23b] print:hidden" />
-          <span aria-hidden className="absolute -right-10 -bottom-1 h-2 w-2/3 -rotate-[10deg] bg-[#ff704d] print:hidden" />
-          <p className="text-xs font-bold tracking-[0.14em] text-[#b8f23b] uppercase print:text-black">{t.sheet.brand}</p>
+          <span
+            aria-hidden
+            className="absolute -right-10 bottom-2 h-3 w-2/3 -rotate-[10deg] bg-[#b8f23b] print:hidden"
+          />
+          <span
+            aria-hidden
+            className="absolute -right-10 -bottom-1 h-2 w-2/3 -rotate-[10deg] bg-[#ff704d] print:hidden"
+          />
+          <p className="text-xs font-bold tracking-[0.14em] text-[#b8f23b] uppercase print:text-black">
+            {t.sheet.brand}
+          </p>
           <h2 id="ticket-title" className="font-display text-2xl leading-tight font-bold break-words uppercase">
             {view.eventName}
           </h2>
