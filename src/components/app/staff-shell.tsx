@@ -10,7 +10,7 @@ import { messages } from "@/messages/fr";
 const t = messages.staff.nav;
 
 /**
- * Frame of the back-office (D-098, after the brand board and the dashboard models): the brand border around a night
+ * Frame of the back-office (D-107, after the brand board and the dashboard models): the brand border around a night
  * surface lit by two soft glows (lime, coral); a dark side menu with the current page in a lime pill; a slim top bar;
  * the page in the night theme (`.theme-night`), so every card, field and badge of the back-office turns to dark glass.
  * On phones and tablets the menu becomes a row of pills under the brand.
