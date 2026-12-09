@@ -201,36 +201,41 @@ describe("the queue of passes and the sync (RG-13)", () => {
     return { post, seen, order };
   }
 
-  it("keeps 500 passes taken offline, sends them all, in order, none lost, none doubled", async () => {
-    const key = await freshDevice();
-    const tickets = Array.from({ length: 500 }, (_, i) => ticket(i + 1));
-    const session = await installManifest(key, manifest(tickets), null);
-    let accepted = 0;
-    for (let i = 1; i <= 500; i++) {
-      const out = await scanToken(session, tokenOf(i), SESSION, "A");
-      if (out.verdict.verdict === "accepted") accepted++;
-    }
-    expect(accepted).toBe(500);
-    expect(await pendingCount()).toBe(500);
-    // a second pass of the same ticket on this phone is refused at once, with no network
-    expect((await scanToken(session, tokenOf(10), SESSION, "A")).verdict.verdict).toBe("already_used");
-    const queued = await store.listScans();
-    expect(queued.map((s) => s.scannedAt)).toEqual([...queued.map((s) => s.scannedAt)].sort());
+  // 500 IndexedDB writes: slow on an entry-level laptop when the whole suite runs in parallel.
+  it(
+    "keeps 500 passes taken offline, sends them all, in order, none lost, none doubled",
+    { timeout: 30_000 },
+    async () => {
+      const key = await freshDevice();
+      const tickets = Array.from({ length: 500 }, (_, i) => ticket(i + 1));
+      const session = await installManifest(key, manifest(tickets), null);
+      let accepted = 0;
+      for (let i = 1; i <= 500; i++) {
+        const out = await scanToken(session, tokenOf(i), SESSION, "A");
+        if (out.verdict.verdict === "accepted") accepted++;
+      }
+      expect(accepted).toBe(500);
+      expect(await pendingCount()).toBe(500);
+      // a second pass of the same ticket on this phone is refused at once, with no network
+      expect((await scanToken(session, tokenOf(10), SESSION, "A")).verdict.verdict).toBe("already_used");
+      const queued = await store.listScans();
+      expect(queued.map((s) => s.scannedAt)).toEqual([...queued.map((s) => s.scannedAt)].sort());
 
-    const server = fakeServer();
-    // first attempt: the network fails halfway (second batch), nothing is lost
-    let calls = 0;
-    const flaky: PostSync = async (body) => (++calls === 2 ? { ok: false, offline: true } : server.post(body));
-    const first = await syncQueue(session, flaky);
-    expect(first.status).toBe("offline");
-    expect(await pendingCount()).toBe(501 - 200);
-    const second = await syncQueue(session, server.post);
-    expect(second).toMatchObject({ status: "done" });
-    expect(await pendingCount()).toBe(0);
-    // 501 scans = 500 accepted + 1 refused repeat; every id reached the server exactly once
-    expect(server.seen.size).toBe(501);
-    expect(new Set(server.order).size).toBe(501);
-  });
+      const server = fakeServer();
+      // first attempt: the network fails halfway (second batch), nothing is lost
+      let calls = 0;
+      const flaky: PostSync = async (body) => (++calls === 2 ? { ok: false, offline: true } : server.post(body));
+      const first = await syncQueue(session, flaky);
+      expect(first.status).toBe("offline");
+      expect(await pendingCount()).toBe(501 - 200);
+      const second = await syncQueue(session, server.post);
+      expect(second).toMatchObject({ status: "done" });
+      expect(await pendingCount()).toBe(0);
+      // 501 scans = 500 accepted + 1 refused repeat; every id reached the server exactly once
+      expect(server.seen.size).toBe(501);
+      expect(new Set(server.order).size).toBe(501);
+    },
+  );
 
   it("detects a pass accepted here but refused by the server (same ticket on two phones)", async () => {
     const key = await freshDevice();
