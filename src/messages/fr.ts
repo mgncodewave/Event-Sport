@@ -1236,6 +1236,7 @@ export const messages = {
       documents: "Documents",
       desk: "Guichet",
       finance: "Finances",
+      admin: "Administration",
       soon: "Bientôt",
       site: "Voir le site",
       help: "Besoin d’aide ?",

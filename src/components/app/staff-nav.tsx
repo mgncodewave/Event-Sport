@@ -1,6 +1,14 @@
 "use client";
 
-import { Banknote, CalendarDays, FileCheck2, LayoutDashboard, Wallet, type LucideIcon } from "lucide-react";
+import {
+  Banknote,
+  CalendarDays,
+  FileCheck2,
+  LayoutDashboard,
+  ShieldCheck,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
@@ -14,7 +22,9 @@ const REVIEW_PATH = /^\/staff\/(documents|evenements\/[^/]+\/documents)(\/|$)/;
 const DESK_PATH = /^\/staff\/(guichet|evenements\/[^/]+\/guichet)(\/|$)/;
 const MONEY_PATH = /^\/staff\/(paiements|evenements\/[^/]+\/paiements)(\/|$)/;
 
-const links: { href: string; label: string; icon: LucideIcon; exact?: boolean; match?: (path: string) => boolean }[] = [
+type NavLink = { href: string; label: string; icon: LucideIcon; exact?: boolean; match?: (path: string) => boolean };
+
+const links: NavLink[] = [
   { href: "/staff", label: t.home, icon: LayoutDashboard, exact: true },
   {
     href: "/staff/evenements",
@@ -30,18 +40,19 @@ const links: { href: string; label: string; icon: LucideIcon; exact?: boolean; m
   { href: "/staff/guichet", label: t.desk, icon: Banknote, match: (path) => DESK_PATH.test(path) },
   { href: "/staff/paiements", label: t.finance, icon: Wallet, match: (path) => MONEY_PATH.test(path) },
 ];
+const adminLink: NavLink = { href: "/staff/administration", label: t.admin, icon: ShieldCheck };
 
 /**
  * Navigation of the back-office. `side` is the left column on laptops, `top` the row of pills under the brand on
  * phones and tablets. The current page is marked with aria-current and a filled pill (not by color alone).
  */
-export function StaffNav({ variant }: { variant: "side" | "top" }) {
+export function StaffNav({ variant, admin = false }: { variant: "side" | "top"; admin?: boolean }) {
   const pathname = usePathname();
   const side = variant === "side";
   return (
     <nav aria-label={t.label}>
       <ul className={cn("flex gap-1.5", side ? "flex-col" : "flex-wrap")}>
-        {links.map(({ href, label, icon: Icon, exact, match }) => {
+        {(admin ? [...links, adminLink] : links).map(({ href, label, icon: Icon, exact, match }) => {
           const current = match
             ? match(pathname)
             : exact

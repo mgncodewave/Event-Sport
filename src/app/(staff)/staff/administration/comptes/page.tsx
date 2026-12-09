@@ -5,7 +5,7 @@ import { Ban } from "lucide-react";
 import { Badge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
-import { FormField, Input } from "@/components/ui/form-field";
+import { LabeledInput } from "@/components/ui/form-field";
 import { Card, EmptyState } from "@/components/ui/layout";
 import { formatDayTime } from "@/lib/dates";
 import type { Database } from "@/lib/supabase/database.types";
@@ -113,9 +113,7 @@ export default async function AccountsPage({ searchParams }: PageProps<"/staff/a
           {t.back}
         </Link>
         <form method="get" className="flex flex-wrap items-end gap-3">
-          <FormField label={t.search}>
-            {(f) => <Input {...f} name="q" defaultValue={search} maxLength={80} />}
-          </FormField>
+          <LabeledInput label={t.search} name="q" defaultValue={search} maxLength={80} />
           <Button type="submit">{t.searchAction}</Button>
         </form>
         {accounts.length === 0 ? (
