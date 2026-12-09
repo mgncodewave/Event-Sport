@@ -5,7 +5,8 @@ import { collectedFcfa, eventPulse, type EventPulse } from "./pulse";
 type Client = AuthContext["supabase"];
 
 /**
- * Registrations (and, for Finance, money) of one event, read through the caller's rights (RLS). A read the caller may
+ * Registrations of one event (through `event_registration_rows`: status and opening time only, for the staff of the event)
+ * and, for Finance, money (read through RLS). A read the caller may
  * not make returns null rather than failing the whole dashboard.
  */
 export async function loadEventPulse(
@@ -15,7 +16,7 @@ export async function loadEventPulse(
   now: Date,
 ): Promise<{ pulse: EventPulse | null; collected: number | null }> {
   const [registrations, payments] = await Promise.all([
-    supabase.from("registrations").select("status, created_at").eq("event_id", eventId).limit(5000),
+    supabase.rpc("event_registration_rows", { p_event_id: eventId }),
     withMoney
       ? supabase
           .from("payments")

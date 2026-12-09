@@ -2149,6 +2149,29 @@ export const messages = {
     title: "Guide de style",
     intro: "Composants du design system Events Sporting. Page interne, non indexée.",
   },
+  participantsAdmin: {
+    nav: "Participants",
+    title: "Participants",
+    lead: "Les inscriptions de l’événement. Les numéros de téléphone sont masqués.",
+    metaTitle: "Participants",
+    caption: "Participants de l’événement",
+    search: "Rechercher un nom ou une référence",
+    allCategories: "Toutes les catégories",
+    allStatuses: "Tous les statuts",
+    filter: "Filtrer",
+    empty: "Aucune inscription ne correspond à ces critères.",
+    total: (n: number) => (n === 1 ? "1 inscription" : `${n} inscriptions`),
+    previous: "Page précédente",
+    next: "Page suivante",
+    columns: {
+      ref: "Référence",
+      person: "Personne",
+      age: "Âge",
+      category: "Catégorie",
+      status: "Statut",
+      phone: "Téléphone",
+    },
+  },
 } as const;
 
 export type Messages = typeof messages;
