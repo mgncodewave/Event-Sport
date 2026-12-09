@@ -62,6 +62,8 @@ test.describe("Layout holds at every width", () => {
         `/staff/evenements/${SEED_EVENT_ID}/modifier`,
         `/staff/evenements/${SEED_EVENT_ID}/apercu`,
         `/staff/evenements/${SEED_EVENT_ID}/equipe`,
+        `/staff/evenements/${SEED_EVENT_ID}/participants`,
+        `/staff/evenements/${SEED_EVENT_ID}/risques`,
       ]) {
         await page.goto(path);
         await page.waitForLoadState("networkidle");

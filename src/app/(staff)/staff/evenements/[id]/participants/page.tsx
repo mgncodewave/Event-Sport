@@ -5,7 +5,7 @@ import { StaffShell } from "@/components/app/staff-shell";
 import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { FormField, Input, NativeSelect } from "@/components/ui/form-field";
-import { EmptyState } from "@/components/ui/layout";
+import { Card, EmptyState } from "@/components/ui/layout";
 import { StatusBadge, type RegistrationStatus } from "@/components/ui/status-badge";
 import { loadEvent } from "@/server/events/queries";
 import { guardStaffPage, MANAGE_ROLES } from "@/server/events/page-guard";
@@ -141,6 +141,18 @@ export default async function ParticipantsPage({
             )}
           </nav>
         )}
+
+        <Card>
+          <h2 className="h-sub mb-2">{t.exports.title}</h2>
+          <p className="mb-4">{t.exports.lead}</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            {(["participants", "presence", "statistiques"] as const).map((type) => (
+              <Button key={type} asChild variant="secondary">
+                <a href={`/api/exports/${type}?evenement=${id}`}>{t.exports[type]}</a>
+              </Button>
+            ))}
+          </div>
+        </Card>
       </div>
     </StaffShell>
   );
