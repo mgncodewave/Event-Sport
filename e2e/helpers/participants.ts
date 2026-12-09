@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
+import { sql } from "./documents";
 import { adminClient, ORGANIZATION_ID } from "./staff";
 
 /*
@@ -244,6 +245,9 @@ async function readCode(page: Page, phone: string): Promise<string> {
 export async function signInByPhone(page: Page, account: Account) {
   await page.goto("/connexion");
   await page.getByRole("textbox", { name: /Ton numéro de téléphone/ }).fill(account.national);
+  // Every test signs in from the same address: past 20 codes in an hour the real per-IP limit (doc 09 §6.1) refuses
+  // the next ones. The limit itself stays on; only this suite's counter for that rule starts again.
+  await sql("delete from private.rate_limits where rule = 'otp_ip_1h'");
   await page.getByRole("button", { name: "Recevoir mon code" }).click();
   const code = await readCode(page, account.national);
   await page.getByRole("textbox", { name: "Code à 6 chiffres" }).fill(code);
