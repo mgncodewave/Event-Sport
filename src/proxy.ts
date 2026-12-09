@@ -61,7 +61,10 @@ export async function proxy(request: NextRequest) {
     const claims = (data?.claims ?? null) as VerifiedClaims | null;
 
     if (isStaffPath(request.nextUrl.pathname)) {
-      const gate = await staffGate(request, supabase, claims, !isPrefetchRequest(request.headers));
+      // A server action that answers with a cookie makes Next re-render the page at once, which closes the modal that
+      // holds the answer; the refresh the modal does on closing renews the clock instead.
+      const renew = !isPrefetchRequest(request.headers) && !request.headers.has("next-action");
+      const gate = await staffGate(request, supabase, claims, renew);
       if ("deny" in gate) decision = gate.deny;
       else activityCookie = gate.activity;
     }

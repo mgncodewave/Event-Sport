@@ -101,14 +101,10 @@ export function StaffDashboard({
         aria-labelledby="next-event"
         className="@container relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(120%_140%_at_85%_10%,rgb(184_242_59/0.22),transparent_55%),radial-gradient(90%_120%_at_10%_100%,rgb(255_112_77/0.18),transparent_60%),linear-gradient(135deg,#13241f,#0b1714_60%,#050d0b)] p-5 text-white shadow-lift sm:p-7 lg:p-9"
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 opacity-40 [background:repeating-linear-gradient(115deg,transparent_0_46px,rgb(255_255_255/0.05)_46px_48px)]"
-        />
-        <Trophy
-          aria-hidden
-          className="pointer-events-none absolute -right-8 -bottom-10 -z-10 size-52 rotate-[-12deg] text-lime/[0.06] @3xl:right-[38%] @3xl:size-64"
-        />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <div className="absolute inset-0 opacity-40 [background:repeating-linear-gradient(115deg,transparent_0_46px,rgb(255_255_255/0.05)_46px_48px)]" />
+          <Trophy className="absolute -right-8 -bottom-10 size-52 rotate-[-12deg] text-lime/[0.06] @3xl:right-[38%] @3xl:size-64" />
+        </div>
         <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-white/90">
           <CalendarClock aria-hidden className="size-4 text-lime" />
           {t.dashboard.nextTitle}

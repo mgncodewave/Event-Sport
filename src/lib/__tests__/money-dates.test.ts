@@ -57,7 +57,8 @@ describe("dates (Africa/Libreville)", () => {
 
   it("formats in French with the Libreville zone", () => {
     const instant = new Date("2026-12-05T08:00:00Z");
-    expect(formatDay(instant)).toBe("samedi 5 décembre");
+    expect(formatDay(instant, instant)).toBe("samedi 5 décembre");
+    expect(formatDay(new Date("2027-05-07T08:00:00Z"), instant)).toBe("vendredi 7 mai 2027");
     expect(formatDayTime(instant)).toMatch(/^samedi 5 décembre (à )?09:00$/);
   });
 

@@ -163,6 +163,14 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
                     <Link href={`/staff/evenements/${id}/accueil`}>{messages.checkinAdmin.nav}</Link>
                   </Button>
                 )}
+                {canManage && (
+                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
+                    <Link href={`/staff/evenements/${id}/participants`}>{messages.participantsAdmin.nav}</Link>
+                  </Button>
+                )}
+                <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
+                  <Link href={`/staff/evenements/${id}/risques`}>{messages.risksAdmin.nav}</Link>
+                </Button>
                 {canMoney && (
                   <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
                     <Link href={`/staff/evenements/${id}/paiements`}>{t.detail.payments}</Link>

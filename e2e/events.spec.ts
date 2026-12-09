@@ -66,6 +66,26 @@ test.describe("P03 parcours avec Supabase @supabase", () => {
     test.skip(info.project.name !== "android-360", "Full flows run once, on the phone profile (360 px)");
   });
 
+  test("the administration entry is in the menu of a platform admin only", async ({ page }) => {
+    const entry = page.getByRole("navigation", { name: messages.staff.nav.label }).first();
+    await staffSignIn(page, await createStaff("platform_admin"));
+    await entry.getByRole("link", { name: messages.staff.nav.admin }).click();
+    await expect(page).toHaveURL(/\/staff\/administration$/);
+    await expect(page.getByRole("heading", { level: 1, name: messages.adminConsole.title })).toBeVisible();
+    // These three pages hold GET filter forms rendered on the server: they must render, not fall into the error page.
+    await page.goto("/staff/administration/comptes");
+    await expect(page.getByRole("heading", { level: 1, name: messages.accountsAdmin.title })).toBeVisible();
+    await expect(page.getByLabel(messages.accountsAdmin.search)).toBeVisible();
+    await page.goto(`/staff/evenements/${SEED_EVENT_ID}/participants`);
+    await expect(page.getByRole("heading", { level: 1, name: messages.participantsAdmin.title })).toBeVisible();
+    await expect(page.getByLabel(messages.participantsAdmin.search)).toBeVisible();
+
+    await page.context().clearCookies();
+    await staffSignIn(page, await createStaff("event_manager"));
+    await expect(entry.getByRole("link", { name: messages.staff.nav.events })).toBeVisible();
+    await expect(entry.getByRole("link", { name: messages.staff.nav.admin })).toHaveCount(0);
+  });
+
   test("a manager creates, completes and publishes an event; S20 is usable at 360 px", async ({
     page,
     request,

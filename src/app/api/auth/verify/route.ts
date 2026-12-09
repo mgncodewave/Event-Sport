@@ -4,6 +4,7 @@ import { AppError } from "@/lib/errors";
 import { parseGabonNational } from "@/lib/phone";
 import { verifyEmailLoginCode, verifyLoginCode } from "@/server/auth/otp";
 import { otpDeps } from "@/server/auth/otp-deps";
+import { requirePhoneLogin } from "@/server/auth/phone-login";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const body = z.union([
@@ -23,6 +24,7 @@ export const POST = route({ name: "auth.verify", body }, async ({ body }) => {
     if (!emailSchema.safeParse(body.email).success) throw new AppError("VALIDATION", { fields: { email: "format" } });
     await verifyEmailLoginCode(await otpDeps(), { email: body.email, code });
   } else {
+    requirePhoneLogin();
     const phone = parseGabonNational(body.phone ?? "");
     if (!phone) throw new AppError("VALIDATION", { fields: { phone: "format" } });
     await verifyLoginCode(await otpDeps(), { phone, code });

@@ -5,6 +5,7 @@ import { BrandLogo } from "@/components/app/brand-logo";
 import { PageEnter } from "@/components/app/page-enter";
 import { StaffNav } from "@/components/app/staff-nav";
 import { officialContact } from "@/config/contact";
+import { getAuthContext } from "@/server/auth/guards";
 import { messages } from "@/messages/fr";
 
 const t = messages.staff.nav;
@@ -15,7 +16,7 @@ const t = messages.staff.nav;
  * the page in the night theme (`.theme-night`), so every card, field and badge of the back-office turns to dark glass.
  * On phones and tablets the menu becomes a row of pills under the brand.
  */
-export function StaffShell({
+export async function StaffShell({
   title,
   lead,
   back,
@@ -30,6 +31,8 @@ export function StaffShell({
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  // The page has already checked access; this only decides whether the administration entry is shown.
+  const admin = (await getAuthContext())?.roles.some((grant) => grant.role === "platform_admin") ?? false;
   return (
     <div className="min-h-dvh bg-forest p-2 sm:p-3">
       <div className="relative isolate flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-night text-white sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] lg:flex-row">
@@ -54,11 +57,11 @@ export function StaffShell({
               </Link>
             </div>
             <div className="lg:hidden">
-              <StaffNav variant="top" />
+              <StaffNav variant="top" admin={admin} />
             </div>
             <div className="hidden lg:block">
               <p className="mb-2 px-4 text-sm font-semibold tracking-[0.14em] text-white/85 uppercase">{t.section}</p>
-              <StaffNav variant="side" />
+              <StaffNav variant="side" admin={admin} />
             </div>
             <div className="mt-auto hidden flex-col gap-3 lg:flex">
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4">

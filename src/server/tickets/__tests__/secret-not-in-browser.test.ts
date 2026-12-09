@@ -33,7 +33,7 @@ describe("the ticket private key stays on the server", () => {
 
   it("the signing function is called from the server keys file only", () => {
     const callers = sources
-      .filter((f) => /signTicketToken\(/.test(text(f)) && !f.endsWith("lib/crypto/ticket.ts"))
+      .filter((f) => /signTicketToken\(/.test(text(f)) && !rel(f).endsWith("lib/crypto/ticket.ts"))
       .map(rel);
     expect(callers).toEqual(["src/server/tickets/keys.ts"]);
   });

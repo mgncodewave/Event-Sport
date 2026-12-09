@@ -161,3 +161,18 @@ export function NativeSelect({
     </div>
   );
 }
+
+/**
+ * A labelled text field and a labelled list for the GET filter forms of server pages: a server component cannot hand
+ * FormField its render function (functions do not cross to the client), these take plain props instead.
+ */
+export function LabeledInput({ label, ...props }: ComponentProps<"input"> & { label: string }) {
+  return <FormField label={label}>{(f) => <Input {...f} {...props} />}</FormField>;
+}
+
+export function LabeledSelect({
+  label,
+  ...props
+}: ComponentProps<"select"> & { label: string; options: readonly { value: string; label: string }[] }) {
+  return <FormField label={label}>{(f) => <NativeSelect {...f} {...props} />}</FormField>;
+}
