@@ -215,8 +215,8 @@ export function DeskPanel({
                     {expired && <span className="text-sm text-muted">{t.result.expired}</span>}
                   </p>
                 </div>
-                <div className="flex items-center gap-4">
-                  <span className="text-2xl font-extrabold text-ink tabular-nums">{amount}</span>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <span className="text-2xl font-extrabold whitespace-nowrap text-ink tabular-nums">{amount}</span>
                   <Dialog
                     open={confirming === row.registrationId}
                     onOpenChange={(next) => !busy && setConfirming(next ? row.registrationId : null)}
