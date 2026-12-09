@@ -30,6 +30,8 @@ export async function GET(request: NextRequest) {
   }
   const { data } = await supabase.from("profiles").select("first_name, birth_date").maybeSingle();
   const complete = Boolean(data?.first_name && data.birth_date);
-  const next = complete ? safeNextPath(params.get("suite"), "/profil") : "/profil?etape=identite";
+  const suite = safeNextPath(params.get("suite"), "");
+  const firstStop = suite ? `/profil?etape=identite&suite=${encodeURIComponent(suite)}` : "/profil?etape=identite";
+  const next = complete ? suite || "/profil" : firstStop;
   return NextResponse.redirect(new URL(next, request.url));
 }

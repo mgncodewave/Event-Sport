@@ -1134,6 +1134,9 @@ export const messages = {
   profile: {
     title: "Mon profil",
     welcome: "Bienvenue ! Complète ton profil pour pouvoir t’inscrire.",
+    ready: "Ton profil est complet.",
+    readyLink: "Continuer mon inscription",
+    readyEvents: "Voir les événements",
     identity: "Mes informations",
     firstName: "Prénom",
     lastName: "Nom",
@@ -1483,7 +1486,7 @@ export const messages = {
       deadlineHint: "Facultatif. Sinon, la clôture de l’événement s’applique.",
       refundTitle: "Politique de remboursement",
       refundLead:
-        "Proposition par défaut du cahier des charges (RG-10), à valider. Si l’organisateur annule l’événement, le remboursement est toujours intégral.",
+        "Proposition par défaut du cahier des charges, à valider. Si l’organisateur annule l’événement, le remboursement est toujours intégral.",
       refundCutoffDays: "Jours avant l’événement",
       refundCutoffHint: "Avant ce délai, la règle « avant » s’applique ; après, la règle « après ».",
       refundBefore: "Avant le délai",
@@ -1581,7 +1584,7 @@ export const messages = {
       reopenedOk: "Événement rouvert.",
       invalidTransition: "Ce changement d’état n’est pas possible dans la situation actuelle.",
       extendTitle: "Prolonger les inscriptions",
-      extendLead: "Dérogation à la clôture (RG-06). Elle est enregistrée dans le journal avec son motif.",
+      extendLead: "Dérogation à la clôture. Elle est enregistrée dans le journal avec son motif.",
       extendUntil: "Prolonger jusqu’au",
       extendReason: "Motif",
       extendReasonHint: "Entre 10 et 500 caractères. Il est conservé dans le journal.",
@@ -1590,7 +1593,7 @@ export const messages = {
       extendInvalid: "Choisissez une date future, au plus tard à la fin de la dernière session.",
       cancelTitle: "Annuler l’événement",
       cancelLead:
-        "L’annulation est définitive. Elle déclenche l’intention de remboursement intégral et d’information des inscrits (RG-20). Les remboursements et les messages sont exécutés par les étapes suivantes de la plateforme.",
+        "L’annulation est définitive. Elle déclenche l’intention de remboursement intégral et d’information des inscrits. Les remboursements et les messages sont exécutés par les étapes suivantes de la plateforme.",
       cancelReason: "Motif de l’annulation",
       cancelSubmit: "Annuler définitivement l’événement",
       cancelOk: "Événement annulé.",
@@ -2059,7 +2062,7 @@ export const messages = {
         `L’heure du téléphone est décalée de ${seconds} s. Les passages sont corrigés, mais préviens l’organisateur.`,
       conflicts: (count: number) =>
         `${count} passage${count > 1 ? "s ont" : " a"} été refusé${count > 1 ? "s" : ""} par le serveur (même billet passé ailleurs plus tôt).`,
-      paper: "Panne de la plateforme de plus de 15 minutes : passe à la feuille de présence imprimée (RG-24).",
+      paper: "Panne de la plateforme de plus de 15 minutes : passe à la feuille de présence imprimée.",
       lock: "Verrouiller",
       end: "Terminer la session",
       endConfirm: "Effacer la liste de ce téléphone ?",
@@ -2112,7 +2115,7 @@ export const messages = {
     },
     supervisor: {
       title: "Code responsable",
-      lead: "Ce code autorise une entrée sans QR code quand le réseau est coupé. Donne-le seulement aux responsables d’accueil. Le redéfinir remplace l’ancien.",
+      lead: "Ce code autorise une entrée sans QR code quand le réseau est coupé. Donnez-le seulement aux responsables d’accueil. Le redéfinir remplace l’ancien.",
       set: "Un code est défini.",
       notSet: "Aucun code défini : les entrées sans QR code sont impossibles hors ligne.",
       pin: "Nouveau code (4 à 8 chiffres)",
@@ -2121,7 +2124,7 @@ export const messages = {
     },
     sheet: {
       title: "Feuille de présence",
-      lead: "À imprimer avant l’événement : elle remplace l’application si la plateforme tombe plus de 15 minutes (RG-24).",
+      lead: "À imprimer avant l’événement : elle remplace l’application si la plateforme tombe plus de 15 minutes.",
       open: "Ouvrir la feuille imprimable",
       print: "Imprimer",
       heading: (event: string) => `Feuille de présence : ${event}`,

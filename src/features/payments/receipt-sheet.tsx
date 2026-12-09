@@ -41,17 +41,17 @@ export function ReceiptSheet({ receipt }: { receipt: ReceiptData }) {
       <h2 id="receipt-title" className="text-2xl font-extrabold text-ink tabular-nums">
         {t.number(receipt.number)}
       </h2>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+      <dl className="grid grid-cols-1 gap-y-0.5 sm:grid-cols-[auto_1fr] sm:gap-x-6 sm:gap-y-2">
         {lines.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-muted">{label}</dt>
-            <dd className="font-medium">{value}</dd>
+            <dt className="text-sm text-muted sm:text-base">{label}</dt>
+            <dd className="mb-2 font-medium sm:mb-0">{value}</dd>
           </div>
         ))}
         {codes.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-muted">{label}</dt>
-            <dd className="font-mono text-sm font-medium break-all">{value}</dd>
+            <dt className="text-sm text-muted sm:text-base">{label}</dt>
+            <dd className="mb-2 font-mono text-sm font-medium break-all sm:mb-0">{value}</dd>
           </div>
         ))}
       </dl>

@@ -163,7 +163,8 @@ export function LoginForm({ next, initialMode = "login" }: { next: string | null
       return;
     }
     // A new account always completes its identity first; a returning one goes where it was heading.
-    router.replace(result.data.returning ? (next ?? result.data.next) : result.data.next);
+    const firstStop = next ? `${result.data.next}&suite=${encodeURIComponent(next)}` : result.data.next;
+    router.replace(result.data.returning ? (next ?? result.data.next) : firstStop);
     router.refresh();
   }
 
