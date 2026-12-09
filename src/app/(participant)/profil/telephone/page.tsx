@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { PageShell } from "@/components/app/page-shell";
 import { Card } from "@/components/ui/layout";
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: messages.phoneChange.title, robots: {
 export const instant = false;
 
 export default async function PhoneChangePage() {
+  await connection(); // read the environment per request, never at build time (D-059)
   if (!phoneLoginEnabled()) redirect("/profil"); // no SMS on the hosted platform (D-112)
   if (!(await getAuthContext())) redirect("/connexion?suite=/profil/telephone");
   return (
