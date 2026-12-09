@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { StaffShell } from "@/components/app/staff-shell";
 import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
-import { FormField, Input, NativeSelect } from "@/components/ui/form-field";
+import { LabeledInput, LabeledSelect } from "@/components/ui/form-field";
 import { Card, EmptyState } from "@/components/ui/layout";
 import { StatusBadge, type RegistrationStatus } from "@/components/ui/status-badge";
 import { loadEvent } from "@/server/events/queries";
@@ -85,29 +85,19 @@ export default async function ParticipantsPage({
     <StaffShell title={t.title} lead={t.lead} back={{ href: `/staff/evenements/${id}`, label: detail.event.name }}>
       <div className="flex flex-col gap-(--space-stack)">
         <form method="get" className="grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
-          <FormField label={t.search}>
-            {(f) => <Input {...f} name="q" defaultValue={search} maxLength={80} />}
-          </FormField>
-          <FormField label={t.columns.category}>
-            {(f) => (
-              <NativeSelect
-                {...f}
-                name="categorie"
-                defaultValue={category.success ? category.data : ""}
-                options={categoryOptions}
-              />
-            )}
-          </FormField>
-          <FormField label={t.columns.status}>
-            {(f) => (
-              <NativeSelect
-                {...f}
-                name="statut"
-                defaultValue={status.success ? status.data : ""}
-                options={statusOptions}
-              />
-            )}
-          </FormField>
+          <LabeledInput label={t.search} name="q" defaultValue={search} maxLength={80} />
+          <LabeledSelect
+            label={t.columns.category}
+            name="categorie"
+            defaultValue={category.success ? category.data : ""}
+            options={categoryOptions}
+          />
+          <LabeledSelect
+            label={t.columns.status}
+            name="statut"
+            defaultValue={status.success ? status.data : ""}
+            options={statusOptions}
+          />
           <Button type="submit">{t.filter}</Button>
         </form>
 

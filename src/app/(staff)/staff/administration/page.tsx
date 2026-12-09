@@ -3,7 +3,7 @@ import Link from "next/link";
 import { StaffShell } from "@/components/app/staff-shell";
 import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
-import { FormField, Input, NativeSelect } from "@/components/ui/form-field";
+import { LabeledInput, LabeledSelect } from "@/components/ui/form-field";
 import { Card, EmptyState } from "@/components/ui/layout";
 import { formatDayTime } from "@/lib/dates";
 import type { Database } from "@/lib/supabase/database.types";
@@ -126,25 +126,15 @@ export default async function AdministrationPage({ searchParams }: PageProps<"/s
             method="get"
             className="grid grid-cols-1 gap-3 sm:grid-cols-2 min-[1100px]:grid-cols-[1fr_2fr_1fr_1fr_auto] min-[1100px]:items-end"
           >
-            <FormField label={t.audit.category}>
-              {(f) => (
-                <NativeSelect
-                  {...f}
-                  name="categorie"
-                  defaultValue={category.success ? category.data : ""}
-                  options={categoryOptions}
-                />
-              )}
-            </FormField>
-            <FormField label={t.audit.action}>
-              {(f) => <Input {...f} name="action" defaultValue={action} maxLength={60} />}
-            </FormField>
-            <FormField label={t.audit.from}>
-              {(f) => <Input {...f} type="date" name="du" defaultValue={from.success ? from.data : ""} />}
-            </FormField>
-            <FormField label={t.audit.to}>
-              {(f) => <Input {...f} type="date" name="au" defaultValue={to.success ? to.data : ""} />}
-            </FormField>
+            <LabeledSelect
+              label={t.audit.category}
+              name="categorie"
+              defaultValue={category.success ? category.data : ""}
+              options={categoryOptions}
+            />
+            <LabeledInput label={t.audit.action} name="action" defaultValue={action} maxLength={60} />
+            <LabeledInput label={t.audit.from} type="date" name="du" defaultValue={from.success ? from.data : ""} />
+            <LabeledInput label={t.audit.to} type="date" name="au" defaultValue={to.success ? to.data : ""} />
             <Button type="submit">{t.audit.filter}</Button>
           </form>
           <p className="font-medium" role="status">
