@@ -11,8 +11,9 @@ export const metadata: Metadata = { title: messages.phoneChange.title, robots: {
 export const instant = false;
 
 export default async function PhoneChangePage() {
-  if (!phoneLoginEnabled()) redirect("/profil"); // no SMS on the hosted platform (D-112)
+  // The session is read first: it makes the page dynamic, so the server settings are never read at build time.
   if (!(await getAuthContext())) redirect("/connexion?suite=/profil/telephone");
+  if (!phoneLoginEnabled()) redirect("/profil"); // no SMS on the hosted platform (D-112)
   return (
     <PageShell title={messages.phoneChange.title} lead={messages.phoneChange.lead} width="narrow">
       <Card className="max-w-form">
