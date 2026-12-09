@@ -8,6 +8,7 @@ import { AddChildForm, ProfileForm, SignOutButtons } from "@/features/auth/profi
 import { formatCalendarDate, toCalendarDate } from "@/lib/dates";
 import { formatGabon, isE164 } from "@/lib/phone";
 import { getAuthContext } from "@/server/auth/guards";
+import { phoneLoginEnabled } from "@/server/auth/phone-login";
 import { safeNextPath } from "@/server/auth/staff-paths";
 import { messages } from "@/messages/fr";
 
@@ -63,20 +64,22 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
             {t.identity}
           </h2>
           <Card>
-            <p className="mb-5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
-              <span>
-                {t.phone} :{" "}
-                <strong className="text-ink">
-                  {profile.phone && isE164(profile.phone) ? formatGabon(profile.phone) : "—"}
-                </strong>
-              </span>
-              <Link
-                href="/profil/telephone"
-                className="inline-flex min-h-11 items-center font-medium text-forest underline"
-              >
-                {t.changePhone}
-              </Link>
-            </p>
+            {phoneLoginEnabled() && (
+              <p className="mb-5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+                <span>
+                  {t.phone} :{" "}
+                  <strong className="text-ink">
+                    {profile.phone && isE164(profile.phone) ? formatGabon(profile.phone) : "—"}
+                  </strong>
+                </span>
+                <Link
+                  href="/profil/telephone"
+                  className="inline-flex min-h-11 items-center font-medium text-forest underline"
+                >
+                  {t.changePhone}
+                </Link>
+              </p>
+            )}
             <ProfileForm values={profile} />
           </Card>
         </section>
