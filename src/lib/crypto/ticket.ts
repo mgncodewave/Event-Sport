@@ -1,4 +1,4 @@
-import { ed25519 } from "@noble/curves/ed25519";
+import { ed25519 } from "@noble/curves/ed25519.js";
 
 /**
  * Signed tickets (P08, doc 09 §9, doc 02 §8.1). Isomorphic: the server signs, the server AND the browser verify
