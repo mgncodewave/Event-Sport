@@ -161,6 +161,13 @@ describe("countdownLabel", () => {
     expect(countdownLabel(new Date(NOW.getTime() + 5_000), NOW)).toBe("Plus que 1 min pour t’inscrire");
   });
 
+  it("leaves a deadline more than two weeks away to the closing date", () => {
+    expect(countdownLabel(new Date(NOW.getTime() + 14 * 86_400_000 + 3600_000), NOW)).toBe(
+      "Plus que 14 jours pour t’inscrire",
+    );
+    expect(countdownLabel(new Date(NOW.getTime() + 144 * 86_400_000), NOW)).toBeNull();
+  });
+
   it("is null when there is no deadline or it has passed", () => {
     expect(countdownLabel(null, NOW)).toBeNull();
     expect(countdownLabel(new Date(NOW.getTime() - 1), NOW)).toBeNull();

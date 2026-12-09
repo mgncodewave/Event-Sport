@@ -111,9 +111,18 @@ const dateTimeFormatter = new Intl.DateTimeFormat("fr-FR", {
   minute: "2-digit",
 });
 
-/** "samedi 5 décembre" (charte). */
-export function formatDay(instant: Date): string {
-  return dateFormatter.format(instant);
+const dateWithYearFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: APP_TIME_ZONE,
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+/** "samedi 5 décembre" (charte); the year is added when it is not the current one: "vendredi 7 mai 2027". */
+export function formatDay(instant: Date, now: Date = new Date()): string {
+  const sameYear = librevilleDay(instant).slice(0, 4) === librevilleDay(now).slice(0, 4);
+  return (sameYear ? dateFormatter : dateWithYearFormatter).format(instant);
 }
 
 /** Day of the month and short month in Libreville: { day: "5", month: "déc." } (event ticket stub). */
