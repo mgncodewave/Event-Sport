@@ -1,5 +1,6 @@
 import { route } from "@/lib/api/handler";
 import { AppError } from "@/lib/errors";
+import { qrCodeSource } from "@/lib/qr-source";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { currentUser, totpFactors } from "@/server/auth/mfa";
 
@@ -13,13 +14,13 @@ export const POST = route({ name: "auth.mfa.enroll" }, async () => {
 
   const { data, error } = await supabase.auth.mfa.enroll({
     factorType: "totp",
-    issuer: "Event Sport",
-    friendlyName: `Event Sport ${new Date().toISOString().slice(0, 10)}`,
+    issuer: "Events Sporting",
+    friendlyName: `Events Sporting ${new Date().toISOString().slice(0, 10)}`,
   });
   if (error || !data) throw new AppError("ERREUR_INTERNE", { cause: error });
   return {
     factorId: data.id,
-    qrCode: `data:image/svg+xml;utf-8,${encodeURIComponent(data.totp.qr_code)}`,
+    qrCode: qrCodeSource(data.totp.qr_code),
     secret: data.totp.secret,
   };
 });

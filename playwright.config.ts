@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { E2E_CRON_SECRET, E2E_WEBHOOK_SECRET } from "./e2e/helpers/secrets";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const HOST = process.env.E2E_HOST ?? "127.0.0.1";
@@ -23,6 +24,8 @@ export default defineConfig({
     trace: "off",
     locale: "fr-FR",
     timezoneId: "Africa/Libreville",
+    // Animations (scroll reveal, page transitions) are off: a half-faded element would fool the contrast checks.
+    reducedMotion: "reduce",
   },
   projects: [
     {
@@ -40,6 +43,8 @@ export default defineConfig({
         timeout: 60_000,
         env: {
           APP_ENV: "test",
+          // Same policy as production: a script or style the policy blocks fails the e2e run (see e2e/public.spec.ts).
+          CSP_MODE: "enforce",
           NEXT_PUBLIC_APP_URL: baseURL,
           NEXT_PUBLIC_SUPABASE_URL: env("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321"),
           NEXT_PUBLIC_SUPABASE_ANON_KEY: env("NEXT_PUBLIC_SUPABASE_ANON_KEY", "fake-anon-key-for-e2e-only-000000"),
@@ -47,10 +52,12 @@ export default defineConfig({
           PAYMENT_PROVIDER: "mock",
           SMS_PROVIDER: "mock",
           EMAIL_PROVIDER: "mock",
-          CRON_SECRET: "fake-cron-secret-for-e2e-only-0000000",
+          CRON_SECRET: E2E_CRON_SECRET,
           RATE_LIMIT_PEPPER: "fake-pepper-for-e2e-only-00000000000",
           SEND_SMS_HOOK_SECRET: "v1,whsec_ZmFrZS1zZWNyZXQtZm9yLWxvY2FsLWRldi1vbmx5",
           SESSION_ACTIVITY_SECRET: "fake-activity-secret-for-e2e-only-00",
+          DOCUMENT_LINK_SECRET: "fake-document-link-secret-for-e2e-only-0",
+          PAYMENT_WEBHOOK_SECRET: E2E_WEBHOOK_SECRET,
         },
       },
 });

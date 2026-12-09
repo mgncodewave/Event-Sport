@@ -35,11 +35,10 @@ Si PowerShell refuse d'exécuter `pnpm` (« l'exécution de scripts est désacti
 ```
 git clone https://github.com/mgncodewave/Event-Sport.git
 cd Event-Sport
-git checkout p03-evenements
 pnpm install
 ```
 
-`git clone` demande votre connexion GitHub (dépôt privé). La branche `p03-evenements` contient tout le travail en cours (comptes, connexion, événements). Pour mettre à jour plus tard : `git pull`.
+`git clone` demande votre connexion GitHub (dépôt privé). La branche `main` contient le travail déjà fusionné (comptes, connexion, événements). Pour mettre à jour plus tard : `git pull`. Pour essayer une branche en cours de revue : `git fetch` puis `git checkout nom-de-la-branche`.
 
 ## 3. Démarrer (chaque fois)
 
@@ -68,7 +67,7 @@ Pour arrêter : `Ctrl+C` dans le terminal du site, puis `pnpm db:stop`. Les fois
 ## 5. Se connecter comme personnel (gestionnaire d'événement)
 
 1. Dans un second terminal, dossier `Event-Sport` : `pnpm dev:staff`
-   Il crée le compte `gestionnaire@exemple.test` (rôle gestionnaire de l'organisation « Exemple : Sporting 241 ») et affiche un mot de passe aléatoire. Notez-le : il n'est affiché qu'une fois (relancer la commande ne le change pas).
+   Il crée le compte `gestionnaire@exemple.test` (rôle gestionnaire de l'organisation « Exemple : Organisation Events Sporting ») et affiche un mot de passe aléatoire. Notez-le : il n'est affiché qu'une fois (relancer la commande ne le change pas).
    Autres rôles : `pnpm dev:staff --role platform_admin --email admin@exemple.test`
 2. Ouvrez http://127.0.0.1:3000/staff/connexion, saisissez l'e-mail et le mot de passe.
 3. Au premier passage, un **QR code** apparaît : scannez-le avec Google Authenticator ou Microsoft Authenticator sur votre téléphone, puis saisissez le code à 6 chiffres.

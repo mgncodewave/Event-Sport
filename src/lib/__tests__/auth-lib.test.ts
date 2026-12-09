@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { readActivity, signActivity } from "@/lib/activity-cookie";
 import { formatGabon, isAllowedCountry, maskPhone, parseAllowedCodes, parseGabonNational } from "@/lib/phone";
-import { checkSession, isRecentAuthentication, sessionRules, strictestRule } from "@/lib/session-policy";
+import { isPrefetchRequest } from "@/lib/prefetch";
+import {
+  checkSession,
+  effectiveLastActivity,
+  isRecentAuthentication,
+  sessionRules,
+  strictestRule,
+} from "@/lib/session-policy";
 import { signWebhook, verifyWebhook } from "@/lib/standard-webhooks";
-import { safeNextPath, isStaffPath } from "@/server/auth/staff-paths";
+import { isDeskPath, safeNextPath, isStaffPath } from "@/server/auth/staff-paths";
 import { authenticatedAt } from "@/server/auth/claims";
 
 describe("phone (M01-01)", () => {
@@ -76,6 +83,12 @@ describe("session policy (doc 09 §6.3, T04)", () => {
     expect(checkSession(rule, t0, t0 + 100, t0 + 100 + 16 * 60)).toEqual({ ok: false, reason: "idle" });
     expect(checkSession(rule, t0, t0 + 8 * 3600, t0 + 8 * 3600 + 1)).toEqual({ ok: false, reason: "expired" });
   });
+  it("a fresh sign-in is activity: a stale stamp from a previous session does not end the new one", () => {
+    const rule = strictestRule(["event_manager"]);
+    const previousSession = t0 - 3 * 3600;
+    expect(checkSession(rule, t0, previousSession, t0 + 5).ok).toBe(true);
+    expect(checkSession(rule, t0, previousSession, t0 + 31 * 60)).toEqual({ ok: false, reason: "idle" });
+  });
   it("the strictest role wins", () => {
     expect(strictestRule(["event_manager", "platform_admin"])).toEqual({
       maxAgeSeconds: sessionRules.platform_admin.maxAgeSeconds,
@@ -121,10 +134,55 @@ describe("staff paths and redirects", () => {
     expect(isStaffPath("/staff/connexion")).toBe(false);
     expect(isStaffPath("/profil")).toBe(false);
   });
+  it("leaves the document routes to their own refusal and log: the inactivity of the staff is checked in getAuthContext (X1-05)", () => {
+    expect(isStaffPath("/api/documents/0b000000-0000-4000-8000-000000000001/view")).toBe(false);
+    expect(isStaffPath("/api/documents/upload-url")).toBe(false);
+  });
+  it("opens only the cash desk to door agents (SMS sign-in, D-043)", () => {
+    expect(isDeskPath("/staff/guichet")).toBe(true);
+    expect(isDeskPath("/staff/evenements/0e000000-0000-4000-8000-000000000001/guichet")).toBe(true);
+    expect(isDeskPath("/staff/evenements/0e000000-0000-4000-8000-000000000001/guichet/recu/abc")).toBe(true);
+    expect(isDeskPath("/staff/evenements/0e000000-0000-4000-8000-000000000001/paiements")).toBe(false);
+    expect(isDeskPath("/staff/guichetx")).toBe(false);
+    expect(isDeskPath("/staff")).toBe(false);
+  });
   it("refuses open redirects", () => {
     expect(safeNextPath("/staff/evenements")).toBe("/staff/evenements");
     expect(safeNextPath("https://evil.example")).toBe("/");
     expect(safeNextPath("//evil.example")).toBe("/");
     expect(safeNextPath("/\\evil.example")).toBe("/");
+  });
+});
+
+describe("inactivity of the staff, on every route (X1-05)", () => {
+  const finance = strictestRule(["finance"]); // 15 minutes
+  const t0 = 1_800_000_000;
+
+  it("never reads a missing or forged cookie as 'active': the session counts as idle since it was opened", () => {
+    expect(effectiveLastActivity(finance, null, t0)).toBe(t0);
+    expect(checkSession(finance, t0, effectiveLastActivity(finance, null, t0), t0 + 16 * 60)).toEqual({
+      ok: false,
+      reason: "idle",
+    });
+  });
+
+  it("uses the signed cookie when there is one, and ignores it for a role without an inactivity limit", () => {
+    expect(effectiveLastActivity(finance, t0 + 600, t0)).toBe(t0 + 600);
+    expect(effectiveLastActivity(strictestRule(["participant"]), null, t0)).toBeNull();
+    expect(checkSession(strictestRule(["participant"]), t0, null, t0 + 20 * 86400).ok).toBe(true);
+  });
+
+  it("a request that says it is a prefetch is still a request to gate, only not one to count as activity", () => {
+    expect(isPrefetchRequest(new Headers({ "next-router-prefetch": "1" }))).toBe(true);
+    expect(isPrefetchRequest(new Headers({ purpose: "prefetch" }))).toBe(true);
+    expect(isPrefetchRequest(new Headers({ accept: "text/html" }))).toBe(false);
+  });
+
+  it("the proxy no longer skips any request on a header chosen by the sender", async () => {
+    const { config } = await import("@/proxy");
+    expect(config.matcher).toHaveLength(1);
+    const [matcher] = config.matcher as unknown[];
+    expect(typeof matcher, "a plain pattern, without a `missing` condition on headers").toBe("string");
+    expect(String(matcher)).not.toMatch(/prefetch/i);
   });
 });

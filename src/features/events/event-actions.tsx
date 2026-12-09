@@ -13,6 +13,9 @@ import { useTask } from "./use-task";
 
 const t = messages.events.detail;
 
+/** Phones: every action is a full-width button, so labels never wrap and the column stays aligned. */
+const mobileFull = "w-full max-sm:px-3 max-sm:text-sm sm:w-auto";
+
 interface Props {
   eventId: string;
   name: string;
@@ -35,7 +38,7 @@ function ExtendDialog({ eventId }: { eventId: string }) {
         if (!next) task.reset();
       }}
       trigger={
-        <Button variant="secondary">
+        <Button variant="secondary" className={mobileFull}>
           <CalendarClock aria-hidden className="size-4" />
           {t.extendTitle}
         </Button>
@@ -44,6 +47,7 @@ function ExtendDialog({ eventId }: { eventId: string }) {
       description={t.extendLead}
     >
       <form
+        method="POST"
         className="flex flex-col gap-4"
         noValidate
         onSubmit={(event) => {
@@ -86,7 +90,7 @@ function CancelDialog({ eventId }: { eventId: string }) {
         if (!next) task.reset();
       }}
       trigger={
-        <Button variant="secondary">
+        <Button variant="secondary" className={mobileFull}>
           <Ban aria-hidden className="size-4" />
           {t.cancelTitle}
         </Button>
@@ -95,6 +99,7 @@ function CancelDialog({ eventId }: { eventId: string }) {
       description={t.cancelLead}
     >
       <form
+        method="POST"
         className="flex flex-col gap-4"
         noValidate
         onSubmit={(event) => {
@@ -130,7 +135,7 @@ function DuplicateDialog({ eventId, name }: { eventId: string; name: string }) {
         if (!next) task.reset();
       }}
       trigger={
-        <Button variant="secondary">
+        <Button variant="secondary" className={mobileFull}>
           <Copy aria-hidden className="size-4" />
           {t.duplicateTitle}
         </Button>
@@ -139,6 +144,7 @@ function DuplicateDialog({ eventId, name }: { eventId: string; name: string }) {
       description={t.duplicateLead}
     >
       <form
+        method="POST"
         className="flex flex-col gap-4"
         noValidate
         onSubmit={(event) => {
@@ -166,29 +172,34 @@ function DuplicateDialog({ eventId, name }: { eventId: string; name: string }) {
 export function EventActions({ eventId, name, status, blockers, canManage, canCreate }: Props) {
   const task = useTask();
   const ready = blockers.length === 0;
-  const successFor: Record<"public" | "private" | "closed", string> = {
-    public: status === "draft" ? t.publishedOk : t.reopenedOk,
-    private: status === "draft" ? t.publishedOk : t.reopenedOk,
-    closed: t.closedOk,
-  };
-  const [last, setLast] = useState<"public" | "private" | "closed" | null>(null);
+  // The message is fixed when the button is pressed: once the page refreshes, `status` has already changed
+  // (a freshly published event would otherwise read "re-opened").
+  const [outcome, setOutcome] = useState<{ to: "public" | "private" | "closed"; message: string } | null>(null);
+  const last = outcome?.to ?? null;
   const go = (to: "public" | "private" | "closed") => {
-    setLast(to);
+    const message = to === "closed" ? t.closedOk : status === "draft" ? t.publishedOk : t.reopenedOk;
+    setOutcome({ to, message });
     task.run(() => changeStatus(eventId, to));
   };
 
   return (
     <div className="flex flex-col gap-4">
       {canManage && status !== "cancelled" && (
-        <div className="flex flex-wrap gap-3">
+        <div className="grid gap-3 sm:flex sm:flex-wrap">
           {(status === "draft" || status === "closed") && (
             <>
-              <Button onClick={() => go("public")} disabled={!ready} loading={task.pending && last === "public"}>
+              <Button
+                onClick={() => go("public")}
+                disabled={!ready}
+                loading={task.pending && last === "public"}
+                className={mobileFull}
+              >
                 <Send aria-hidden className="size-4" />
                 {status === "draft" ? t.publish : t.reopen}
               </Button>
               <Button
                 variant="secondary"
+                className={mobileFull}
                 onClick={() => go("private")}
                 disabled={!ready}
                 loading={task.pending && last === "private"}
@@ -201,13 +212,23 @@ export function EventActions({ eventId, name, status, blockers, canManage, canCr
             </>
           )}
           {status === "private" && (
-            <Button onClick={() => go("public")} disabled={!ready} loading={task.pending && last === "public"}>
+            <Button
+              onClick={() => go("public")}
+              disabled={!ready}
+              loading={task.pending && last === "public"}
+              className={mobileFull}
+            >
               <Send aria-hidden className="size-4" />
               {t.publish}
             </Button>
           )}
           {(status === "public" || status === "private") && (
-            <Button variant="secondary" onClick={() => go("closed")} loading={task.pending && last === "closed"}>
+            <Button
+              variant="secondary"
+              className={mobileFull}
+              onClick={() => go("closed")}
+              loading={task.pending && last === "closed"}
+            >
               {t.close}
             </Button>
           )}
@@ -219,11 +240,7 @@ export function EventActions({ eventId, name, status, blockers, canManage, canCr
         <p className="text-sm text-muted">{t.checklistBlocked}</p>
       )}
       {status === "draft" && canManage && ready && <p className="text-sm text-muted">{t.publishHint}</p>}
-      <TaskMessage
-        result={task.result}
-        success={last ? successFor[last] : undefined}
-        reauthNext={`/staff/evenements/${eventId}`}
-      />
+      <TaskMessage result={task.result} success={outcome?.message} reauthNext={`/staff/evenements/${eventId}`} />
       {canCreate && (
         <div>
           <DuplicateDialog eventId={eventId} name={name} />

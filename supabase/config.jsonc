@@ -229,7 +229,8 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      // Event Sport : plafond global ; les limites par adresse et par IP (doc 09 §6.1) sont appliquées par l'application.
+      "email_sent": 60,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       // Event Sport : plafond global du projet. Les limites par numéro et par IP (doc 09 §6.1) et le
       // budget quotidien sont appliqués par l'application (route /api/auth/otp et crochet d'envoi).
@@ -351,6 +352,13 @@
       "send_sms": {
         "enabled": true,
         "uri": "http://host.docker.internal:3000/api/hooks/send-sms",
+        "secrets": "env(SEND_SMS_HOOK_SECRET)"
+      },
+      // Codes de connexion par e-mail : même principe, l'application construit et envoie l'e-mail mis en forme
+      // (EmailProvider). Même secret de signature que send_sms (D-083).
+      "send_email": {
+        "enabled": true,
+        "uri": "http://host.docker.internal:3000/api/hooks/send-email",
         "secrets": "env(SEND_SMS_HOOK_SECRET)"
       }
     },

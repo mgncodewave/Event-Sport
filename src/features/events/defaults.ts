@@ -1,25 +1,25 @@
 import type { DocumentType } from "./status";
 
 /**
- * Age grid proposed by the Cahier des charges (annexe B). It is only a starting point: every bound is
- * editable per event, and the grid is still to be validated by the Direction des opérations (Q7).
- * Ages are those at the reference date of the event (RG-01).
+ * Age grid of the Weekend Cup 2026 (U7 to U23), as the organiser announces it: "U7 à U9" means children aged 7 to 9
+ * inclusive, not "under 9" (D-073). Annexe B of the Cahier des charges proposed the same labels one year lower;
+ * the organiser's own wording wins. Every bound is editable per event. Ages are those at the reference date (RG-01).
  */
 export interface DefaultCategory {
   label: string;
   ageMin: number;
   ageMax: number | null;
-  /** Annexe B remark, shown as a hint. */
+  /** Remark shown as a hint. */
   note?: string;
 }
 
 export const defaultCategories: readonly DefaultCategory[] = [
-  { label: "U7 à U9", ageMin: 5, ageMax: 8, note: "Mini-sport, parent présent" },
-  { label: "U10 à U12", ageMin: 9, ageMax: 11 },
-  { label: "U13 à U15", ageMin: 12, ageMax: 14 },
-  { label: "U16 à U18", ageMin: 15, ageMax: 17, note: "Mineurs : autorisation parentale" },
-  { label: "U19 à U23", ageMin: 18, ageMax: 22 },
-  { label: "Seniors", ageMin: 23, ageMax: null },
+  { label: "U7 à U9", ageMin: 7, ageMax: 9, note: "Mini-sport, parent présent" },
+  { label: "U10 à U12", ageMin: 10, ageMax: 12 },
+  { label: "U13 à U15", ageMin: 13, ageMax: 15 },
+  { label: "U16 à U18", ageMin: 16, ageMax: 18, note: "Mineurs jusqu’à 17 ans : autorisation parentale" },
+  { label: "U19 à U23", ageMin: 19, ageMax: 23, note: "Adultes" },
+  { label: "Seniors", ageMin: 24, ageMax: null },
 ];
 
 /** Documents proposed for a new category: identity for everybody, parental authorization for minors. */

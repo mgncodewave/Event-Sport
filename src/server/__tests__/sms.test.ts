@@ -42,7 +42,8 @@ const payload = (phone: string) => ({ user: { id: "u1", phone }, sms: { otp: "65
 describe("login code SMS template", () => {
   it("names the organisation, warns, has no link and fits one GSM-7 segment", () => {
     const text = loginCodeSms("654321");
-    expect(text).toContain("Sporting 241");
+    expect(text).toContain("Events Sporting");
+    expect(text).not.toMatch(/Sporting 241/);
     expect(text).toContain("Ne le communique jamais");
     expect(text).not.toMatch(/https?:|www\./);
     expect(isGsm7(text)).toBe(true);

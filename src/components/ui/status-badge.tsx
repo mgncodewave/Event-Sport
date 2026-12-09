@@ -19,12 +19,12 @@ export type RegistrationStatus = keyof typeof messages.registrationStatus;
 export type Tone = "neutral" | "warning" | "info" | "danger" | "success" | "navy";
 
 const tones: Record<Tone, string> = {
-  neutral: "bg-neutral-bg text-navy",
+  neutral: "bg-neutral-bg text-ink",
   warning: "bg-warning-bg text-warning",
-  info: "bg-royal-bg text-royal",
+  info: "bg-forest-bg text-forest",
   danger: "bg-danger-bg text-danger",
   success: "bg-green-bg text-green-ink",
-  navy: "bg-navy text-white",
+  navy: "bg-ink text-paper",
 };
 
 /** Doc 01 §6: color + icon + text, never color alone. */
@@ -58,7 +58,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs leading-6 font-bold whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm leading-6 font-bold",
         tones[tone],
         className,
       )}

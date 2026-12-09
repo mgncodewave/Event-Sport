@@ -20,7 +20,7 @@ export function Checkbox({
       <CheckboxPrimitive.Root
         id={id}
         aria-describedby={description ? `${id}-desc` : undefined}
-        className="flex size-6 shrink-0 items-center justify-center rounded-md border-2 border-navy bg-white data-[state=checked]:border-green data-[state=checked]:bg-green"
+        className="flex size-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-surface data-[state=checked]:border-green data-[state=checked]:bg-green"
         {...props}
       >
         <CheckboxPrimitive.Indicator>
@@ -62,14 +62,14 @@ export function RadioGroup({
           <label
             key={option.value}
             htmlFor={`${id}-${option.value}`}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[14px] border border-line px-4 py-2 has-[[data-state=checked]]:border-royal has-[[data-state=checked]]:bg-royal-bg"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-field border border-line px-4 py-2 has-[[data-state=checked]]:border-forest has-[[data-state=checked]]:bg-forest-bg"
           >
             <RadioGroupPrimitive.Item
               id={`${id}-${option.value}`}
               value={option.value}
-              className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-navy bg-white"
+              className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-surface"
             >
-              <RadioGroupPrimitive.Indicator className="size-3 rounded-full bg-royal" />
+              <RadioGroupPrimitive.Indicator className="size-3 rounded-full bg-forest" />
             </RadioGroupPrimitive.Item>
             <span>
               <span className="font-medium">{option.label}</span>
@@ -110,7 +110,7 @@ export function Select({
         aria-describedby={describedBy}
         aria-invalid={invalid}
         className={cn(
-          "flex min-h-12 w-full items-center justify-between rounded-[14px] border border-line bg-white px-4 text-left aria-invalid:border-danger",
+          "flex min-h-12 w-full items-center justify-between rounded-field border border-line bg-surface px-4 text-left aria-invalid:border-danger",
           className,
         )}
       >
@@ -123,14 +123,14 @@ export function Select({
         <SelectPrimitive.Content
           position="popper"
           sideOffset={4}
-          className="z-50 max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-[14px] border border-line bg-white shadow-soft"
+          className="z-50 max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-field border border-line bg-surface shadow-soft"
         >
           <SelectPrimitive.Viewport className="p-1">
             {options.map((option) => (
               <SelectPrimitive.Item
                 key={option.value}
                 value={option.value}
-                className="flex min-h-11 cursor-pointer items-center justify-between rounded-lg px-3 outline-none data-highlighted:bg-mist data-[state=checked]:font-bold"
+                className="flex min-h-11 cursor-pointer items-center justify-between rounded-lg px-3 outline-none data-highlighted:bg-paper data-[state=checked]:font-bold"
               >
                 <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                 <SelectPrimitive.ItemIndicator>

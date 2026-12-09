@@ -26,10 +26,10 @@ export function DataTable<T>({
 }) {
   return (
     <div>
-      <div className="hidden overflow-x-auto rounded-[14px] border border-line md:block">
+      <div className="hidden overflow-x-auto rounded-card border border-line bg-surface shadow-soft-sm md:block">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className="bg-mist">
+          <thead className="bg-paper text-sm tracking-[0.08em] text-muted uppercase">
             <tr>
               {columns.map((c) => (
                 <th key={c.key} scope="col" className={cn("px-4 py-3 font-bold", c.numeric && "text-right")}>
@@ -40,7 +40,7 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="border-t border-line">
+              <tr key={rowKey(row)} className="border-t border-line transition-colors hover:bg-forest-bg/40">
                 {columns.map((c) => (
                   <td key={c.key} className={cn("px-4 py-3", c.numeric && "text-right tabular-nums")}>
                     {c.cell(row)}
@@ -53,7 +53,7 @@ export function DataTable<T>({
       </div>
       <ul className="flex flex-col gap-3 md:hidden" aria-label={caption}>
         {rows.map((row) => (
-          <li key={rowKey(row)} className="rounded-[14px] border border-line p-4">
+          <li key={rowKey(row)} className="rounded-card border border-line bg-surface p-4">
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
               {columns.map((c) => (
                 <div key={c.key} className="contents">

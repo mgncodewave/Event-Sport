@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SiteHeader } from "@/components/app/site-header";
-import { Card, EmptyState, TricolorRule } from "@/components/ui/layout";
+import { PageShell } from "@/components/app/page-shell";
+import { Button } from "@/components/ui/button";
+import { Card, EmptyState } from "@/components/ui/layout";
 import { AddChildForm, ProfileForm, SignOutButtons } from "@/features/auth/profile-forms";
 import { formatCalendarDate, toCalendarDate } from "@/lib/dates";
 import { formatGabon, isE164 } from "@/lib/phone";
 import { getAuthContext } from "@/server/auth/guards";
+import { phoneLoginEnabled } from "@/server/auth/phone-login";
+import { safeNextPath } from "@/server/auth/staff-paths";
 import { messages } from "@/messages/fr";
 
 export const metadata: Metadata = { title: messages.profile.title, robots: { index: false } };
@@ -19,7 +22,9 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
   const context = await getAuthContext();
   if (!context) redirect("/connexion?suite=/profil");
   const { supabase, userId } = context;
-  const welcome = (await searchParams).etape === "identite";
+  const params = await searchParams;
+  const welcome = params.etape === "identite";
+  const suite = safeNextPath(typeof params.suite === "string" ? params.suite : null, "/evenements");
 
   const [{ data: profile }, { data: children }, { data: links }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", userId).single(),
@@ -30,86 +35,115 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
       .order("created_at"),
     supabase.from("guardian_links").select("participant_id, status").eq("guardian_id", userId),
   ]);
+  const doorAgent = context.roles.some((grant) => grant.role === "door_agent");
   const linkStatus = new Map((links ?? []).map((link) => [link.participant_id, link.status]));
   if (!profile) redirect("/connexion?raison=session");
 
   return (
-    <>
-      <SiteHeader />
-      <main id="contenu" className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-8">
-        <div>
-          <h1 className="h-section">{t.title}</h1>
-          <TricolorRule />
-          {welcome && (
-            <p role="status" className="rounded-[14px] bg-royal-bg px-4 py-3 text-royal">
-              {t.welcome}
-            </p>
+    <PageShell title={t.title} width="page">
+      {welcome && (
+        <p
+          role="status"
+          className="flex flex-wrap items-center gap-x-3 rounded-field bg-forest-bg px-4 py-3 text-forest"
+        >
+          {profile.first_name && profile.birth_date ? (
+            <>
+              {t.ready}
+              <Link href={suite} className="inline-flex min-h-11 items-center font-bold underline">
+                {suite === "/evenements" ? t.readyEvents : t.readyLink}
+              </Link>
+            </>
+          ) : (
+            t.welcome
           )}
-        </div>
-
+        </p>
+      )}
+      <div className="grid grid-cols-1 gap-(--space-stack) lg:grid-cols-2 lg:items-start lg:gap-10">
         <section aria-labelledby="identite">
           <h2 id="identite" className="h-sub mb-4">
             {t.identity}
           </h2>
           <Card>
-            <p className="mb-5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
-              <span>
-                {t.phone} :{" "}
-                <strong className="text-navy">
-                  {profile.phone && isE164(profile.phone) ? formatGabon(profile.phone) : "—"}
-                </strong>
-              </span>
-              <Link
-                href="/profil/telephone"
-                className="inline-flex min-h-11 items-center font-medium text-royal underline"
-              >
-                {t.changePhone}
-              </Link>
-            </p>
+            {phoneLoginEnabled() && (
+              <p className="mb-5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+                <span>
+                  {t.phone} :{" "}
+                  <strong className="text-ink">
+                    {profile.phone && isE164(profile.phone) ? formatGabon(profile.phone) : "—"}
+                  </strong>
+                </span>
+                <Link
+                  href="/profil/telephone"
+                  className="inline-flex min-h-11 items-center font-medium text-forest underline"
+                >
+                  {t.changePhone}
+                </Link>
+              </p>
+            )}
             <ProfileForm values={profile} />
           </Card>
         </section>
 
-        <section aria-labelledby="enfants">
-          <h2 id="enfants" className="h-sub mb-1">
-            {t.children}
-          </h2>
-          <p className="mb-4 text-muted">{t.childrenLead}</p>
-          {children && children.length > 0 ? (
-            <ul className="mb-4 flex flex-col gap-3">
-              {children.map((child) => {
-                const status = linkStatus.get(child.id) ?? "pending_verification";
-                return (
-                  <li key={child.id}>
-                    <Card className="flex flex-col gap-1">
-                      <strong>
-                        {child.first_name} {child.last_name}
-                      </strong>
-                      <span className="text-sm text-muted">{formatCalendarDate(toCalendarDate(child.birth_date))}</span>
-                      <span className="text-sm font-medium text-warning">{t.linkStatus[status]}</span>
-                    </Card>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <div className="mb-4">
-              <EmptyState title={t.noChildren} />
-            </div>
+        <div className="flex flex-col gap-(--space-stack)">
+          {doorAgent && (
+            <section aria-labelledby="equipe">
+              <h2 id="equipe" className="h-sub mb-1">
+                {t.team.title}
+              </h2>
+              <p className="mb-4 text-muted">{t.team.lead}</p>
+              <div className="flex flex-wrap gap-3">
+                <Button asChild>
+                  <Link href="/accueil">{t.team.door}</Link>
+                </Button>
+                <Button asChild variant="secondary">
+                  <Link href="/staff/guichet">{t.team.desk}</Link>
+                </Button>
+              </div>
+            </section>
           )}
-          <Card>
-            <h3 className="mb-4 font-bold">{t.addChild}</h3>
-            <AddChildForm />
-          </Card>
-        </section>
+          <section aria-labelledby="enfants">
+            <h2 id="enfants" className="h-sub mb-1">
+              {t.children}
+            </h2>
+            <p className="mb-4 text-muted">{t.childrenLead}</p>
+            {children && children.length > 0 ? (
+              <ul className="mb-4 flex flex-col gap-3">
+                {children.map((child) => {
+                  const status = linkStatus.get(child.id) ?? "pending_verification";
+                  return (
+                    <li key={child.id}>
+                      <Card className="flex flex-col gap-1">
+                        <strong>
+                          {child.first_name} {child.last_name}
+                        </strong>
+                        <span className="text-sm text-muted">
+                          {formatCalendarDate(toCalendarDate(child.birth_date))}
+                        </span>
+                        <span className="text-sm font-medium text-warning">{t.linkStatus[status]}</span>
+                      </Card>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="mb-4">
+                <EmptyState title={t.noChildren} />
+              </div>
+            )}
+            <Card>
+              <h3 className="mb-4 font-bold">{t.addChild}</h3>
+              <AddChildForm />
+            </Card>
+          </section>
 
-        <section aria-labelledby="securite">
-          <h2 id="securite" className="h-sub mb-4">
-            {t.security}
-          </h2>
-          <SignOutButtons />
-        </section>
-      </main>
-    </>
+          <section aria-labelledby="securite">
+            <h2 id="securite" className="h-sub mb-4">
+              {t.security}
+            </h2>
+            <SignOutButtons />
+          </section>
+        </div>
+      </div>
+    </PageShell>
   );
 }

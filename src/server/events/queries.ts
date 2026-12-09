@@ -6,13 +6,12 @@ import {
   type RegistrationState,
 } from "@/features/events/status";
 import type { CategoryRow, DocumentRow, EventRow, SessionRow } from "@/features/events/payloads";
-import { hasRulesPlaceholders } from "@/features/events/defaults";
 import type { AuthContext } from "@/server/auth/guards";
 
 type Client = AuthContext["supabase"];
 
 const EVENT_COLUMNS =
-  "id, organization_id, name, slug, sport, description, venue, venue_map_url, cover_image_path, status, age_reference_mode, age_calculation, refund_cutoff_days, refund_before_cutoff, refund_after_cutoff, refund_medical_exception, registration_opens_at, registration_closes_at, registration_override_until, cancelled_at, created_at";
+  "id, organization_id, name, slug, sport, description, venue, venue_map_url, cover_image_path, status, age_reference_mode, age_calculation, refund_cutoff_days, refund_before_cutoff, refund_after_cutoff, refund_medical_exception, registration_opens_at, registration_closes_at, registration_override_until, cash_hold_hours, cancelled_at, created_at";
 
 export interface EventListItem {
   id: string;
@@ -101,7 +100,7 @@ export interface EventDetail {
   categories: CategoryRow[];
   documents: DocumentRow[];
   rules: { version: number; body: string } | null;
-  /** Database checklist plus the text check done here (placeholders left in the rules). */
+  /** Database checklist (`event_publish_blockers`), placeholders left in the rules included. */
   blockers: string[];
   registration: RegistrationState;
 }
@@ -128,7 +127,6 @@ export async function loadEvent(supabase: Client, eventId: string): Promise<Even
   }
 
   const issues = (blockers.data ?? []).filter(isPublishBlocker) as string[];
-  if (rules.data && hasRulesPlaceholders(rules.data.body)) issues.push("rules_placeholders");
 
   const sessionRows = sessions.data ?? [];
   const starts = sessionRows.map((s) => s.starts_at).sort();

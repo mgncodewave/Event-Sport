@@ -48,7 +48,10 @@ reset role;
 -- platform admin with aal2
 select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
-select results_eq($$ select count(*)::int from public.profiles $$, $$ values (3) $$, 'admin (aal2) reads all profiles');
+-- Only the profiles created by this test are counted: a local database may already hold real accounts.
+select results_eq($$ select count(*)::int from public.profiles
+  where id in ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', '33333333-3333-3333-3333-333333333333') $$,
+  $$ values (3) $$, 'admin (aal2) reads all profiles');
 select lives_ok(
   $$ insert into public.members (organization_id, profile_id, role) values ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'finance') $$,
   'admin (aal2) grants a role');

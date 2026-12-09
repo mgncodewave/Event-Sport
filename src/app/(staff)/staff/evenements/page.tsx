@@ -3,10 +3,9 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { StaffShell } from "@/components/app/staff-shell";
 import { Button } from "@/components/ui/button";
-import { DataTable, type Column } from "@/components/ui/data-table";
 import { Input, NativeSelect } from "@/components/ui/form-field";
 import { EmptyState } from "@/components/ui/layout";
-import { EventStatusBadge, RegistrationBadge } from "@/features/events/event-badges";
+import { EventTicket } from "@/features/events/event-ticket";
 import { eventStatuses, type EventStatus } from "@/features/events/status";
 import { formatDay, isCalendarDate, librevilleDay } from "@/lib/dates";
 import { listEvents, type EventListItem } from "@/server/events/queries";
@@ -36,25 +35,6 @@ export default async function EventsPage({ searchParams }: PageProps<"/staff/eve
   const filtered = Boolean(status || from || to);
 
   const events = await listEvents(context.supabase, { status, from, to });
-  const columns: Column<EventListItem>[] = [
-    {
-      key: "name",
-      header: t.list.columns.name,
-      cell: (e) => (
-        <Link href={`/staff/evenements/${e.id}`} className="font-bold text-royal underline">
-          {e.name}
-        </Link>
-      ),
-    },
-    { key: "status", header: t.list.columns.status, cell: (e) => <EventStatusBadge status={e.status} /> },
-    { key: "dates", header: t.list.columns.dates, cell: (e) => datesLabel(e) },
-    {
-      key: "registration",
-      header: t.list.columns.registration,
-      cell: (e) => <RegistrationBadge state={e.registration} />,
-    },
-  ];
-
   return (
     <StaffShell
       title={t.title}
@@ -71,8 +51,12 @@ export default async function EventsPage({ searchParams }: PageProps<"/staff/eve
         ) : undefined
       }
     >
-      <form method="get" aria-label={t.list.filtersLabel} className="flex flex-wrap items-end gap-4">
-        <div className="flex min-w-48 flex-col gap-1.5">
+      <form
+        method="get"
+        aria-label={t.list.filtersLabel}
+        className="grid gap-4 rounded-card border border-line bg-surface p-4 shadow-soft-sm sm:grid-cols-2 md:p-5 lg:flex lg:flex-wrap lg:items-end"
+      >
+        <div className="flex flex-col gap-1.5 lg:min-w-56">
           <label htmlFor="filter-status" className="font-medium">
             {t.list.status}
           </label>
@@ -98,11 +82,11 @@ export default async function EventsPage({ searchParams }: PageProps<"/staff/eve
           </label>
           <Input id="filter-to" name="au" type="date" defaultValue={to ?? ""} />
         </div>
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="secondary" className="self-end">
           {t.list.apply}
         </Button>
         {filtered && (
-          <Button asChild variant="ghost">
+          <Button asChild variant="ghost" className="self-end">
             <Link href="/staff/evenements">{t.list.reset}</Link>
           </Button>
         )}
@@ -121,7 +105,13 @@ export default async function EventsPage({ searchParams }: PageProps<"/staff/eve
           }
         />
       ) : (
-        <DataTable caption={t.list.caption} columns={columns} rows={events} rowKey={(e) => e.id} />
+        <div className="@container">
+          <ul aria-label={t.list.caption} className="grid grid-cols-1 gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
+            {events.map((e) => (
+              <EventTicket key={e.id} event={{ ...e, datesLabel: datesLabel(e) }} />
+            ))}
+          </ul>
+        </div>
       )}
     </StaffShell>
   );

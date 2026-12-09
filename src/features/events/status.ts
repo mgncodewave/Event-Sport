@@ -21,6 +21,7 @@ export const publishBlockers = [
   "no_venue",
   "no_category",
   "no_rules",
+  "rules_placeholders",
   "registration_closes_after_event",
 ] as const;
 export type PublishBlocker = (typeof publishBlockers)[number];
@@ -36,6 +37,7 @@ export const blockerStep: Record<PublishBlocker, 1 | 2 | 3> = {
   registration_closes_after_event: 1,
   no_category: 2,
   no_rules: 3,
+  rules_placeholders: 3,
 };
 
 export interface RegistrationWindow {

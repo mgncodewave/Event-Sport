@@ -1,5 +1,4 @@
 import { CalendarDays, ExternalLink, FileText, MapPin, ShieldCheck, Ticket } from "lucide-react";
-import { TricolorRule } from "@/components/ui/layout";
 import { formatDay, fromLibrevilleWallTime, isWallTime } from "@/lib/dates";
 import { formatFcfa, parseFcfa } from "@/lib/money";
 import { messages } from "@/messages/fr";
@@ -137,18 +136,17 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
   return (
     <article
       aria-label={t.preview.title}
-      className="overflow-hidden rounded-[14px] border border-line bg-white shadow-soft-sm"
+      className="overflow-hidden rounded-card border border-line bg-surface shadow-soft-sm"
     >
-      <header className="bg-navy px-5 py-6 text-white">
+      <header className="bg-ink px-5 py-6 text-paper">
         <div className="flex flex-wrap items-center gap-2">
           <EventStatusBadge status={model.status} />
           {model.status !== "draft" && <RegistrationBadge state={model.registration} />}
           {model.sport && (
-            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs leading-6 font-bold">{model.sport}</span>
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-sm leading-6 font-bold">{model.sport}</span>
           )}
         </div>
         <h2 className="h-section mt-3 text-white">{model.name || <Missing>{t.preview.nameMissing}</Missing>}</h2>
-        <TricolorRule />
       </header>
 
       <div className="flex flex-col gap-5 px-5 py-5">
@@ -156,7 +154,7 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
 
         <section aria-label={t.info.sessionsTitle} className="flex flex-col gap-2">
           <p className="flex items-start gap-2">
-            <CalendarDays aria-hidden className="mt-0.5 size-5 shrink-0 text-royal" />
+            <CalendarDays aria-hidden className="mt-0.5 size-5 shrink-0 text-forest" />
             {sessions.length === 0 ? (
               <Missing>{t.preview.datesMissing}</Missing>
             ) : (
@@ -171,7 +169,7 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
             )}
           </p>
           <p className="flex items-start gap-2">
-            <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-royal" />
+            <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-forest" />
             <span>
               {model.venue || <Missing>{t.preview.venueMissing}</Missing>}
               {model.venueMapUrl && (
@@ -179,7 +177,7 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
                   {" "}
                   <a
                     href={model.venueMapUrl}
-                    className="inline-flex items-center gap-1 text-royal underline"
+                    className="inline-flex items-center gap-1 text-forest underline"
                     rel="noopener noreferrer"
                     target="_blank"
                   >
@@ -209,7 +207,7 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
           ) : (
             <ul className="flex flex-col gap-2">
               {model.categories.map((c) => (
-                <li key={c.key} className="rounded-[14px] border border-line p-3">
+                <li key={c.key} className="rounded-field border border-line p-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <strong>{c.label || <Missing>{t.preview.nameMissing}</Missing>}</strong>
                     <span className="font-bold tabular-nums">
@@ -228,7 +226,7 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
                   </p>
                   {Object.keys(c.documents).length > 0 && (
                     <p className="mt-1 flex items-start gap-1.5 text-sm">
-                      <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-royal" />
+                      <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-forest" />
                       <span>
                         {documentTypes
                           .filter((type) => c.documents[type])
@@ -262,11 +260,11 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
 
         <section aria-labelledby={`${idPrefix}-rules`} className="flex flex-col gap-2">
           <h3 id={`${idPrefix}-rules`} className="h-sub text-base">
-            <ShieldCheck aria-hidden className="mr-1.5 inline size-5 align-text-bottom text-royal" />
+            <ShieldCheck aria-hidden className="mr-1.5 inline size-5 align-text-bottom text-forest" />
             {t.preview.rulesTitle}
           </h3>
           {model.rules ? (
-            <details className="rounded-[14px] border border-line p-3">
+            <details className="rounded-field border border-line p-3">
               <summary className="min-h-11 cursor-pointer font-medium">{t.rules.body}</summary>
               <p className="mt-2 text-sm whitespace-pre-line">{model.rules}</p>
             </details>
@@ -278,7 +276,7 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
         <div>
           <span
             aria-disabled="true"
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-cta px-6 font-bold text-navy opacity-45"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-lime px-6 font-bold text-night opacity-45"
           >
             {t.preview.cta}
           </span>

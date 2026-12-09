@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/app/site-header";
-import { Card, TricolorRule } from "@/components/ui/layout";
+import { AuthShell } from "@/components/app/auth-shell";
 import { StaffLogin } from "@/features/staff/staff-login";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/server/auth/staff-paths";
@@ -24,21 +23,19 @@ export default async function StaffLoginPage({ searchParams }: PageProps<"/staff
   const initialStep = data?.claims && isStaff && reason === "second_facteur" ? "verify" : "password";
 
   return (
-    <>
-      <SiteHeader />
-      <main id="contenu" className="mx-auto w-full max-w-md px-4 py-8">
-        <h1 className="h-section">{t.loginTitle}</h1>
-        <TricolorRule />
-        <p className="mb-6 text-muted">{t.loginLead}</p>
-        {reason && (
-          <p role="status" className="mb-4 rounded-[14px] bg-warning-bg px-4 py-3 text-warning">
+    <AuthShell
+      title={t.loginTitle}
+      lead={t.loginLead}
+      otherSpace="participant"
+      notice={
+        reason && (
+          <p role="status" className="rounded-field bg-warning-bg px-4 py-3 text-warning">
             {t.reasons[reason]}
           </p>
-        )}
-        <Card>
-          <StaffLogin initialStep={initialStep} next={next} />
-        </Card>
-      </main>
-    </>
+        )
+      }
+    >
+      <StaffLogin initialStep={initialStep} next={next} />
+    </AuthShell>
   );
 }

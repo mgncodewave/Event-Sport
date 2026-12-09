@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { formatFcfa, parseFcfa } from "@/lib/money";
 import {
+  dayAndMonth,
+  daysUntil,
   formatDay,
   formatDayTime,
+  formatTime,
   fromLibrevilleWallTime,
   isCalendarDate,
   isWallTime,
@@ -54,8 +57,22 @@ describe("dates (Africa/Libreville)", () => {
 
   it("formats in French with the Libreville zone", () => {
     const instant = new Date("2026-12-05T08:00:00Z");
-    expect(formatDay(instant)).toBe("samedi 5 décembre");
+    expect(formatDay(instant, instant)).toBe("samedi 5 décembre");
+    expect(formatDay(new Date("2027-05-07T08:00:00Z"), instant)).toBe("vendredi 7 mai 2027");
     expect(formatDayTime(instant)).toMatch(/^samedi 5 décembre (à )?09:00$/);
+  });
+
+  it("gives the day and short month in Libreville, even when UTC is still the day before", () => {
+    expect(dayAndMonth(new Date("2026-12-04T23:30:00Z"))).toEqual({ day: "5", month: "déc." });
+    expect(dayAndMonth(new Date("2027-03-01T08:00:00Z"))).toEqual({ day: "1", month: "mars" });
+  });
+
+  it("counts calendar days between two Libreville days, not 24-hour blocks", () => {
+    const evening = new Date("2026-12-02T22:30:00Z"); // 23:30 in Libreville
+    expect(daysUntil(new Date("2026-12-03T07:00:00Z"), evening)).toBe(1); // 08:00 next day: tomorrow
+    expect(daysUntil(new Date("2026-12-02T22:45:00Z"), evening)).toBe(0);
+    expect(daysUntil(new Date("2026-12-12T08:00:00Z"), evening)).toBe(10);
+    expect(daysUntil(new Date("2026-12-01T08:00:00Z"), evening)).toBe(-1);
   });
 });
 
@@ -72,5 +89,12 @@ describe("wall time (Libreville)", () => {
     for (const bad of ["2026-02-30T10:00", "2026-12-05T25:00", "2026-12-05", "05/12/2026 09:30", ""]) {
       expect(isWallTime(bad)).toBe(false);
     }
+  });
+});
+
+describe("formatTime", () => {
+  it("shows the Libreville wall time, whatever the machine time zone", () => {
+    expect(formatTime(new Date("2026-12-05T08:00:00Z"))).toBe("09:00");
+    expect(formatTime(new Date("2026-12-05T23:30:00Z"))).toBe("00:30");
   });
 });

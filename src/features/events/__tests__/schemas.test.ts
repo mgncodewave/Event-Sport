@@ -24,6 +24,7 @@ const info: InfoValues = {
   venueMapUrl: "",
   registrationOpensAt: "2026-12-01T08:00",
   registrationClosesAt: "2026-12-04T18:00",
+  cashHoldHours: "48",
   sessions: [{ key: "k1", name: "Samedi", startsAt: "2026-12-05T09:00", endsAt: "2026-12-05T17:00" }],
 };
 
@@ -42,6 +43,14 @@ function errors(result: { success: boolean; error?: import("zod").ZodError }) {
 }
 
 describe("infoSchema", () => {
+  it.each(["0", "337", "", "abc", "1.5", "-4"])("refuses a desk hold of %j hours", (cashHoldHours) => {
+    expect(infoSchema.safeParse({ ...info, cashHoldHours }).success).toBe(false);
+  });
+
+  it.each(["1", "48", "336"])("accepts a desk hold of %j hours", (cashHoldHours) => {
+    expect(infoSchema.parse({ ...info, cashHoldHours }).cashHoldHours).toBe(Number(cashHoldHours));
+  });
+
   it("accepts a complete step 1 and trims text", () => {
     const parsed = infoSchema.parse(info);
     expect(parsed.name).toBe("Tournoi des jeunes");
@@ -170,6 +179,7 @@ describe("payloads", () => {
       venue_map_url: "https://exemple.org/x",
       registration_opens_at: "2026-12-01T07:00:00Z",
       registration_closes_at: null,
+      cash_hold_hours: 24,
       age_reference_mode: "jan_1",
       age_calculation: "birth_year",
       refund_cutoff_days: 3,
@@ -181,6 +191,7 @@ describe("payloads", () => {
       { id: SESSION_ID, name: "Samedi", starts_at: "2026-12-05T23:30:00Z", ends_at: "2026-12-06T05:00:00Z" },
     ]);
     expect(infoValues.registrationOpensAt).toBe("2026-12-01T08:00");
+    expect(infoValues.cashHoldHours).toBe("24");
     expect(infoValues.sessions[0]).toMatchObject({
       id: SESSION_ID,
       startsAt: "2026-12-06T00:30",

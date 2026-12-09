@@ -25,9 +25,9 @@ export function Dialog({
     <DialogPrimitive.Root {...props}>
       <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-navy/60" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-ink/60" />
         <DialogPrimitive.Content
-          className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[14px] bg-white p-6 shadow-soft"
+          className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-card bg-surface p-6 shadow-soft"
           {...(description ? {} : { "aria-describedby": undefined })}
         >
           <DialogPrimitive.Title className="h-sub pr-10">{title}</DialogPrimitive.Title>
@@ -36,7 +36,7 @@ export function Dialog({
           )}
           <div className="mt-4">{children}</div>
           <DialogPrimitive.Close
-            className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full hover:bg-mist"
+            className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full hover:bg-paper"
             aria-label={messages.ui.close}
           >
             <X aria-hidden className="size-5" />
@@ -67,7 +67,7 @@ export function Tabs({
           <TabsPrimitive.Trigger
             key={item.value}
             value={item.value}
-            className="min-h-11 border-b-[3px] border-transparent px-4 font-medium text-muted data-[state=active]:border-royal data-[state=active]:text-navy"
+            className="min-h-11 border-b-[3px] border-transparent px-4 font-medium text-muted data-[state=active]:border-forest data-[state=active]:text-ink"
           >
             {item.label}
           </TabsPrimitive.Trigger>
@@ -85,7 +85,7 @@ export function Tabs({
 type ToastTone = "info" | "success" | "warning" | "error";
 
 const toastStyle: Record<ToastTone, { className: string; icon: LucideIcon }> = {
-  info: { className: "border-royal", icon: Info },
+  info: { className: "border-forest", icon: Info },
   success: { className: "border-green", icon: CheckCircle2 },
   warning: { className: "border-warning", icon: AlertTriangle },
   error: { className: "border-danger", icon: XCircle },
@@ -120,7 +120,7 @@ export function Toast({
     <ToastPrimitive.Root
       type={tone === "error" ? "foreground" : "background"}
       duration={action ? Number.POSITIVE_INFINITY : 6000}
-      className={cn("flex items-start gap-3 rounded-[14px] border-l-4 bg-white p-4 shadow-soft", className)}
+      className={cn("flex items-start gap-3 rounded-field border-l-4 bg-surface p-4 shadow-soft", className)}
       {...props}
     >
       <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
@@ -131,7 +131,7 @@ export function Toast({
         )}
         {action && (
           <ToastPrimitive.Action altText={action.altText} asChild>
-            <button type="button" onClick={action.onClick} className="mt-2 min-h-11 font-bold text-royal underline">
+            <button type="button" onClick={action.onClick} className="mt-2 min-h-11 font-bold text-forest underline">
               {action.label}
             </button>
           </ToastPrimitive.Action>
@@ -139,7 +139,7 @@ export function Toast({
       </div>
       <ToastPrimitive.Close
         aria-label={messages.ui.close}
-        className="flex size-11 items-center justify-center rounded-full hover:bg-mist"
+        className="flex size-11 items-center justify-center rounded-full hover:bg-paper"
       >
         <X aria-hidden className="size-4" />
       </ToastPrimitive.Close>

@@ -41,10 +41,11 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      - run: bash scripts/check-bundle-secrets.sh
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/
@@ -66,6 +67,17 @@ jobs:
       - run: pnpm exec supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
       - run: pnpm exec supabase db reset
       - run: pnpm exec supabase test db
+      # SEC-06: 200 accounts ask for 20 seats at the same instant, one connection each (as many as the server allows).
+      - name: Parallel seat reservation
+        run: |
+          command -v psql >/dev/null || sudo apt-get install -y postgresql-client
+          bash scripts/db/concurrency-test.sh
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "54322"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
       - if: always()
         run: pnpm exec supabase stop --no-backup
 
@@ -81,7 +93,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+      - run: pnpm exec supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
       - name: Export local Supabase keys (local stack only, not secrets)
         run: |
           pnpm exec supabase status -o env \
@@ -103,6 +115,14 @@ jobs:
           E2E_SUPABASE: "1"
           E2E_PORT: "3000"
           E2E_HOST: 0.0.0.0
+      - name: Screens of the real back-office (phone and desktop), for review
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: connected-screens
+          path: e2e-screens/
+          retention-days: 14
+          if-no-files-found: ignore
       - if: failure()
         run: docker logs $(docker ps -qf name=supabase_auth) 2>&1 | tail -100
       - if: always()
@@ -113,7 +133,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: gitleaks (full history)
@@ -129,5 +149,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          # No install in this job: a pnpm cache would fail to save (no store directory).
+          # No install in this job: with the `packageManager` field, setup-node would cache pnpm anyway and
+          # its post step fails to save (no store directory).
+          package-manager-cache: false
       - run: pnpm audit --prod --audit-level high

@@ -5,8 +5,10 @@ test.describe("P01 foundations", () => {
   test("security headers are present (doc 09 §7.2)", async ({ request }) => {
     const response = await request.get("/");
     const headers = response.headers();
-    expect(headers["content-security-policy-report-only"]).toContain("'strict-dynamic'");
-    expect(headers["content-security-policy-report-only"]).toContain("frame-ancestors 'none'");
+    expect(headers["content-security-policy"]).toContain("'strict-dynamic'");
+    expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+    // Enforced since P04 (D-059): the policy is no longer only reported.
+    expect(headers["content-security-policy-report-only"]).toBeUndefined();
     expect(headers["x-content-type-options"]).toBe("nosniff");
     expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
     expect(headers["permissions-policy"]).toBe("camera=(self), microphone=(), geolocation=(), payment=()");
@@ -17,7 +19,7 @@ test.describe("P01 foundations", () => {
 
   test("each response gets a different nonce", async ({ request }) => {
     const nonceOf = async () =>
-      /'nonce-([^']+)'/.exec((await request.get("/")).headers()["content-security-policy-report-only"] ?? "")?.[1];
+      /'nonce-([^']+)'/.exec((await request.get("/")).headers()["content-security-policy"] ?? "")?.[1];
     const [a, b] = [await nonceOf(), await nonceOf()];
     expect(a).toBeTruthy();
     expect(a).not.toBe(b);
@@ -26,8 +28,8 @@ test.describe("P01 foundations", () => {
   test("home page renders in French, without horizontal scroll, and passes axe", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-    await expect(page.getByRole("heading", { level: 1, name: "Event Sport" })).toBeVisible();
-    await expect(page.getByRole("img", { name: "Logo de Sporting 241" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Ton événement/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Logo Events Sporting" })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await expectNoSeriousA11yViolations(page);
@@ -79,7 +81,7 @@ test.describe("P01 slow network (3G Afrique centrale)", () => {
     });
     const started = Date.now();
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { level: 1, name: "Event Sport" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Ton événement/ })).toBeVisible();
     expect(Date.now() - started).toBeLessThan(8_000);
   });
 });

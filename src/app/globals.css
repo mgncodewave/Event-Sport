@@ -1,71 +1,729 @@
 @import "tailwindcss";
 
 /*
- * Event Sport design tokens (doc 03 §3, charte v1.0).
- * Contrasts: navy 19:1, green 4.6:1, royal 9:1, red 6.5:1 on white; CTA yellow carries navy text (12:1).
- * Gold is decorative only (never text on white).
+ * Events Sporting design tokens (planche de marque, D-094). Brand colours: vert nuit #0B1714, vert lime #B8F23B,
+ * corail #FF704D, blanc cassé #F7F8F4. Contrasts on white: ink 18:1, forest 7:1, green-ink 7.4:1, danger 6.5:1.
+ * Lime and coral are NEVER text on a light surface (1.3:1 and 2.7:1): lime is a surface that carries ink text (14:1),
+ * coral is decorative (and text only on ink, 6.6:1). On the dark surfaces, text is white, white at 80 %, or lime.
  */
 @theme {
-  --color-navy: #000c30;
-  --color-navy-2: #0a1741;
-  --color-blue-deep: #193fa2;
-  --color-royal: #003a9b;
-  --color-royal-bg: #e7eefb;
-  --color-green: #00873a;
-  --color-green-bg: #e8f5ec;
-  --color-green-ink: #006b2e; /* text on green-bg: 6:1 (green itself is only 4.1:1 there) */
-  --color-gold: #fcab0a;
-  --color-cta: #ffc72c;
-  --color-cta-hover: #ffd152;
-  --color-mist: #f2f5fb;
-  --color-line: #d5dceb;
-  --color-muted: #545c6b;
+  --color-ink: #0b1714;
+  --color-ink-2: #13241f;
+  --color-night: #050d0b;
+  --color-pine: #1b3a2e;
+  --color-forest: #1d6b3a;
+  --color-forest-bg: #eef9dc;
+  --color-green: #1e7d3e;
+  --color-green-bg: #e9f6e3;
+  --color-green-ink: #155c2c;
+  --color-coral: #ff704d;
+  --color-lime: #b8f23b;
+  --color-lime-hover: #c9f86a;
+  --color-paper: #f7f8f4;
+  --color-line: #dde3d8;
+  --color-muted: #4f5a55;
   --color-danger: #b42318;
   --color-danger-bg: #fdecec;
-  --color-warning: #8a5a00;
-  --color-warning-bg: #fff6dd;
-  --color-neutral-bg: #eceff5;
+  --color-warning: #8a4b00;
+  --color-warning-bg: #fff3e8;
+  --color-neutral-bg: #eef0ec;
+  /* Card and field surface: white by default, deep green in the night theme of the back-office (D-107). */
+  --color-surface: #ffffff;
 
-  --font-sans: var(--font-poppins), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Display face: Sora Bold, wide. Titles are set in capitals and a little tighter than body text. */
+  --font-display: var(--font-sora), system-ui, Arial, sans-serif;
 
-  --radius-card: 14px;
+  --radius-card: 1.5rem; /* cards and panels, 24 px */
+  --radius-field: 0.875rem; /* inputs, tiles, notices, 14 px */
   --radius-pill: 999px;
 
-  --shadow-soft: 0 8px 24px rgb(0 12 48 / 0.12);
-  --shadow-soft-sm: 0 2px 8px rgb(0 12 48 / 0.08);
+  --shadow-soft: 0 8px 24px rgb(11 23 20 / 0.1);
+  --shadow-soft-sm: 0 2px 8px rgb(11 23 20 / 0.07);
+  --shadow-lift: 0 22px 44px -18px rgb(11 23 20 / 0.45);
+  --shadow-glow: 0 0 0 1px rgb(184 242 59 / 0.35), 0 10px 30px -10px rgb(184 242 59 / 0.55);
+
+  /* Spring: overshoots a little, then settles. Used on transform only (press, lift, elastic edges). */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --breakpoint-sm: 480px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
+
+  /* Page widths: reading/forms, standard, back-office. */
+  --container-form: 28rem;
+  --container-narrow: 42rem;
+  --container-page: 72rem;
+  --container-wide: 80rem;
+}
+
+/*
+ * Spacing scale per screen size. One gutter and one section rhythm drive every page, so spacing is the same
+ * everywhere and changes in a single place: 16 px phone, 24 px tablet, 32 px laptop, 48 px large screen.
+ */
+:root {
+  --gutter: 1rem;
+  --space-section: 2.5rem;
+  --space-stack: 1.25rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 1.5rem;
+    --space-section: 3.5rem;
+    --space-stack: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 2rem;
+    --space-section: 4.5rem;
+    --space-stack: 2rem;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 3rem;
+    --space-section: 5.5rem;
+  }
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  /* Forest green is the frame of every page (the former royal-blue border, in the brand colours, D-094). */
   body {
-    @apply bg-white font-sans text-base leading-relaxed text-navy antialiased;
+    @apply bg-forest font-sans text-base leading-relaxed text-ink antialiased;
   }
+  /* Focus: a lime ring with an ink core, visible on light and on dark surfaces alike (3:1 at least on both). */
   :focus-visible {
-    outline: 3px solid var(--color-gold);
+    outline: 3px solid var(--color-lime);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-ink);
   }
-  /* Gold focus ring is invisible on white CTA-yellow buttons: use navy there. */
-  .focus-navy:focus-visible {
-    outline-color: var(--color-navy);
+  /* On lime buttons the lime ring disappears: ink ring there. */
+  .focus-ink:focus-visible {
+    outline-color: var(--color-ink);
+    box-shadow: 0 0 0 2px var(--color-lime);
   }
 }
 
 @layer components {
+  /* Page containers: same gutter on every screen, three maximum widths. */
+  .page {
+    @apply mx-auto w-full max-w-page;
+    padding-inline: var(--gutter);
+  }
+  .page-wide {
+    @apply mx-auto w-full max-w-wide;
+    padding-inline: var(--gutter);
+  }
+  .page-narrow {
+    @apply mx-auto w-full max-w-narrow;
+    padding-inline: var(--gutter);
+  }
+  .page-form {
+    @apply mx-auto w-full max-w-form;
+    padding-inline: var(--gutter);
+  }
+
+  /* Titles. Display face in capitals for page and section titles; Poppins stays for everything you read or tap. */
+  /* Sora is wide: sizes are smaller than with the former condensed face, and long words may break (hyphens). */
   .h-hero {
-    @apply text-[34px] leading-[1.05] font-bold uppercase italic md:text-[64px];
+    @apply font-display font-bold text-balance uppercase;
+    font-size: clamp(2.1rem, 1.2rem + 5.2vw, 5.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .h-section {
-    @apply text-2xl leading-tight font-bold uppercase italic md:text-4xl;
+    @apply font-display font-bold text-balance uppercase;
+    font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .h-sub {
     @apply text-lg leading-snug font-bold md:text-[22px];
+  }
+  /* Big numerals (days, ticket numbers). Tabular so columns of numbers line up. */
+  .num-display {
+    @apply font-display font-bold tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+  }
+
+  /*
+   * Stadium: the dark surface with lane lines and light streaks "running" along them. Pure CSS, composited
+   * transforms only (no JavaScript, no filters): cheap on entry-level Android phones. Everything is decorative.
+   */
+  .stadium {
+    position: relative;
+    isolation: isolate;
+    /* "clip" (unlike "hidden") does not make a scroll container, so a sticky menu inside still sticks to the screen. */
+    overflow: hidden;
+    overflow: clip;
+    color: #fff;
+    background:
+      radial-gradient(110% 85% at 90% -20%, rgb(29 107 58 / 0.75), transparent 62%),
+      radial-gradient(75% 60% at -8% 112%, rgb(184 242 59 / 0.16), transparent 62%),
+      linear-gradient(172deg, var(--color-ink-2) 0%, var(--color-ink) 62%, var(--color-night) 100%);
+  }
+  /* Two slow halos drifting in opposite directions: coral top right, lime bottom left (brand board). */
+  .stadium::before,
+  .stadium::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .stadium::before {
+    top: -26vmax;
+    right: -12vmax;
+    width: 60vmax;
+    height: 60vmax;
+    background: radial-gradient(closest-side, rgb(255 112 77 / 0.22), transparent);
+    animation: halo-drift 22s ease-in-out infinite alternate;
+  }
+  .stadium::after {
+    bottom: -30vmax;
+    left: -18vmax;
+    width: 66vmax;
+    height: 66vmax;
+    background: radial-gradient(closest-side, rgb(184 242 59 / 0.2), transparent);
+    animation: halo-drift 28s ease-in-out infinite alternate-reverse;
+  }
+  .stadium-lanes {
+    position: absolute;
+    z-index: -1;
+    inset: -30% -25%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    pointer-events: none;
+    transform: rotate(-11deg);
+  }
+  .stadium-lane {
+    position: relative;
+    height: 1px;
+    transform-origin: left center;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.17) 14%,
+      rgb(255 255 255 / 0.17) 86%,
+      transparent
+    );
+    animation: lane-draw 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 70ms) both;
+  }
+  .stadium-lane::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: var(--streak, 24vw);
+    min-width: 10rem;
+    height: 4px;
+    border-radius: 4px;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--lane-color, #fff));
+    box-shadow: 0 0 22px 3px var(--lane-color, #fff);
+    animation: lane-run var(--lane-time, 10s) cubic-bezier(0.5, 0.05, 0.3, 1) var(--lane-delay, 0s) infinite;
+  }
+  /* Calmer behind a page title: every other streak is dropped and the rest are shorter. */
+  .stadium-band .stadium-lane {
+    --streak: 11vw;
+  }
+  .stadium-band .stadium-lane:nth-child(even)::after {
+    display: none;
+  }
+
+  /* Frosted glass card for use on stadium surfaces. The blur is skipped on phones (battery, old GPUs). */
+  .glass {
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: var(--radius-card);
+    background: rgb(255 255 255 / 0.1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 22px 40px -22px rgb(0 0 0 / 0.65);
+  }
+  @media (min-width: 768px) {
+    .glass {
+      -webkit-backdrop-filter: blur(14px) saturate(1.25);
+      backdrop-filter: blur(14px) saturate(1.25);
+    }
+  }
+
+  /* Event ticket: a punched ticket. The wrapper carries the shadow (a mask would clip it). */
+  .ticket-wrap {
+    --stub: 5.75rem;
+    filter: drop-shadow(0 1px 1px rgb(11 23 20 / 0.08)) drop-shadow(0 8px 14px rgb(11 23 20 / 0.08));
+  }
+  @media (min-width: 480px) {
+    .ticket-wrap {
+      --stub: 7rem;
+    }
+  }
+  .ticket {
+    border: 1px solid var(--color-line);
+    -webkit-mask:
+      radial-gradient(circle 0.6rem at var(--stub) 0, #0000 96%, #000),
+      radial-gradient(circle 0.6rem at var(--stub) 100%, #0000 96%, #000);
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle 0.6rem at var(--stub) 0, #0000 96%, #000),
+      radial-gradient(circle 0.6rem at var(--stub) 100%, #0000 96%, #000);
+    mask-composite: intersect;
+  }
+
+  /* Pressed buttons squash a little and spring back; lifted cards rise on hover. Transform only. */
+  .press {
+    transition:
+      scale 0.4s var(--ease-spring),
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .press:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.95;
+    transition-duration: 0.12s, 0.2s, 0.2s, 0.2s;
+  }
+  .lift {
+    transition:
+      translate 0.45s var(--ease-spring),
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  @media (hover: hover) {
+    .lift:hover {
+      translate: 0 -0.35rem;
+    }
+  }
+
+  /* Work surfaces: pale paper with a faint lane pattern, static. */
+  .paper {
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(70% 38rem at 50% -8rem, rgb(29 107 58 / 0.07), transparent),
+      repeating-linear-gradient(180deg, transparent 0 3.9rem, rgb(29 107 58 / 0.035) 3.9rem 4rem);
+  }
+}
+
+/* Page change (client navigation only, see PageEnter): the new page rises in. Not played on the first load, so the
+   first paint is never delayed on a slow connection. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 0.9rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Reveal on scroll, CSS only (Chrome 115+, Safari 26+): elements rise and fade in as they enter the screen. Without
+   support, or with "reduce motion", they are simply there. */
+@keyframes reveal-up {
+  from {
+    opacity: 0.15;
+    translate: 0 1.75rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    /* The round icon of a figure pops (overshoots, then settles) while the tile enters the screen. */
+    .pop-in {
+      animation: pop-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 80%;
+    }
+  }
+}
+@keyframes pop-in {
+  from {
+    scale: 0.4;
+    rotate: -30deg;
+  }
+  70% {
+    scale: 1.18;
+    rotate: 6deg;
+  }
+  to {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+/* Empty state: the round icon hops like a ball (squashes on landing). */
+@media (prefers-reduced-motion: no-preference) {
+  .hop {
+    transform-origin: 50% 100%;
+    animation: hop 2.4s linear infinite;
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1.1 0.9;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  12% {
+    scale: 1 1;
+  }
+  50% {
+    translate: 0 -0.75rem;
+    scale: 1 1;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.4);
+  }
+  88% {
+    scale: 1 1;
+  }
+}
+
+/* Sport scene behind the page (see SportScene): thin-line props, transform and opacity only. */
+.sport-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  /* The props live on the first screen only: on a long page they would end up far below the fold. */
+  height: min(100%, 100dvh);
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+  border-radius: inherit;
+  opacity: 0.5;
+  --sp-line: #fff;
+  --sp-blue: #5b8def;
+  --sp-ball: var(--color-lime);
+  --sp-gold: var(--color-coral);
+}
+/* On pale paper: navy, blue and gold lines, very faint, so that the page stays easy to read. */
+.sport-scene-light {
+  opacity: 0.2;
+  --sp-line: var(--color-ink-2);
+  --sp-blue: var(--color-forest);
+  --sp-ball: var(--color-warning);
+  --sp-gold: var(--color-green);
+}
+.sp-c-line {
+  color: var(--sp-line);
+}
+.sp-c-blue {
+  color: var(--sp-blue);
+}
+.sp-c-ball {
+  color: var(--sp-ball);
+}
+.sp-c-gold {
+  color: var(--sp-gold);
+}
+/* Above a TrackScene (which paints at z-auto) and below the page content (z-10). */
+.sport-scene-over {
+  z-index: 1;
+}
+.sp-goal {
+  opacity: 0.55;
+}
+.sp-spin {
+  animation: sp-spin 8s linear 1.2s infinite;
+}
+.sp-kick-x {
+  animation: sp-kick-x 8s linear 1.2s infinite;
+  opacity: 0;
+}
+.sp-kick-y {
+  animation: sp-kick-y 8s linear 1.2s infinite;
+}
+.sp-racket {
+  transform-origin: 50% 96%;
+  animation: sp-swing 3.6s ease-in-out infinite;
+}
+.sp-rally-x {
+  opacity: 0;
+  animation: sp-rally-x 3.6s linear infinite;
+}
+.sp-rally-y {
+  animation: sp-rally-y 3.6s linear infinite;
+}
+.sp-bounce {
+  transform-origin: 50% 100%;
+  animation: sp-bounce 1.3s linear infinite;
+}
+.sp-shadow {
+  animation: sp-shadow 1.3s linear infinite;
+}
+@keyframes sp-kick-x {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  52% {
+    translate: var(--sp-dx) 0;
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  58%,
+  100% {
+    translate: var(--sp-dx) 0;
+    opacity: 0;
+  }
+}
+@keyframes sp-kick-y {
+  0% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  26% {
+    translate: 0 calc(var(--sp-h) * -1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  52%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes sp-spin {
+  0% {
+    rotate: 0deg;
+  }
+  52%,
+  100% {
+    rotate: 900deg;
+  }
+}
+@keyframes sp-swing {
+  0%,
+  22% {
+    rotate: -55deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4);
+  }
+  34% {
+    rotate: 30deg;
+    animation-timing-function: ease-out;
+  }
+  60%,
+  100% {
+    rotate: -55deg;
+  }
+}
+@keyframes sp-rally-x {
+  0%,
+  33% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  78% {
+    translate: calc(var(--sp-dx) * -1) 0;
+    opacity: 1;
+  }
+  86%,
+  100% {
+    translate: calc(var(--sp-dx) * -1) 0;
+    opacity: 0;
+  }
+}
+@keyframes sp-rally-y {
+  0%,
+  33% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 calc(var(--sp-h) * -1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  78%,
+  100% {
+    translate: 0 1.5rem;
+  }
+}
+@keyframes sp-bounce {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1.14 0.84;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  10% {
+    scale: 1 1;
+  }
+  50% {
+    translate: 0 calc(var(--sp-h) * -1);
+    scale: 1 1;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.4);
+  }
+  92% {
+    scale: 1 1;
+  }
+}
+@keyframes sp-shadow {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 0.9;
+  }
+  50% {
+    scale: 0.55;
+    opacity: 0.35;
+  }
+}
+.sp-pass-x {
+  animation: sp-pass-x 3.2s linear infinite;
+}
+.sp-pass-y {
+  animation: sp-pass-y 3.2s linear infinite;
+}
+.sp-hand {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: sp-sweep 6s steps(60) infinite;
+}
+.sp-pendulum {
+  transform-origin: 50% 0;
+  animation: sp-pendulum 3.4s ease-in-out infinite alternate;
+}
+.sp-roll-x {
+  animation: sp-roll-x 20s linear 2s infinite;
+}
+.sp-roll-spin {
+  animation: sp-roll-spin 20s linear 2s infinite;
+}
+@keyframes sp-pass-x {
+  0% {
+    translate: 0 0;
+  }
+  50% {
+    translate: var(--sp-dx) 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes sp-pass-y {
+  0%,
+  50%,
+  100% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  25%,
+  75% {
+    translate: 0 calc(var(--sp-h) * -1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+}
+@keyframes sp-sweep {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes sp-pendulum {
+  from {
+    rotate: -11deg;
+  }
+  to {
+    rotate: 11deg;
+  }
+}
+@keyframes sp-roll-x {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--sp-dx) 0;
+  }
+}
+@keyframes sp-roll-spin {
+  to {
+    rotate: 3000deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sport-scene {
+    display: none;
+  }
+}
+
+@keyframes lane-draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes lane-run {
+  0% {
+    opacity: 0;
+    transform: translate3d(-35vw, 0, 0);
+  }
+  6% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 1;
+  }
+  64%,
+  100% {
+    opacity: 0;
+    transform: translate3d(135vw, 0, 0);
+  }
+}
+@keyframes halo-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-8vmax, 6vmax, 0);
+  }
+}
+@keyframes float-slow {
+  from {
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    transform: translate3d(0, 8px, 0);
+  }
+}
+@keyframes bib-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -1.25rem, 0) rotate(-9deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(-3deg);
   }
 }
 
@@ -77,5 +735,250 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* Streaks would freeze mid-way: hide them, keep the static lane lines. */
+  .stadium-lane::after {
+    display: none;
+  }
+}
+
+/*
+ * Micro-interactions Events Sporting (D-096). Transform, opacity and filter only; all under 400 ms (Doherty
+ * threshold) and switched off with "reduce motion" (the end state is shown at once).
+ */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+/* Tap pulse: a lime ring leaves the button when it is pressed, so the tap is seen as taken (TapPulse adds the class). */
+@keyframes tap-pulse {
+  from {
+    box-shadow: 0 0 0 0 rgb(184 242 59 / 0.6);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgb(184 242 59 / 0);
+  }
+}
+@keyframes tap-pulse-dark {
+  from {
+    box-shadow: 0 0 0 0 rgb(11 23 20 / 0.35);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgb(11 23 20 / 0);
+  }
+}
+/* Icon change: a short cross-fade with a touch of blur instead of a hard swap. */
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.6) rotate(-45deg);
+  }
+}
+/* Panels that grow out of their button (menu, cards) instead of appearing as a new screen. */
+@keyframes sheet-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+}
+/* Image reveal: a mask opens from the bottom instead of the picture popping in. */
+@keyframes mask-reveal {
+  from {
+    clip-path: inset(100% 0 0 0 round var(--radius-card));
+    transform: scale(1.06);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius-card));
+    transform: scale(1);
+  }
+}
+/* End of a list: the last items squash a little and spring back, so you feel there is nothing after. */
+@keyframes list-end-bounce {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-10px) scaleY(1.02);
+  }
+  70% {
+    transform: translateY(3px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+  .overlay-blur {
+    background: rgb(5 13 11 / 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-pulsing {
+      animation: tap-pulse 420ms ease-out;
+    }
+    .bg-white .is-pulsing,
+    .bg-paper .is-pulsing {
+      animation-name: tap-pulse-dark;
+    }
+    .icon-in {
+      animation: icon-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .sheet-grow[data-state="open"] {
+      animation: sheet-grow 260ms var(--ease-spring) both;
+    }
+    .overlay-blur[data-state="open"] {
+      animation: overlay-in 220ms ease-out both;
+    }
+    .mask-reveal {
+      animation: mask-reveal 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    @supports (animation-timeline: view()) {
+      .mask-reveal {
+        animation: mask-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+    }
+    .list-end-bounce {
+      animation: list-end-bounce 380ms var(--ease-spring);
+    }
+  }
+
+  /* Cards that expand in place (FAQ, case studies): the height animates where the browser can (interpolate-size). */
+  .expand {
+    interpolate-size: allow-keywords;
+  }
+  .expand::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      content-visibility 300ms allow-discrete;
+  }
+  .expand[open]::details-content {
+    block-size: auto;
+  }
+  .expand summary {
+    list-style: none;
+  }
+  .expand summary::-webkit-details-marker {
+    display: none;
+  }
+  .expand .expand-icon {
+    transition: transform 300ms var(--ease-spring);
+  }
+  .expand[open] .expand-icon {
+    transform: rotate(45deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .expand::details-content,
+    .expand .expand-icon {
+      transition: none;
+    }
+  }
+}
+
+/* Ticket sheet (S09): on paper only the sheet remains, black on white, centered. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .ticket-sheet,
+  .ticket-sheet * {
+    visibility: visible;
+  }
+  .ticket-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+    color: #000;
+  }
+}
+
+/*
+ * Night theme of the back-office (D-107, brand board and dashboard models): the same components, re-tinted by
+ * swapping the tokens. Text tokens become light, surfaces become deep green glass, links and accents become lime.
+ * `.theme-day` restores the light tokens for white islands (receipt, ticket) placed inside a night page.
+ */
+.theme-night {
+  --color-surface: #12231e;
+  --color-paper: #0c1a16;
+  --color-ink: #eef3ea;
+  --color-ink-2: #dce6dd;
+  --color-muted: #c2cec7;
+  --color-line: #27403a;
+  --color-forest: #b8f23b;
+  --color-pine: #d6fb8a;
+  --color-forest-bg: #213617;
+  --color-green: #86e09a;
+  --color-green-bg: #15321f;
+  --color-green-ink: #a8ecb5;
+  --color-danger: #ff9585;
+  --color-danger-bg: #3d1714;
+  --color-warning: #ffbd7a;
+  --color-warning-bg: #3a2612;
+  --color-neutral-bg: #1b2b26;
+  --shadow-soft: 0 18px 40px -18px rgb(0 0 0 / 0.65);
+  --shadow-soft-sm: 0 6px 18px -10px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+  color: var(--color-ink);
+}
+.theme-day {
+  --color-surface: #ffffff;
+  --color-paper: #f7f8f4;
+  --color-ink: #0b1714;
+  --color-ink-2: #13241f;
+  --color-muted: #4f5a55;
+  --color-line: #dde3d8;
+  --color-forest: #1d6b3a;
+  --color-pine: #1b3a2e;
+  --color-forest-bg: #eef9dc;
+  --color-green: #1e7d3e;
+  --color-green-bg: #e9f6e3;
+  --color-green-ink: #155c2c;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecec;
+  --color-warning: #8a4b00;
+  --color-warning-bg: #fff3e8;
+  --color-neutral-bg: #eef0ec;
+  color-scheme: light;
+  color: var(--color-ink);
+}
+/* Night cards: glass with a hairline of light on top, like the dashboard models. */
+.theme-night .rounded-card.bg-surface,
+.night-card {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.015)), var(--color-surface);
+  border-color: rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    var(--shadow-soft-sm);
+}
+/* The chart line draws itself once (D-107). */
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .draw-line {
+    stroke-dasharray: 1;
+    animation: draw-line 1.1s var(--ease-out, ease-out) both;
   }
 }
