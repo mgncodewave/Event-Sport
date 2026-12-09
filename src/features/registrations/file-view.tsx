@@ -2,7 +2,6 @@ import Link from "next/link";
 import { CalendarClock, MapPin, Receipt, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/layout";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDayTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
 import { messages } from "@/messages/fr";
@@ -153,7 +152,6 @@ export function FileBody({ data }: { data: FileViewData }) {
   const done = t.done[status as keyof typeof t.done];
   return (
     <Card className="flex flex-col gap-3">
-      <StatusBadge status={status} className="self-start" />
       <p>{done}</p>
       <div className="flex flex-wrap gap-3">
         {data.receiptNumber !== null && (

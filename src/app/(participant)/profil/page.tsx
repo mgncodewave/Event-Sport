@@ -8,6 +8,7 @@ import { AddChildForm, ProfileForm, SignOutButtons } from "@/features/auth/profi
 import { formatCalendarDate, toCalendarDate } from "@/lib/dates";
 import { formatGabon, isE164 } from "@/lib/phone";
 import { getAuthContext } from "@/server/auth/guards";
+import { safeNextPath } from "@/server/auth/staff-paths";
 import { messages } from "@/messages/fr";
 
 export const metadata: Metadata = { title: messages.profile.title, robots: { index: false } };
@@ -20,7 +21,9 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
   const context = await getAuthContext();
   if (!context) redirect("/connexion?suite=/profil");
   const { supabase, userId } = context;
-  const welcome = (await searchParams).etape === "identite";
+  const params = await searchParams;
+  const welcome = params.etape === "identite";
+  const suite = safeNextPath(typeof params.suite === "string" ? params.suite : null, "/evenements");
 
   const [{ data: profile }, { data: children }, { data: links }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", userId).single(),
@@ -38,8 +41,20 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
   return (
     <PageShell title={t.title} width="page">
       {welcome && (
-        <p role="status" className="rounded-field bg-forest-bg px-4 py-3 text-forest">
-          {t.welcome}
+        <p
+          role="status"
+          className="flex flex-wrap items-center gap-x-3 rounded-field bg-forest-bg px-4 py-3 text-forest"
+        >
+          {profile.first_name && profile.birth_date ? (
+            <>
+              {t.ready}
+              <Link href={suite} className="inline-flex min-h-11 items-center font-bold underline">
+                {suite === "/evenements" ? t.readyEvents : t.readyLink}
+              </Link>
+            </>
+          ) : (
+            t.welcome
+          )}
         </p>
       )}
       <div className="grid grid-cols-1 gap-(--space-stack) lg:grid-cols-2 lg:items-start lg:gap-10">
