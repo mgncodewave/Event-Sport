@@ -26,6 +26,7 @@ function errorFor(result: { error: { code: string; fields?: Record<string, strin
     return t.tooMany(Math.max(1, Math.ceil(seconds / 60)));
   }
   if (fields?.phone === "pays_non_pris_en_charge") return t.countryNotAllowed;
+  if (fields?.phone === "indisponible") return t.phoneOff;
   if (fields?.phone) return t.phoneInvalid;
   if (fields?.email) return t.emailInvalid;
   if (fields?.code === "format") return t.codeFormat;
@@ -90,10 +91,19 @@ function Segmented<T extends string>({
  * identifier, then the account is opened, or created if it did not exist. The screen never says beforehand whether an
  * account exists (no enumeration); the "M'inscrire / Me connecter" choice only adapts the wording.
  */
-export function LoginForm({ next, initialMode = "login" }: { next: string | null; initialMode?: LoginMode }) {
+export function LoginForm({
+  next,
+  initialMode = "login",
+  phoneLogin = false,
+}: {
+  next: string | null;
+  initialMode?: LoginMode;
+  /** SMS sign-in is offered only where the platform enables it (see server/auth/phone-login). */
+  phoneLogin?: boolean;
+}) {
   const router = useRouter();
   const [mode, setMode] = useState<LoginMode>(initialMode);
-  const [method, setMethod] = useState<Method>("phone");
+  const [method, setMethod] = useState<Method>(phoneLogin ? "phone" : "email");
   const [step, setStep] = useState<Step>("identifier");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -179,15 +189,17 @@ export function LoginForm({ next, initialMode = "login" }: { next: string | null
             { value: "login", label: t.modes.login, icon: <UserRound className="size-4" /> },
           ]}
         />
-        <Segmented<Method>
-          label={t.methodLabel}
-          value={method}
-          onChange={chooseMethod}
-          options={[
-            { value: "phone", label: t.methods.phone, icon: <MessageSquareText className="size-4" /> },
-            { value: "email", label: t.methods.email, icon: <Mail className="size-4" /> },
-          ]}
-        />
+        {phoneLogin && (
+          <Segmented<Method>
+            label={t.methodLabel}
+            value={method}
+            onChange={chooseMethod}
+            options={[
+              { value: "phone", label: t.methods.phone, icon: <MessageSquareText className="size-4" /> },
+              { value: "email", label: t.methods.email, icon: <Mail className="size-4" /> },
+            ]}
+          />
+        )}
 
         {method === "phone" ? (
           <FormField label={t.phoneLabel} hint={t.phoneHint} error={error} required>

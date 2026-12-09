@@ -1086,7 +1086,7 @@ export const messages = {
   auth: {
     // Neutral title: the same screen signs people in and creates accounts.
     loginTitle: "Mon compte",
-    loginLead: "Crée ton compte ou connecte-toi avec ton téléphone ou ton e-mail. Aucun mot de passe à retenir.",
+    loginLead: "Crée ton compte ou connecte-toi avec ton adresse e-mail. Aucun mot de passe à retenir.",
     modeLabel: "Que veux-tu faire ?",
     modes: { signup: "M’inscrire", login: "Me connecter" },
     methodLabel: "Recevoir mon code",
@@ -1109,6 +1109,7 @@ export const messages = {
     phoneHint: "8 chiffres. Nous t’envoyons un code par SMS.",
     phonePrefix: "+241",
     phoneInvalid: "Entre un numéro à 8 chiffres.",
+    phoneOff: "La connexion par SMS n’est pas disponible pour le moment. Utilise ton adresse e-mail.",
     countryNotAllowed: "Ce numéro n’est pas pris en charge pour l’instant.",
     sendCode: "Recevoir mon code",
     terms: "En continuant, tu acceptes les conditions d’utilisation et la politique de confidentialité.",

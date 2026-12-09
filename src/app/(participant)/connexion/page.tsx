@@ -4,6 +4,7 @@ import { AuthShell } from "@/components/app/auth-shell";
 import { LoginForm } from "@/features/auth/login-form";
 import { PurgeTicketsOnMount } from "@/features/tickets/purge-on-mount";
 import { getAuthContext } from "@/server/auth/guards";
+import { phoneLoginEnabled } from "@/server/auth/phone-login";
 import { safeNextPath } from "@/server/auth/staff-paths";
 import { messages } from "@/messages/fr";
 
@@ -33,7 +34,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/connexion"
       }
     >
       <PurgeTicketsOnMount />
-      <LoginForm next={next} initialMode={initialMode} />
+      <LoginForm next={next} initialMode={initialMode} phoneLogin={phoneLoginEnabled()} />
     </AuthShell>
   );
 }
