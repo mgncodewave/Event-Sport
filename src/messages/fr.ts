@@ -47,7 +47,7 @@ export const messages = {
       label: "Les chiffres de la plateforme",
       open: "Événements ouverts",
       sports: "Sports proposés",
-      participants: "Inscrits",
+      participants: "Inscrits au total",
     },
     stepsLabel: "Comment ça marche",
     stepsTitle: "Trois étapes, depuis ton téléphone",
@@ -1265,7 +1265,7 @@ export const messages = {
       orgTitle: "Vos événements",
       pulse: {
         label: "Chiffres clés du prochain événement",
-        registered: "Inscrits",
+        registered: "Inscrits à cet événement",
         places: "Places restantes",
         placesOf: (total: number) => `sur ${total} places`,
         collected: "Encaissé",
