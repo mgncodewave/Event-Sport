@@ -15,6 +15,7 @@ export default async function PhoneChangePage() {
   await connection(); // read the environment per request, never at build time (D-059)
   if (!phoneLoginEnabled()) redirect("/profil"); // no SMS on the hosted platform (D-112)
   if (!(await getAuthContext())) redirect("/connexion?suite=/profil/telephone");
+  if (!phoneLoginEnabled()) redirect("/profil"); // no SMS on the hosted platform (D-112)
   return (
     <PageShell title={messages.phoneChange.title} lead={messages.phoneChange.lead} width="narrow">
       <Card className="max-w-form">
