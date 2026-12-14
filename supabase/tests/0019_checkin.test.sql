@@ -5,6 +5,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(73);
 
+-- Test accounts are staff accounts with a verified e-mail (E3): confirm every address inserted below, in this transaction only.
+create function pg_temp.zz_confirm() returns trigger language plpgsql as $$ begin new.email_confirmed_at := coalesce(new.email_confirmed_at, now()); return new; end $$;
+create trigger zz_confirm before insert on auth.users for each row execute function pg_temp.zz_confirm();
+
 delete from public.events where organization_id = '00000000-0000-4000-8000-000000000241';
 
 insert into auth.users (id, phone) values
