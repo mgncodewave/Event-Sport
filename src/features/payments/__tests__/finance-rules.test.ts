@@ -5,6 +5,7 @@ import {
   needsDoubleValidation,
   parseFinanceView,
   refundActions,
+  SHARED_VIEWS,
   totalsOf,
   validSettings,
   verifyReason,
@@ -37,6 +38,11 @@ describe("parseFinanceView", () => {
     expect(parseFinanceView("nimporte", all)).toBe("paiements");
     expect(parseFinanceView("paiements", ["caisses", "reglages"])).toBe("caisses");
     expect(parseFinanceView(undefined, ["caisses", "reglages"])).toBe("caisses");
+  });
+  it("opens the online payments view for a manager, first by default", () => {
+    expect(parseFinanceView("en-ligne", SHARED_VIEWS)).toBe("en-ligne");
+    expect(parseFinanceView(undefined, SHARED_VIEWS)).toBe("en-ligne");
+    expect(parseFinanceView("en-ligne", ["paiements", "caisses"])).toBe("paiements");
   });
   it("reads the first value when the parameter is repeated", () => {
     expect(parseFinanceView(["reglages", "caisses"], all)).toBe("reglages");

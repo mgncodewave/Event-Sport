@@ -873,6 +873,7 @@ export const messages = {
       navLabel: "Vues des paiements",
       views: {
         paiements: "Paiements",
+        "en-ligne": "Paiements en ligne",
         "a-verifier": "À vérifier",
         remboursements: "Remboursements",
         caisses: "Caisses",
@@ -885,6 +886,12 @@ export const messages = {
         cash: "dont espèces",
         toVerify: "À vérifier",
         refunds: "Remboursements en cours",
+      },
+      online: {
+        title: "Paiements en ligne",
+        lead: "Les paiements Mobile Money de l’événement, en lecture seule. Les remboursements et les écarts restent à Finance.",
+        caption: "Paiements Mobile Money de l’événement",
+        empty: "Aucun paiement en ligne pour l’instant.",
       },
       payments: {
         caption: "Paiements de l’événement",
@@ -1798,6 +1805,12 @@ export const messages = {
       navLabel: "Vérification des documents",
       empty: "Aucun dossier en attente.",
       emptyHint: "Les nouveaux dépôts apparaissent ici dès qu’un parent envoie un document.",
+      waitingForVerifier: (count: number) =>
+        count === 1
+          ? "1 dossier attend un vérificateur de documents."
+          : `${count} dossiers attendent un vérificateur de documents.`,
+      waitingForVerifierHint:
+        "Vous ne voyez ici que les dossiers refusés trois fois. Pour décider les autres, ajoutez le rôle « vérificateur de documents » à un membre de l’équipe (Équipe de l’événement).",
       queueCaption: "Dossiers en attente de vérification",
       columns: {
         person: "Participant",

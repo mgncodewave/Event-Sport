@@ -47,9 +47,11 @@ import {
   loadCashSessions,
   loadFinanceMoney,
   loadLimits,
+  loadOnlinePayments,
   type FinancePayment,
   type FinanceRefund,
   type FinanceSession,
+  type OnlinePayment,
 } from "@/server/payments/finance-queries";
 import { messages } from "@/messages/fr";
 
@@ -91,7 +93,9 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
   let payments: FinancePayment[] = [];
   let refunds: FinanceRefund[] = [];
   let sessions: FinanceSession[] = [];
+  let online: OnlinePayment[] = [];
   try {
+    if (view === "en-ligne") online = await loadOnlinePayments(context.supabase, id);
     if (canMoney) ({ payments, refunds } = await loadFinanceMoney(context.supabase, id));
     if (view === "caisses") sessions = await loadCashSessions(context.supabase, id);
   } catch {
@@ -331,6 +335,53 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
     },
   ];
 
+  const onlineColumns: Column<OnlinePayment>[] = [
+    {
+      key: "date",
+      header: t.payments.columns.date,
+      cell: (p) => <span className="whitespace-nowrap">{formatDayTime(new Date(p.createdAt))}</span>,
+    },
+    {
+      key: "reference",
+      header: t.payments.columns.reference,
+      cell: (p) => <span className="font-mono text-sm break-all">{p.reference}</span>,
+    },
+    {
+      key: "operator",
+      header: t.payments.columns.mode,
+      cell: (p) => (p.operator === "airtel" || p.operator === "moov" ? t.payments.operator[p.operator] : t.payments.none),
+    },
+    { key: "payer", header: t.payments.columns.payer, cell: (p) => p.payerMasked ?? t.payments.none },
+    {
+      key: "amount",
+      header: t.payments.columns.amount,
+      numeric: true,
+      cell: (p) => <span className="font-bold">{formatFcfa(p.amountFcfa)}</span>,
+    },
+    {
+      key: "status",
+      header: t.payments.columns.status,
+      cell: (p) => {
+        const style = STATUS_STYLE[p.status];
+        return (
+          <Badge tone={style.tone} icon={style.icon}>
+            {t.payments.status[p.status]}
+          </Badge>
+        );
+      },
+    },
+    {
+      key: "receipt",
+      header: t.payments.columns.receipt,
+      cell: (p) =>
+        p.receiptNumber === null ? (
+          t.payments.none
+        ) : (
+          <span className="font-bold tabular-nums">{String(p.receiptNumber).padStart(5, "0")}</span>
+        ),
+    },
+  ];
+
   const sessionColumns: Column<FinanceSession>[] = [
     {
       key: "agent",
@@ -474,6 +525,20 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
                   <p className="text-sm text-muted">{t.payments.showMore(PAYMENTS_SHOWN)}</p>
                 )}
               </>
+            )}
+          </section>
+        )}
+
+        {view === "en-ligne" && (
+          <section aria-labelledby="view-title" className="flex flex-col gap-3">
+            <h2 id="view-title" className="h-sub">
+              {t.online.title}
+            </h2>
+            <p className="max-w-prose text-muted">{t.online.lead}</p>
+            {online.length === 0 ? (
+              <EmptyState title={t.online.empty} />
+            ) : (
+              <DataTable caption={t.online.caption} columns={onlineColumns} rows={online} rowKey={(p) => p.id} />
             )}
           </section>
         )}

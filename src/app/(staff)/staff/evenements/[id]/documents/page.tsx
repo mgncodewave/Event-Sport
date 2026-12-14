@@ -16,6 +16,7 @@ import {
 } from "@/features/documents/review-rules";
 import type { QueueRow } from "@/features/documents/review-types";
 import { loadReviewQueue } from "@/server/documents/review-queries";
+import { loadEventPulse } from "@/server/dashboard/queries";
 import { loadEvent } from "@/server/events/queries";
 import { guardStaffPage } from "@/server/events/page-guard";
 import { messages } from "@/messages/fr";
@@ -50,6 +51,15 @@ export default async function DocumentQueuePage({
     all.filter((row) => row.refusals < 3),
     filter,
   );
+
+  // A manager without the verifier role sees only the escalated files: say when others wait for a verifier.
+  const isVerifier = context.roles.some(
+    (grant) => grant.role === "document_verifier" && (grant.eventId === null || grant.eventId === id),
+  );
+  const waitingForVerifier =
+    !isVerifier && rows.length === 0 && filter === "all"
+      ? ((await loadEventPulse(context.supabase, id, false, now)).pulse?.documentsReview ?? 0) - escalated.length
+      : 0;
 
   const link = (row: QueueRow) => (
     <Button asChild size="sm" variant="secondary">
@@ -134,7 +144,14 @@ export default async function DocumentQueuePage({
         </nav>
 
         {rows.length === 0 ? (
-          <EmptyState title={t.empty} description={t.emptyHint} />
+          waitingForVerifier > 0 ? (
+            <EmptyState
+              title={t.waitingForVerifier(waitingForVerifier)}
+              description={t.waitingForVerifierHint}
+            />
+          ) : (
+            <EmptyState title={t.empty} description={t.emptyHint} />
+          )
         ) : (
           <DataTable caption={t.queueCaption} columns={columns} rows={rows} rowKey={(row) => row.registrationId} />
         )}

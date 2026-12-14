@@ -4,15 +4,17 @@
  */
 
 export const FINANCE_VIEWS = ["paiements", "a-verifier", "remboursements", "caisses", "reglages"] as const;
-export type FinanceView = (typeof FINANCE_VIEWS)[number];
+/** Every view; "en-ligne" is the Mobile Money list the event's manager gets in place of the full money views. */
+const ALL_VIEWS = [...FINANCE_VIEWS, "en-ligne"] as const;
+export type FinanceView = (typeof ALL_VIEWS)[number];
 
-/** The views the event's manager can open too: row security gives them no payment, only the cash and the limits. */
-export const SHARED_VIEWS: readonly FinanceView[] = ["caisses", "reglages"];
+/** The views the event's manager can open: no refund or settlement, the Mobile Money list (read-only), the cash and the limits. */
+export const SHARED_VIEWS: readonly FinanceView[] = ["en-ligne", "caisses", "reglages"];
 
 /** The view named by `?vue=`, or the first allowed one; an unknown or forbidden value is never an error page. */
 export function parseFinanceView(value: string | string[] | undefined, allowed: readonly FinanceView[]): FinanceView {
   const raw = Array.isArray(value) ? value[0] : value;
-  const found = FINANCE_VIEWS.find((view) => view === raw);
+  const found = ALL_VIEWS.find((view) => view === raw);
   if (found && allowed.includes(found)) return found;
   return allowed[0] ?? "caisses";
 }

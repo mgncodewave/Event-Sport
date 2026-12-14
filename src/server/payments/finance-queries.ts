@@ -66,6 +66,33 @@ export interface FinanceLimits {
   cashGapAlertFcfa: number;
 }
 
+export interface OnlinePayment {
+  id: string;
+  createdAt: string;
+  reference: string;
+  operator: string | null;
+  amountFcfa: number;
+  status: FinancePayment["status"];
+  payerMasked: string | null;
+  receiptNumber: number | null;
+}
+
+/** Mobile Money payments of one event for its manager (definer function: the payer is already masked). */
+export async function loadOnlinePayments(supabase: Client, eventId: string): Promise<OnlinePayment[]> {
+  const { data, error } = await supabase.rpc("event_online_payments", { p_event_id: eventId });
+  if (error) throw new Error(`online_payments_failed:${error.code}`);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    createdAt: row.created_at,
+    reference: row.unique_reference,
+    operator: row.operator,
+    amountFcfa: row.amount_fcfa,
+    status: row.status,
+    payerMasked: row.payer_masked,
+    receiptNumber: row.receipt_number,
+  }));
+}
+
 /** Payments and refunds of one event, through the caller's rights (Finance only: the event's manager gets nothing here). */
 export async function loadFinanceMoney(supabase: Client, eventId: string) {
   const [payments, receipts, refunds] = await Promise.all([

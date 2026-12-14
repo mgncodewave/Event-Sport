@@ -928,6 +928,19 @@ export interface Database {
         Args: { p_event_id: string };
         Returns: { status: Database["public"]["Enums"]["registration_status"]; created_at: Timestamp }[];
       };
+      event_online_payments: {
+        Args: { p_event_id: string };
+        Returns: {
+          id: string;
+          created_at: Timestamp;
+          unique_reference: string;
+          operator: string | null;
+          amount_fcfa: number;
+          status: Database["public"]["Enums"]["payment_status"];
+          payer_masked: string | null;
+          receipt_number: number | null;
+        }[];
+      };
       participants_statistics: {
         Args: { p_event_id: string };
         Returns: {
