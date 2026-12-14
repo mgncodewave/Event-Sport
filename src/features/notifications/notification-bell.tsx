@@ -59,8 +59,15 @@ export function NotificationBell({ profileId, initialUnread }: { profileId: stri
       stopPolling();
       timer = window.setInterval(() => void refreshCount(), POLL_MS);
     };
-    const listen = () => {
+    let active = true;
+    const listen = async () => {
       if (document.hidden || channel) return;
+      poll(); // until the channel confirms, the count is polled
+      // The channel must carry the account's token, or Realtime sees an anonymous visitor and refuses the filter.
+      const { data } = await supabase.auth.getSession();
+      if (!active || document.hidden || channel) return;
+      await supabase.realtime.setAuth(data.session?.access_token ?? null);
+      if (!active || document.hidden || channel) return;
       const current = supabase
         .channel(`notifications:${profileId}`)
         .on(
@@ -91,11 +98,12 @@ export function NotificationBell({ profileId, initialUnread }: { profileId: stri
     const onVisibility = () => {
       if (document.hidden) return quiet();
       void refreshCount();
-      listen();
+      void listen();
     };
-    listen();
+    void listen();
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      active = false;
       document.removeEventListener("visibilitychange", onVisibility);
       quiet();
     };
