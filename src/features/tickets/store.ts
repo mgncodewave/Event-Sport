@@ -1,3 +1,5 @@
+import { QUEUE_KEY } from "@/features/payments/manual-queue";
+import { RECEIPTS_KEY } from "@/features/payments/receipt-store";
 import type { TicketView } from "./types";
 
 /**
@@ -67,6 +69,13 @@ export async function purgeLocalTickets(): Promise<void> {
     await run("readwrite", (s) => s.clear());
   } catch {
     // Nothing stored.
+  }
+  try {
+    // E2: the receipts and the offline declarations kept on this phone go with the tickets.
+    localStorage.removeItem(RECEIPTS_KEY);
+    localStorage.removeItem(QUEUE_KEY);
+  } catch {
+    // No storage.
   }
   try {
     await caches.delete(SHELL_CACHE);

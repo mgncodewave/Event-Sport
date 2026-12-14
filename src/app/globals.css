@@ -909,6 +909,30 @@
   }
 }
 
+/* Receipt (E2): A4, black and white, nothing of the page around it (navigation, buttons). */
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+  .receipt-sheet,
+  .receipt-sheet * {
+    visibility: visible;
+    color: #000 !important;
+    background: #fff !important;
+    border-color: #000 !important;
+  }
+  .receipt-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    max-width: none;
+    border: 0;
+    box-shadow: none;
+    filter: grayscale(1);
+  }
+}
+
 /*
  * Night theme of the back-office (D-107, brand board and dashboard models): the same components, re-tinted by
  * swapping the tokens. Text tokens become light, surfaces become deep green glass, links and accents become lime.
