@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/layout";
 import { formatDayTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
 import { messages } from "@/messages/fr";
+import { ManualPaymentPanel } from "@/features/payments/manual-panel";
+import type { ManualPaymentView, PaymentMethodView } from "@/features/payments/manual";
 import { PaymentPanel } from "@/features/payments/payment-panel";
 import type { PaymentView } from "@/features/payments/types";
 import { abandonRegistration } from "./actions";
@@ -27,6 +29,11 @@ export interface FileViewData {
   sandbox: boolean;
   /** The number of the receipt once the file is paid: the way back to it stays on the page. */
   receiptNumber: number | null;
+  /**
+   * Manual transfer (E2, D-124): when the organizer published a number, the participant pays by transfer and declares
+   * it; otherwise the aggregator flow of P07 stays (mock until a contract is signed).
+   */
+  manual?: { methods: PaymentMethodView[]; payment: ManualPaymentView | null; receivedFcfa: number };
 }
 
 /** What is said about the person, the category and the amount (the amount is the database's, never the browser's). */
@@ -125,12 +132,22 @@ export function FileBody({ data }: { data: FileViewData }) {
           {t.hold.amountDue} : {formatFcfa(file.amountFcfa)}
         </p>
         <div className="border-t border-line pt-4">
-          <PaymentPanel
-            registrationId={file.id}
-            amountFcfa={file.amountFcfa}
-            initial={data.payment}
-            sandbox={data.sandbox}
-          />
+          {data.manual && data.manual.methods.length > 0 ? (
+            <ManualPaymentPanel
+              registrationId={file.id}
+              amountFcfa={file.amountFcfa}
+              methods={data.manual.methods}
+              payment={data.manual.payment}
+              receivedFcfa={data.manual.receivedFcfa}
+            />
+          ) : (
+            <PaymentPanel
+              registrationId={file.id}
+              amountFcfa={file.amountFcfa}
+              initial={data.payment}
+              sandbox={data.sandbox}
+            />
+          )}
         </div>
       </Card>
     );

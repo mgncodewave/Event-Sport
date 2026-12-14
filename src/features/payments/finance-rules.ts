@@ -1,3 +1,6 @@
+import type { Database } from "@/lib/supabase/database.types";
+import type { PaymentState } from "./types";
+
 /**
  * Pure rules of the cash desk and of the Finance screens: what to show, in which order, with which words. Everything
  * that decides (amounts, states, who may) lives in the database; this only chooses what is put in front of people.
@@ -28,9 +31,11 @@ export function deskCode(registrationId: string): string {
 /** Defaults of the organization's limits, as applied by the database when nothing was set. */
 export const DEFAULT_LIMITS = { doubleValidationFcfa: 25_000, dailyCapFcfa: 200_000, cashGapAlertFcfa: 1_000 } as const;
 
+type PaymentMode = Database["public"]["Enums"]["payment_mode"];
+
 export interface PaymentLike {
-  mode: "mobile_money" | "cash" | "free";
-  status: "pending" | "confirmed" | "failed" | "expired" | "mismatch";
+  mode: PaymentMode;
+  status: PaymentState;
   expires_at: string | null;
   amount_fcfa: number;
   received_amount_fcfa: number | null;
@@ -94,7 +99,7 @@ export function totalsOf(payments: readonly (PaymentLike & { applied?: boolean }
     if (payment.status !== "confirmed" || payment.mode === "free") continue;
     const amount = payment.received_amount_fcfa ?? payment.amount_fcfa;
     confirmed += amount;
-    if (payment.mode === "mobile_money") mobile += amount;
+    if (payment.mode === "mobile_money" || payment.mode === "manual") mobile += amount;
     else cash += amount;
   }
   return { confirmed, mobile, cash };

@@ -1,5 +1,6 @@
 import "server-only";
 import { DEFAULT_LIMITS } from "@/features/payments/finance-rules";
+import type { Database } from "@/lib/supabase/database.types";
 import type { AuthContext } from "@/server/auth/guards";
 import { loadTeam } from "@/server/events/queries";
 
@@ -11,11 +12,11 @@ export const PAYMENTS_SHOWN = 300;
 export interface FinancePayment {
   id: string;
   registrationId: string;
-  mode: "mobile_money" | "cash" | "free";
+  mode: Database["public"]["Enums"]["payment_mode"];
   operator: "airtel" | "moov" | null;
   amountFcfa: number;
   receivedFcfa: number | null;
-  status: "pending" | "confirmed" | "failed" | "expired" | "mismatch";
+  status: Database["public"]["Enums"]["payment_status"];
   late: boolean;
   applied: boolean;
   expiresAt: string | null;

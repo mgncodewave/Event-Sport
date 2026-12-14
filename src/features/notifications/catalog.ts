@@ -31,6 +31,7 @@ const uuid = (value: unknown): string | null =>
 export function notificationHref(kind: string, payload: Record<string, unknown>): string {
   const registration = uuid(payload.registration_id);
   const event = uuid(payload.event_id);
+  if (kind === "organizer.payment_declared" && event) return `/staff/paiements/a-verifier?evenement=${event}`;
   if (kind.startsWith("organizer.") && event) {
     const documents = kind === "organizer.documents_pending" || kind === "organizer.registration_stale";
     return `/staff/evenements/${event}${documents ? "/documents" : ""}`;

@@ -11,7 +11,7 @@ import { requireRecentAuthentication, requireRole } from "@/server/auth/guards";
 const PAGE = 1000;
 const MAX_ROWS = 50_000;
 
-const MODES = { mobile_money: "Mobile Money", cash: "Espèces", free: "Gratuit" } as const;
+const MODES = { mobile_money: "Mobile Money", cash: "Espèces", free: "Gratuit", manual: "Transfert vérifié" } as const;
 const OPERATORS = { airtel: "Airtel Money", moov: "Moov Money" } as const;
 const STATUSES = {
   pending: "En attente",
@@ -19,6 +19,10 @@ const STATUSES = {
   failed: "Échoué",
   expired: "Échu",
   mismatch: "Écart de montant",
+  awaiting_payment: "Transfert attendu",
+  declared: "Déclaré, à vérifier",
+  needs_info: "Complément demandé",
+  rejected: "Refusé",
 } as const;
 
 /**

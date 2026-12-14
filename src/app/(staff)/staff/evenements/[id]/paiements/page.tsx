@@ -39,10 +39,13 @@ import {
   verifyReason,
   type FinanceView,
 } from "@/features/payments/finance-rules";
+import { PaymentMethodForm } from "@/features/payments/manual-forms";
+import { OPERATORS } from "@/features/payments/manual";
 import { formatDayTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
 import { canManageEvent, guardStaffPage } from "@/server/events/page-guard";
 import { loadEventName } from "@/server/payments/event-name";
+import { loadAllPaymentMethods } from "@/server/payments/manual";
 import {
   PAYMENTS_SHOWN,
   loadCashSessions,
@@ -64,6 +67,10 @@ const STATUS_STYLE: Record<FinancePayment["status"], { tone: Tone; icon: typeof 
   failed: { tone: "danger", icon: XCircle },
   expired: { tone: "neutral", icon: TimerOff },
   mismatch: { tone: "warning", icon: AlertTriangle },
+  awaiting_payment: { tone: "neutral", icon: Clock },
+  declared: { tone: "info", icon: Clock },
+  needs_info: { tone: "warning", icon: AlertTriangle },
+  rejected: { tone: "danger", icon: XCircle },
 };
 
 const REFUND_TONE: Record<FinanceRefund["status"], Tone> = {
@@ -101,6 +108,8 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
     notFound();
   }
   const limits = await loadLimits(context.supabase, event.organizationId).catch(() => null);
+  const canSetMethods = canMoney || canEditSettings;
+  const methods = view === "reglages" && canSetMethods ? await loadAllPaymentMethods(context.supabase, id) : [];
 
   const totals = totalsOf(
     payments.map((p) => ({
@@ -491,6 +500,9 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
               {t.verify.title}
             </h2>
             <p className="max-w-prose text-muted">{t.verify.lead}</p>
+            <Button asChild variant="secondary" size="sm" className="self-start">
+              <Link href={`/staff/paiements/a-verifier?evenement=${id}`}>{messages.payments.manualStaff.title}</Link>
+            </Button>
             {toVerify.length === 0 ? (
               <EmptyState title={t.verify.empty} />
             ) : (
@@ -545,6 +557,37 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
                 canEdit={canEditSettings}
               />
             )}
+          </Card>
+        )}
+        {view === "reglages" && canSetMethods && (
+          <Card className="flex flex-col gap-4">
+            <div>
+              <h2 className="h-sub">{messages.payments.manualStaff.methods.title}</h2>
+              <p className="mt-1 max-w-prose text-muted">{messages.payments.manualStaff.methods.lead}</p>
+              <p className="mt-1 max-w-prose text-sm text-muted">{messages.payments.manualStaff.methods.provisional}</p>
+            </div>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {OPERATORS.map((operator) => {
+                const saved = methods.find((method) => method.operator === operator);
+                return (
+                  <PaymentMethodForm
+                    key={operator}
+                    eventId={id}
+                    operator={operator}
+                    initial={
+                      saved
+                        ? {
+                            phone: saved.phone_e164,
+                            beneficiary: saved.beneficiary_name,
+                            instructions: saved.instructions ?? "",
+                            active: saved.active,
+                          }
+                        : null
+                    }
+                  />
+                );
+              })}
+            </div>
           </Card>
         )}
       </div>

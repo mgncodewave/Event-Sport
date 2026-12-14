@@ -38,6 +38,9 @@ export default async function FinanceEventsPage() {
 
   return (
     <StaffShell title={t.eventsTitle} lead={t.eventsLead} back={{ href: "/staff", label: messages.staff.homeTitle }}>
+      <Button asChild variant="secondary" className="mb-4 self-start">
+        <Link href="/staff/paiements/a-verifier">{messages.payments.manualStaff.title}</Link>
+      </Button>
       {events.length === 0 ? (
         <EmptyState title={t.eventsEmpty} />
       ) : (
