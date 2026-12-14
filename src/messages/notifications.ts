@@ -23,8 +23,48 @@ export type NotificationKind =
   | "reminder.j3"
   | "reminder.j1"
   | "event.changed"
-  | "event.cancelled";
+  | "event.cancelled"
+  | EmailKind;
 
+/** Lot E1: messages sent in the account and by e-mail only (no SMS). Organizer, admin and security texts use "vous". */
+export type EmailKind =
+  | "registration.rejected"
+  | "documents.validated"
+  | "payment.instructions"
+  | "payment.declared"
+  | "payment.rejected"
+  | "organizer.registration_new"
+  | "organizer.documents_pending"
+  | "organizer.payment_declared"
+  | "organizer.registration_stale"
+  | "organizer.capacity"
+  | "organizer.event_published"
+  | "admin.organizer_pending"
+  | "security.login"
+  | "security.password_changed"
+  | "security.mfa_enabled"
+  | "security.mfa_disabled";
+
+export const emailKinds: readonly EmailKind[] = [
+  "registration.rejected",
+  "documents.validated",
+  "payment.instructions",
+  "payment.declared",
+  "payment.rejected",
+  "organizer.registration_new",
+  "organizer.documents_pending",
+  "organizer.payment_declared",
+  "organizer.registration_stale",
+  "organizer.capacity",
+  "organizer.event_published",
+  "admin.organizer_pending",
+  "security.login",
+  "security.password_changed",
+  "security.mfa_enabled",
+  "security.mfa_disabled",
+];
+
+/** Kinds that also leave by SMS (P10): their texts fit one segment. */
 export const notificationKinds: readonly NotificationKind[] = [
   "seat.reserved",
   "registration.received",
@@ -55,6 +95,11 @@ export interface NotificationVars {
   reason: string | null;
   docType: string | null;
   missing: "payment" | "documents" | null;
+  /** Grouped organizer e-mail: how many facts it covers. */
+  count?: number;
+  /** Capacity message: the category label and the threshold reached. */
+  category?: string | null;
+  percent?: number | null;
 }
 
 export interface RenderInput {
@@ -65,6 +110,9 @@ export interface RenderInput {
   baseUrl: string;
   /** The time the message is written: "demain" or "aujourd'hui" in a J-1 reminder. */
   now: Date;
+  /** Screen the e-mail links to (lot E1): the file, or the event in the back-office. */
+  registrationId?: string | null;
+  eventId?: string | null;
 }
 
 export interface RenderedNotification {
@@ -305,6 +353,144 @@ function body({ kind, audience: a, vars, now }: RenderInput, short: boolean): Bo
         link: true,
         lines: [`${e} est annulé.`, tuVous(a, "Tu es remboursé en totalité :", "Vous êtes remboursé en totalité :")],
       };
+    case "registration.rejected":
+      return {
+        title: "Inscription refusée",
+        link: true,
+        lines: [
+          tuVous(a, `${e} : ton inscription n'est pas retenue.`, `${e} : l'inscription de ${p} n'est pas retenue.`),
+          `Motif : ${vars.reason?.trim() || tuVous(a, "voir ton dossier", "voir le dossier")}.`,
+        ],
+      };
+    case "documents.validated":
+      return {
+        title: "Document validé",
+        link: true,
+        lines: [`${e} : ${documentLabels[vars.docType ?? ""] ?? "document"} validé.`],
+      };
+    case "payment.instructions":
+      return {
+        title: "Instructions de paiement",
+        link: true,
+        lines: [
+          tuVous(
+            a,
+            `${e} : les instructions pour payer ${formatFcfa(vars.amount)} sont dans ton espace.`,
+            `${e} : les instructions pour payer ${formatFcfa(vars.amount)} pour ${p} sont dans votre espace.`,
+          ),
+        ],
+      };
+    case "payment.declared":
+      return {
+        title: "Paiement déclaré",
+        link: true,
+        lines: [
+          tuVous(
+            a,
+            `${e} : ta déclaration de paiement est bien reçue.`,
+            `${e} : la déclaration de paiement pour ${p} est bien reçue.`,
+          ),
+          "Ce n'est pas encore une confirmation : l'organisateur vérifie qu'il a reçu l'argent.",
+        ],
+      };
+    case "payment.rejected":
+      return {
+        title: "Paiement non confirmé",
+        link: true,
+        lines: [
+          tuVous(a, `${e} : ton paiement n'est pas confirmé.`, `${e} : le paiement pour ${p} n'est pas confirmé.`),
+          `Motif : ${vars.reason?.trim() || tuVous(a, "voir ton dossier", "voir le dossier")}.`,
+        ],
+      };
+    case "organizer.registration_new": {
+      const n = vars.count ?? 1;
+      return {
+        title: "Nouvelles inscriptions",
+        link: true,
+        lines: [n > 1 ? `${e} : ${n} nouvelles inscriptions.` : `${e} : une nouvelle inscription.`],
+      };
+    }
+    case "organizer.documents_pending": {
+      const n = vars.count ?? 1;
+      return {
+        title: "Documents à vérifier",
+        link: true,
+        lines: [
+          n > 1 ? `${e} : ${n} dossiers attendent votre vérification.` : `${e} : un dossier attend votre vérification.`,
+        ],
+      };
+    }
+    case "organizer.payment_declared":
+      return {
+        title: "Paiement à vérifier",
+        link: true,
+        lines: [
+          `${e} : un participant déclare avoir payé ${formatFcfa(vars.amount)}.`,
+          "Vérifiez la réception sur votre téléphone avant de confirmer.",
+        ],
+      };
+    case "organizer.registration_stale": {
+      const n = vars.count ?? 1;
+      return {
+        title: "Dossiers en attente",
+        link: true,
+        lines: [
+          n > 1
+            ? `${e} : ${n} dossiers attendent depuis plus de 48 heures.`
+            : `${e} : un dossier attend depuis plus de 48 heures.`,
+        ],
+      };
+    }
+    case "organizer.capacity":
+      return {
+        title: (vars.percent ?? 0) >= 100 ? "Catégorie complète" : "Catégorie presque complète",
+        link: true,
+        lines: [`${e} : la catégorie ${fit(vars.category ?? "", 40)} est remplie à ${vars.percent ?? 0} %.`],
+      };
+    case "organizer.event_published":
+      return { title: "Événement publié", link: true, lines: [`${e} est publié. Les inscriptions sont ouvertes.`] };
+    case "admin.organizer_pending":
+      return {
+        title: "Organisateur à valider",
+        link: true,
+        lines: ["Un nouvel organisateur attend votre validation."],
+      };
+    case "security.login":
+      return {
+        title: "Nouvelle connexion",
+        link: false,
+        lines: [
+          "Une connexion à votre compte vient d'avoir lieu.",
+          "Si ce n'est pas vous, contactez-nous tout de suite.",
+        ],
+      };
+    case "security.password_changed":
+      return {
+        title: "Mot de passe modifié",
+        link: false,
+        lines: [
+          "Le mot de passe de votre compte vient d'être modifié.",
+          "Si ce n'est pas vous, contactez-nous tout de suite.",
+        ],
+      };
+    case "security.mfa_enabled":
+      return {
+        title: "Double vérification activée",
+        link: false,
+        lines: [
+          "La double vérification de votre compte est activée.",
+          "Si ce n'est pas vous, contactez-nous tout de suite.",
+        ],
+      };
+    case "security.mfa_disabled":
+      return {
+        title: "Double vérification désactivée",
+        link: false,
+        lines: [
+          "La double vérification de votre compte est désactivée.",
+          "Si ce n'est pas vous, contactez-nous tout de suite.",
+        ],
+      };
   }
 }
 
@@ -312,6 +498,17 @@ const escapeHtml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The whole message in both channels. Pure: the same input always gives the same text. */
+/** Screen the e-mail opens: the file for a participant, the event (or its documents) in the back-office. */
+function deepLink({ kind, registrationId, eventId }: RenderInput, base: string): string {
+  if (kind.startsWith("admin.")) return `${base}/staff/administration`;
+  if (kind.startsWith("organizer.") && eventId) {
+    const documents = kind === "organizer.documents_pending" || kind === "organizer.registration_stale";
+    return `${base}/staff/evenements/${eventId}${documents ? "/documents" : ""}`;
+  }
+  if (registrationId) return `${base}/inscriptions/${registrationId}`;
+  return `${base}/inscriptions`;
+}
+
 export function renderNotification(input: RenderInput): RenderedNotification {
   const content = body(input, true);
   const full = body(input, false);
@@ -321,12 +518,12 @@ export function renderNotification(input: RenderInput): RenderedNotification {
 
   const sms = toGsm7([`${content.title}.`, ...content.lines, ...(content.link ? [link] : []), signature].join(" "));
 
-  const subject = `${content.title} : ${input.vars.event}`;
+  const subject = input.vars.event ? `${content.title} : ${input.vars.event}` : content.title;
   const recognise = `${base}${notificationSender.recognisePath}`;
   const contact = notificationSender.contact;
   const paragraphs = [
     ...full.lines,
-    ...(content.link ? [`Mon espace : ${link}`] : []),
+    ...(content.link ? [`Mon espace : ${deepLink(input, base)}`] : []),
     `Une question ? ${contact.phoneDisplay} ou ${contact.email}.`,
     `Nous ne vous demanderons jamais votre code PIN Mobile Money ni le code de connexion reçu par SMS. Comment reconnaître nos messages : ${recognise}`,
     signature,

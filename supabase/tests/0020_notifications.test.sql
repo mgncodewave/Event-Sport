@@ -138,7 +138,7 @@ select is(pg_temp.ob('reminder.j1', 1, 'sms'), 1::bigint, 'the reminder is the J
 select is(public.notifications_queue_reminders(timestamptz '2027-03-12 09:30+01'), 0, 'run again: nothing more (replay key)');
 select is(public.notifications_queue_reminders(timestamptz '2027-03-12 23:00+01'), 0, 'after 20:00 nothing leaves');
 select is(public.notifications_queue_reminders(timestamptz '2027-03-11 09:00+01'), 3, 'D-2: unfinished files (3 waiting on payment: 2 adults of the account and the guardian case) get the J-3 reminder');
-select is((select vars ->> 'missing' from public.notification_outbox where kind = 'reminder.j3' and registration_id = pg_temp.rid(4)), 'payment', 'it says what is missing');
+select is((select vars ->> 'missing' from public.notification_outbox where kind = 'reminder.j3' and registration_id = pg_temp.rid(4) and channel = 'sms'), 'payment', 'it says what is missing');
 select is(public.notifications_queue_reminders(timestamptz '2027-03-07 09:00+01'), 3, 'D-6: unfinished files get the J-7 reminder, a slot of its own');
 
 -- ---------------------------------------------------------------- D: promotions (RG-15, RG-16)
@@ -174,7 +174,7 @@ select is((select vars from public.notification_outbox where kind = 'seat.reserv
   'and its variables are erased');
 select is(public.notifications_mark((select id from claimed where kind = 'seat.reserved' and channel = 'sms' and registration_id = pg_temp.rid(1)), 'sent'), 'ignored', 'closing twice changes nothing');
 
-create temp table victim as select id from claimed where kind = 'registration.received' and registration_id = pg_temp.rid(1);
+create temp table victim as select id from claimed where kind = 'registration.received' and registration_id = pg_temp.rid(1) and channel = 'sms';
 select is(public.notifications_mark((select id from victim), 'retry', 'provider_down'), 'retry', 'a failed send is retried');
 select ok((select next_attempt_at > now() + interval '90 seconds' from public.notification_outbox where id = (select id from victim)), 'after a growing wait');
 select is((select count(*) from public.notifications_claim(500) where id = (select id from victim)), 0::bigint, 'and not before');
