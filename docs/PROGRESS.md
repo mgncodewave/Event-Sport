@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 8 décembre 2026 (P09 codée).
-Phase en cours : **P09 codée sur la branche `p09-door` (ARRÊT P09 : test sur vrais téléphones Android par Richard)**. P08 est fusionnée. Prochaine phase : P10 Notifications.
+Dernière mise à jour : 14 décembre 2026 (lot E1, phase E0).
+Phase en cours : **lot d'évolutions E1, phase E0 terminée (ARRÊT : attente du « go » de Richard pour E1 Notifications)**. Phases du lot : E0 audit, E1 notifications, E2 paiement manuel, E3 vérification e-mail, E4 design, E5 performance, E6 retest.
 
 ## Tableau des phases
 
@@ -104,6 +104,12 @@ Phase en cours : **P09 codée sur la branche `p09-door` (ARRÊT P09 : test sur v
 - Application d'accueil `/accueil/<événement>` : PIN et liste chiffrée (D-103), scan caméra ou saisie (S21), recherche et exception d'un responsable (S22, D-105), état et envoi, verrouillage automatique ; service worker `public/sw-accueil.js` (D-106). Back-office : téléphones, exceptions à revoir, code responsable, feuille de présence imprimable.
 - Tests : 18 tests vitest (décision, PIN, 500 passages, conflits, horloge, compte expiré), e2e sans base `e2e/door-offline.spec.ts` (réseau coupé, 500 passages sans perte ni doublon, deux téléphones, PIN faux, compte expiré, horloge, axe).
 - Reste pour clore P09 : test sur au moins 2 vrais téléphones Android (caméra, faible luminosité, réseau coupé réellement, 500 passages), première exécution CI ; validation de Richard.
+
+### Lot E1, phase E0 (14/12/2026)
+- Audit et cartographie : `docs/AUDIT_E0.md` (routes, composants, 46 tables, statuts réels, fournisseurs, écarts entre le prompt E1 et l'existant, audit design, découpage et risques par phase).
+- Mesure de référence : `docs/PERF_BASELINE.md` (Lighthouse mobile Slow 4G + CPU 4x en local et sur la démo, chargement à froid des 26 écrans, bundle par route, état des tests). Constats principaux : JavaScript initial 186 à 228 Ko sur les pages publiques (budget 150 Ko), CLS 0,36 sur l'accueil (décor du hero), accueil/scan LCP 2,9 à 3,4 s, 17 à 31 requêtes Supabase par page du personnel.
+- Captures « avant » : `docs/design/avant/` (27 écrans, 390 et 1280 px, WebP).
+- Outillage : `scripts/perf/lighthouse.mjs` + `budgets.json`, `scripts/audit/` (D-113). Aucun code applicatif modifié.
 
 ## Reste à faire
 
