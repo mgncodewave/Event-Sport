@@ -1,0 +1,5 @@
+{
+  "*": { "lcpMs": 2500, "cls": 0.1, "tbtMs": 200, "jsKb": 150 },
+  "tableauDeBord": { "lcpMs": 2500, "cls": 0.1, "tbtMs": 200 },
+  "inscription": { "lcpMs": 2500, "cls": 0.1, "tbtMs": 200 }
+}
