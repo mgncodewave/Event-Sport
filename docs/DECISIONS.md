@@ -444,3 +444,15 @@ La cloche interroge `/api/notifications` toutes les 60 s quand l'onglet est visi
 
 ### D-121 · 15/12/2026 · E1 : anti-spam par plafond horaire, pas de résumé quotidien pour l'instant · Prise, écart assumé
 Au-delà de 5 e-mails facultatifs par heure et par personne, les suivants restent dans la cloche seulement (`throttled`). Un vrai résumé quotidien regroupé n'est pas fait : il demande un modèle de message dédié et un déclencheur planifié ; à décider avec Richard (E2 ajoute des événements fréquents côté organisateur).
+
+### D-122 · 15/12/2026 · E2 : le paiement manuel est une ligne `payments` + une table d'état fin `manual_payments` · Prise, écart assumé
+Le prompt prévoyait de nouveaux états de paiement (awaiting_payment, declared, …). Ajouter des valeurs à l'enum `payment_status` aurait touché la machine d'états, les rapports et le moteur de remboursement déjà testés (P07). À la place : une ligne `payments` (mode mobile_money, fournisseur `manual`, expiration à +72 h) et une table `manual_payments` qui porte l'état fin (declared, needs_info, rejected, confirmed), rattachée à `pending / failed / confirmed`. La confirmation passe par `private.settle_core` : place, reçu numéroté et notifications sont identiques aux autres paiements.
+
+### D-123 · 15/12/2026 · E2 : garde-fous contre la fraude · Prise
+Le montant vient toujours du dossier. Un numéro de transaction ne sert qu'une fois par événement et opérateur (index unique, insensible à la casse). Le justificatif est reconnu par ses premiers octets (JPEG, PNG, PDF ; 5 Mo), stocké dans un bucket privé `payment-proofs` sous `<dossier>/…` et lu par un lien signé de 5 minutes. Celui qui déclare ne peut pas valider (AUTO_VALIDATION_INTERDITE) ; refus et demande d'information exigent une note. 5 déclarations par heure et par personne. Chaque décision est auditée.
+
+### D-124 · 15/12/2026 · E2 : reçu vérifiable par code, numérotation par événement conservée · Prise (choix de Richard)
+Chaque reçu reçoit un code de 12 caractères hexadécimaux ; la page publique `/verifier-recu/<code>` (limitée à 30 essais / 10 min par IP) répond « authentique » ou « inconnu » sans données personnelles. Le reçu imprimable existant (`/inscriptions/<id>/recu`) est étendu avec ce lien, au lieu d'une seconde page.
+
+### D-125 · 15/12/2026 · E2 : file hors ligne de déclaration non faite · Écart assumé
+Le formulaire reste rempli et affiche un message si le réseau manque ; une vraie file (IndexedDB avec le justificatif) n'est pas faite. À décider avec Richard.
