@@ -254,6 +254,18 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      notification_channel_preferences: {
+        Row: {
+          profile_id: string;
+          category: string;
+          in_app: boolean;
+          email: boolean;
+          updated_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       notifications: {
         Row: {
           id: number;
@@ -1140,6 +1152,14 @@ export interface Database {
         }[];
       };
       set_promotional_consent: { Args: { p_granted: boolean }; Returns: undefined };
+      set_notification_preference: {
+        Args: { p_category: string; p_in_app: boolean; p_email: boolean };
+        Returns: undefined;
+      };
+      notify_profile: {
+        Args: { p_profile_id: string; p_kind: string; p_object_key: string; p_payload?: Json };
+        Returns: undefined;
+      };
       record_ticket_token: { Args: { p_ticket_id: string; p_token_hash: string }; Returns: undefined };
       ticket_check: {
         Args: { p_ticket_id: string; p_session_id: string };

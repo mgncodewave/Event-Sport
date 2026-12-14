@@ -65,3 +65,41 @@ export class MockEmailProvider implements EmailProvider {
     this.inbox.length = 0;
   }
 }
+
+export class EmailSendError extends Error {
+  constructor(readonly status: number) {
+    super(`email provider answered ${status}`); // never the address or the text
+    this.name = "EmailSendError";
+  }
+}
+
+/**
+ * Brevo transactional API (D-115). One HTTP call per message, 10 s at most; the outbox retries on failure. The answer of
+ * the provider is never logged (it may quote the address).
+ */
+export class BrevoEmailProvider implements EmailProvider {
+  readonly name = "brevo";
+  constructor(
+    private readonly apiKey: string,
+    private readonly from: { name: string; email: string },
+    private readonly fetchImpl: typeof fetch = fetch,
+  ) {}
+
+  async send(message: EmailMessage) {
+    const response = await this.fetchImpl("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": this.apiKey, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        sender: this.from,
+        to: [{ email: message.to }],
+        subject: message.subject,
+        htmlContent: message.html,
+        textContent: message.text,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new EmailSendError(response.status);
+    const data = (await response.json().catch(() => ({}))) as { messageId?: unknown };
+    return { id: typeof data.messageId === "string" ? data.messageId : crypto.randomUUID() };
+  }
+}

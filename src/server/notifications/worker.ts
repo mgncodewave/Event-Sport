@@ -4,6 +4,7 @@ import { log } from "@/lib/log";
 import { isAllowedCountry, isE164, type E164 } from "@/lib/phone";
 import type { RateLimiter } from "@/lib/rate-limit";
 import {
+  emailKinds,
   notificationKinds,
   renderNotification,
   type NotificationKind,
@@ -71,6 +72,9 @@ const varsSchema = z.object({
   reason: z.string().nullable().optional(),
   doc_type: z.string().nullable().optional(),
   missing: z.enum(["payment", "documents"]).nullable().optional(),
+  count: z.number().int().positive().optional(),
+  category: z.string().max(200).nullable().optional(),
+  percent: z.number().int().min(0).max(100).nullable().optional(),
 });
 
 function toVars(raw: unknown): NotificationVars | null {
@@ -93,10 +97,14 @@ function toVars(raw: unknown): NotificationVars | null {
     reason: v.reason ?? null,
     docType: v.doc_type ?? null,
     missing: v.missing ?? null,
+    count: v.count,
+    category: v.category ?? null,
+    percent: v.percent ?? null,
   };
 }
 
-const isKind = (kind: string): kind is NotificationKind => (notificationKinds as readonly string[]).includes(kind);
+const knownKinds: readonly string[] = [...notificationKinds, ...emailKinds];
+const isKind = (kind: string): kind is NotificationKind => knownKinds.includes(kind);
 
 /**
  * One pass of the sender (called by the cron route): queue the reminders that are due, claim the due rows, send each one
@@ -105,7 +113,7 @@ const isKind = (kind: string): kind is NotificationKind => (notificationKinds as
 export async function runNotifications(deps: WorkerDeps): Promise<WorkerSummary> {
   const summary: WorkerSummary = { reminders: 0, claimed: 0, sent: 0, retried: 0, failed: 0, skipped: 0, deferred: 0 };
   summary.reminders = await deps.db.queueReminders(deps.now());
-  const rows = await deps.db.claim(deps.batchSize ?? 50);
+  const rows = await deps.db.claim(deps.batchSize ?? 20);
   summary.claimed = rows.length;
   let budgetOut = false;
 
@@ -134,6 +142,8 @@ export async function runNotifications(deps: WorkerDeps): Promise<WorkerSummary>
       vars,
       baseUrl: deps.baseUrl,
       now: deps.now(),
+      registrationId: row.registration_id,
+      eventId: row.event_id,
     });
 
     try {

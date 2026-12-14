@@ -6,6 +6,7 @@ import { verifyEmailLoginCode, verifyLoginCode } from "@/server/auth/otp";
 import { otpDeps } from "@/server/auth/otp-deps";
 import { requirePhoneLogin } from "@/server/auth/phone-login";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { notifySecurity } from "@/server/notifications/notify";
 
 const body = z.union([
   z.object({ phone: z.string().max(32), code: z.string().max(12), email: z.undefined().optional() }),
@@ -31,6 +32,9 @@ export const POST = route({ name: "auth.verify", body }, async ({ body }) => {
   }
 
   const supabase = await createSupabaseServerClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const claims = auth?.claims as { sub?: string; session_id?: string } | undefined;
+  if (claims?.sub) await notifySecurity(claims.sub, "security.login", claims.session_id ?? `login:${Date.now()}`);
   const { data } = await supabase.from("profiles").select("first_name, birth_date").maybeSingle();
   const complete = Boolean(data?.first_name && data.birth_date);
   return { next: complete ? "/profil" : "/profil?etape=identite", returning: complete };
