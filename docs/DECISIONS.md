@@ -452,3 +452,32 @@ Vercel Hobby n'autorise qu'un cron par jour. Le worker (`/api/cron/notifications
 
 ### D-123 · 15/12/2026 · Test pgTAP 0020 ajusté · Prise
 Deux assertions de `supabase/tests/0020_notifications.test.sql` filtrent désormais `channel = 'sms'` : `registration.received` et les rappels envoient maintenant aussi un e-mail, la requête renvoyait deux lignes. Le contrôle vérifié (le SMS) est inchangé ; aucune assertion supprimée.
+
+## Décisions du lot E1, phase E2 (paiement manuel Airtel Money / Moov Money)
+
+### D-124 · 16/12/2026 · Paiement manuel provisoire, activé par événement · Prise
+Le paiement manuel (le participant envoie l'argent au numéro de l'organisateur, déclare son transfert, l'organisateur vérifie) est **provisoire jusqu'à la signature d'un agrégateur**. Il s'active pour un événement dès qu'un numéro Airtel ou Moov actif est enregistré dans `payment_methods` (réglages finance de l'événement). Sans numéro, le dossier garde le parcours de l'agrégateur (`MockProvider`, P07), ce qui garde les e2e P07 intacts. Nouveau mode `manual`, nouveaux statuts `awaiting_payment`, `declared`, `needs_info`, `rejected`.
+
+### D-125 · 16/12/2026 · Numéro de l'expéditeur : masqué et empreinte à clé · Prise
+Le numéro qui a envoyé l'argent n'est jamais stocké en clair : la base garde le numéro masqué (`+241 77 •• •• 56`, affiché à l'organisateur) et une empreinte SHA-256 salée par le secret serveur `RATE_LIMIT_PEPPER` (`hashKey`). L'empreinte suffit à signaler « même expéditeur sur N dossiers » dans la file de vérification sans exposer le numéro.
+
+### D-126 · 16/12/2026 · Montant différent : choix explicite · Prise
+Un montant reçu différent du montant dû est refusé (`MONTANT_DIFFERENT`) tant que l'organisateur ne coche pas « accepter la différence ». Montant inférieur accepté = paiement partiel : reçu pour le montant reçu, et un nouveau paiement en attente pour le solde (instructions renvoyées au participant). Montant supérieur accepté = confirmé, l'excédent est tracé comme pour P07 (`surplus`).
+
+### D-127 · 16/12/2026 · Échéance calculée, jamais écrite par une tâche · Prise
+L'échéance de déclaration = fin de réservation du dossier (`manual_payment_hours`, 48 h par défaut, réglable 1 à 336 h, bornée par le début de l'événement). « Expiré » se calcule à l'affichage depuis `reserved_until` ; une déclaration repousse la place jusqu'au début de l'événement pendant la vérification ; un refus la ramène à l'échéance. Rappels : organisateur après 24 h de déclaration en attente, participant à l'expiration (dans la tâche de rappels existante, D-122).
+
+### D-128 · 16/12/2026 · Garde-fous anti-fraude · Prise
+5 déclarations au plus par paiement, 10 par heure et par compte ; un identifiant de transaction ne sert qu'une fois par opérateur et événement (index unique, tentative auditée `payment.transaction_reused`) ; un organisateur ne peut pas vérifier son propre dossier ni celui d'un enfant qu'il représente (`PROPRE_PAIEMENT`) ; un membre d'un autre événement reçoit « introuvable » (anti-IDOR). L'écran rappelle qu'une capture d'écran n'est pas une preuve : seul le relevé de l'opérateur fait foi. Preuve : image ≤ 1 Mo (compressée dans le téléphone), type vérifié par les octets, bucket privé, ouverte par une URL signée de 5 minutes.
+
+### D-129 · 16/12/2026 · Reçus annulables, vérifiables, figés · Prise
+Un reçu n'est jamais supprimé (déclencheur) : il s'annule avec un motif (rôle finance, connexion récente, audit `receipt.voided`). Chaque reçu porte un code de vérification de 12 caractères sans ambiguïté et un instantané des libellés (participant, événement, catégorie, organisateur, mentions). Page `/recus/[id]` (titulaire et finance, RLS), imprimable en A4 noir et blanc avec QR vers `/verifier-recu/[code]` (publique, 30 vérifications par 10 min et par connexion, ne montre que valide/annulé, numéro, montant, événement, date). Mention « Reçu de paiement — ne vaut pas facture fiscale ». Numérotation par événement conservée (décision de Richard du 14/12), vérifiée sans trou sous 20 confirmations simultanées (e2e).
+
+### D-130 · 16/12/2026 · Reçu hors ligne comme le billet · Prise
+Un reçu déjà ouvert sur le téléphone se réaffiche sans réseau : ses données (celles imprimées, rien de plus) sont gardées dans le stockage du navigateur (20 au plus) et le service worker du billet redirige une navigation `/recus/[id]` en échec vers la coquille `/recu-hors-ligne`, qui ne contient aucune donnée personnelle. D-077 (aucune page personnelle en cache) est respecté : c'est le même schéma que le billet. Reçus et déclarations en attente sont effacés à la déconnexion.
+
+### D-131 · 16/12/2026 · Test pgTAP 0016 ajusté · Prise
+L'assertion « exactement dix transitions » de `0016_payments.test.sql` porte désormais sur les seuls statuts P07 ; le nouveau test `0025` vérifie les 16 transitions au total (10 de P07 + 6 du paiement manuel). Aucune assertion supprimée.
+
+### D-132 · 16/12/2026 · Documents de conception Word à mettre à jour par l'humain · À faire (Richard)
+Les sources Word ne sont pas modifiées par Claude. À reporter : **fiche technique** (02 : tables `payment_methods`, `payment_proofs`, colonnes de `payments` et `receipts`, machine d'états à 16 transitions, fonctions `start/declare/verify_manual_payment`, `void_receipt`, `verify_receipt`) ; **parcours** (03 / 01 : écran d'instructions et « Déclarer mon paiement », file « Paiements à vérifier », reçu imprimable, page publique de vérification) ; **sécurité** (09 : empreinte de l'expéditeur, URL signée 5 min, anti-IDOR, limitation de la vérification publique, auto-confirmation interdite).
