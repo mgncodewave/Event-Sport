@@ -182,3 +182,32 @@ describe("notification worker", () => {
     expect(sms.messagesFor("+24166000002")[0]!.body).toContain("tes pièces");
   });
 });
+
+describe("messages written by notify()", () => {
+  it("sends the catalogue text by e-mail and closes the row", async () => {
+    const generic = row({
+      kind: "inapp.payment.confirmed",
+      channel: "email",
+      vars: { generic: { title: "Paiement confirmé", lines: ["Nous avons reçu 10 000 FCFA."], href: "/inscriptions" } },
+    });
+    const { deps, db, email } = setup([generic]);
+    const summary = await runNotifications(deps);
+    expect(summary.sent).toBe(1);
+    expect(db.marks[0]?.result).toBe("sent");
+    const sent = email.messagesFor("participant@exemple.test")[0];
+    expect(sent?.subject).toBe("Paiement confirmé");
+    expect(sent?.text).toContain("https://events-sporting.ga/inscriptions");
+    expect(sent?.html).not.toContain("<script");
+  });
+
+  it("skips a generic row that is not an e-mail", async () => {
+    const generic = row({
+      kind: "inapp.payment.confirmed",
+      channel: "sms",
+      vars: { generic: { title: "t", lines: ["l"] } },
+    });
+    const { deps, db } = setup([generic]);
+    await runNotifications(deps);
+    expect(db.marks[0]).toMatchObject({ result: "skipped", error: "unsupported_channel" });
+  });
+});

@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { log } from "@/lib/log";
+import { notificationSender } from "@/config/notifications";
 import { isAllowedCountry, isE164, type E164 } from "@/lib/phone";
 import type { RateLimiter } from "@/lib/rate-limit";
 import {
@@ -96,6 +97,39 @@ function toVars(raw: unknown): NotificationVars | null {
   };
 }
 
+/** Messages written by notify() (in-app catalogue): the text is already in the row, only the e-mail envelope is added here. */
+const genericSchema = z.object({
+  generic: z.object({
+    title: z.string().min(1).max(120),
+    lines: z.array(z.string().max(500)).min(1).max(10),
+    href: z.string().nullable().optional(),
+  }),
+});
+
+export function renderGenericEmail(
+  generic: z.infer<typeof genericSchema>["generic"],
+  baseUrl: string,
+): { subject: string; text: string; html: string } {
+  const base = baseUrl.replace(/\/$/, "");
+  const link = generic.href && /^\/[^/]/.test(generic.href) ? `${base}${generic.href}` : null;
+  const signature = `${notificationSender.name}.`;
+  const paragraphs = [
+    ...generic.lines,
+    ...(link ? [`Ouvrir : ${link}`] : []),
+    `Nous ne vous demanderons jamais votre code PIN Mobile Money ni le code de connexion reçu par SMS.`,
+    signature,
+  ];
+  const esc = (t: string) =>
+    t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const html = `<!doctype html><html lang="fr"><body style="margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#0b1714;background:#f7f8f4"><h1 style="margin:0 0 16px;font-size:22px">${esc(generic.title)}</h1>${paragraphs
+    .map(
+      (p) =>
+        `<p style="margin:0 0 14px">${esc(p).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#14532d">$1</a>')}</p>`,
+    )
+    .join("")}</body></html>`;
+  return { subject: generic.title, text: paragraphs.join("\n\n"), html };
+}
+
 const isKind = (kind: string): kind is NotificationKind => (notificationKinds as readonly string[]).includes(kind);
 
 /**
@@ -119,6 +153,28 @@ export async function runNotifications(deps: WorkerDeps): Promise<WorkerSummary>
   };
 
   for (const row of rows) {
+    const generic = genericSchema.safeParse(row.vars);
+    if (generic.success) {
+      if (row.channel !== "email" || !row.email) {
+        await close(row, "skipped", row.channel !== "email" ? "unsupported_channel" : "no_email");
+        continue;
+      }
+      try {
+        await deps.email.send({ to: row.email, ...renderGenericEmail(generic.data.generic, deps.baseUrl) });
+      } catch (error) {
+        log.warn("notification_send_failed", {
+          id: row.id,
+          kind: row.kind,
+          channel: row.channel,
+          attempts: row.attempts,
+          error: error instanceof Error ? error.name : "unknown",
+        });
+        await close(row, "retry", "send_failed");
+        continue;
+      }
+      await close(row, "sent");
+      continue;
+    }
     if (!isKind(row.kind)) {
       await close(row, "skipped", "unknown_kind");
       continue;
