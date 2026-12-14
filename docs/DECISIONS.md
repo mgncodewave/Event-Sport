@@ -417,3 +417,18 @@ Seul l'administrateur de la plateforme (second facteur exigé, connexion récent
 
 ### D-111 · 09/12/2026 · Exports, risques et incidents, administration (P11) · Prise
 Exports CSV (participants à téléphone masqué, feuille de présence, statistiques pseudonymisées : groupes de moins de 3 personnes fusionnés dans « autres ») : connexion récente, limite de débit, écriture au journal **avant** l'envoi du fichier, alerte sur gros volume ; les documents ne s'exportent jamais. Registre des risques : 58 risques de la bibliothèque (doc 05), criticité = probabilité × impact (critique dès 15), incidents qui notifient le gestionnaire quand ils sont élevés ou critiques. Administration : compteurs de santé technique et journal d'audit en lecture seule, filtrable.
+
+### D-113 · 14/12/2026 · Lot E1 : on étend l'infrastructure de notifications existante · Prise (hypothèse, audit E0)
+Le prompt du lot demande de créer `notifications`, `notification_preferences` et `email_outbox`. Elles existent déjà (P02 et P10) sous d'autres formes : `notifications` (profile_id, kind, payload, read_at, sans interface), `notification_preferences` (consentement promotionnel seulement), `notification_outbox` (SMS et e-mail, idempotence, reprises, verrou, worker et cron quotidien). Décision : E1 **ajoute** les colonnes et tables manquantes par migrations nouvelles, réutilise l'outbox et le worker, et n'introduit pas de table `email_outbox` parallèle. Les déclencheurs P10 gardent leur comportement. Alternative écartée : recréer des tables, qui dupliquerait la file d'envoi et casserait l'idempotence existante.
+
+### D-114 · 14/12/2026 · Lot E2 : le mode manuel s'ajoute à la machine à états de paiement actuelle · Prise (hypothèse, audit E0)
+Le paiement existant (P07) a les statuts `pending, confirmed, failed, expired, mismatch`, des reçus numérotés par événement sans trou, des remboursements à double validation et des caisses de guichet. Le mode manuel demande `declared`, `needs_info`, `rejected` en plus : migration d'énumération, sans toucher aux paiements existants, avec le fournisseur `mock` conservé pour les tests. Reçus : on garde la numérotation par événement (déjà sans trou) tant que Richard ne demande pas « par organisateur et par année » (question ouverte, AUDIT_E0 §10).
+
+### D-115 · 14/12/2026 · Lot E4 : la charte de référence est Events Sporting, à confirmer · Ouverte (question à Richard)
+Le prompt demande de reprendre la charte « Sporting 241 (bleu, vert, jaune) ». La charte active du produit est « Events Sporting » (D-094 : vert-noir, lime, corail, Inter et Sora) et D-094 interdit de réintroduire « Sporting 241 ». Le document 03 décrit encore l'ancienne charte bleue. Hypothèse de travail : E4 refond le design **dans** la charte Events Sporting actuelle (couleurs et logo existants, hiérarchie et composants revus) ; si Richard préfère l'ancienne charte, il le dit avant E4.
+
+### D-116 · 14/12/2026 · PWA : pas de Serwist ni de Dexie, deux service workers écrits à la main · Constat (audit E0)
+CLAUDE.md cite Serwist et Dexie, mais ni l'un ni l'autre n'est dans le projet : `public/sw-accueil.js` (porte, `/accueil`) et `public/sw-billet.js` (billet hors ligne), IndexedDB natif. E5 optimise ces deux workers et n'ajoute pas de bibliothèque sans mesure qui la justifie.
+
+### D-117 · 14/12/2026 · Mesure de performance : méthodes et limites · Prise
+Deux mesures complémentaires (Lighthouse mobile simulé pour les pages publiques, Playwright en Slow 4G + CPU 4x pour les pages connectées), sur pile locale : fiables en relatif, pas en absolu (voir `docs/PERF_BASELINE.md`). Les budgets à seuil d'échec en CI sont posés en E5, quand la ligne de base les respecte.
