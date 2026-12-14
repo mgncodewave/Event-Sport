@@ -14,7 +14,7 @@ export const instant = false;
  */
 export default function OfflineTicketPage() {
   return (
-    <PageShell title={t.title} width="narrow">
+    <PageShell title={t.title} width="narrow" bell={false}>
       <OfflineTicket />
     </PageShell>
   );
