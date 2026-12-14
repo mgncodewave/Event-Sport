@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
 Dernière mise à jour : 14 décembre 2026 (lot d'évolutions E1, phase E0 faite).
-Phase en cours : **lot E1, phase E2 (paiement manuel) terminée, ARRÊT : en attente du « go » de Richard pour E3.** Le MVP P01 à P11 est sur `main` ; l'état détaillé des phases P09 à P12 est dans le tableau ci-dessous (en partie historique).
+Phase en cours : **lot E1, phase E3 (e-mail vérifié du personnel) terminée, ARRÊT : en attente du « go » de Richard pour E4.** Le MVP P01 à P11 est sur `main` ; l'état détaillé des phases P09 à P12 est dans le tableau ci-dessous (en partie historique).
 
 ### Lot d'évolutions E1 (E0 à E6)
 
@@ -10,7 +10,7 @@ Phase en cours : **lot E1, phase E2 (paiement manuel) terminée, ARRÊT : en att
 | E0 | Audit et mesure de référence (`docs/AUDIT_E0.md`, `docs/PERF_BASELINE.md`, captures `docs/design/avant/`) | Fait (14/12/2026), aucun code applicatif modifié |
 | E1 | Notifications in-app et e-mail (extension de l'existant, D-113 à D-121) | Fait, en attente du « go » pour E2 |
 | E2 | Paiement manuel Airtel/Moov + reçu vérifiable (D-122 à D-125) | Fait, en attente du « go » pour E3 |
-| E3 | Vérification e-mail de l'espace organisateur | À faire |
+| E3 | Vérification e-mail de l'espace organisateur | Fait (D-126 à D-129), en attente du « go » pour E4 |
 | E4 | Refonte design (charte à confirmer, D-115) | À faire |
 | E5 | Performance (budgets non tenus aujourd'hui, `docs/PERF_BASELINE.md`) | À faire |
 | E6 | Retest complet et recette manuelle | À faire |

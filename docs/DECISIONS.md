@@ -456,3 +456,15 @@ Chaque reçu reçoit un code de 12 caractères hexadécimaux ; la page publique 
 
 ### D-125 · 15/12/2026 · E2 : file hors ligne de déclaration non faite · Écart assumé
 Le formulaire reste rempli et affiche un message si le réseau manque ; une vraie file (IndexedDB avec le justificatif) n'est pas faite. À décider avec Richard.
+
+### D-126 · 15/12/2026 · E3 : l'e-mail vérifié fait partie de la règle « deuxième facteur » de la base · Prise
+`private.is_aal2()` (utilisée par toutes les règles de rôle : `my_roles()`, `is_platform_admin()`, `is_event_staff()`, `has_org_role()`) vaut désormais « TOTP validé ET adresse e-mail confirmée ». Un compte du personnel dont l'adresse n'est pas confirmée n'a donc aucun rôle actif, ni dans les gardes serveur, ni dans les règles RLS. Les agents de porte (connexion par SMS) ne sont pas concernés. Le garde serveur (`requireAal2`, `requireRole`) répond `EMAIL_NON_VERIFIE` au lieu d'un « interdit » muet ; le proxy renvoie vers la connexion avec la raison.
+
+### D-127 · 15/12/2026 · E3 : anti-énumération et lien de confirmation · Prise
+Supabase Auth vérifie le mot de passe avant la confirmation : le code `email_not_confirmed` n'apparaît donc que pour un bon mot de passe, et la page de connexion peut alors dire « votre adresse n'est pas confirmée » et renvoyer un lien (3 par heure et par adresse) sans révéler quoi que ce soit sur les autres. Mauvais mot de passe, compte inconnu et compte non confirmé avec mauvais mot de passe donnent la même réponse (testé).
+
+### D-128 · 15/12/2026 · E3 : changement d'adresse par lien envoyé à la nouvelle adresse · Prise
+Page `/staff/compte` : TOTP et authentification de moins de 5 minutes exigés, 3 demandes par heure, réponse identique que l'adresse soit libre, prise ou refusée. Supabase n'échange l'adresse qu'après ouverture du lien envoyé à la NOUVELLE adresse (et à l'ancienne, double confirmation) : la nouvelle adresse est donc vérifiée au moment où elle prend effet. Le changement est audité (catégorie security) et la personne est prévenue dans l'application (catégorie critique). TOTP inchangé.
+
+### D-129 · 15/12/2026 · E3 : comptes existants non confirmés automatiquement · Écart assumé, décision pour Richard
+La migration ne confirme aucune adresse (le faire reviendrait à contourner la vérification). Un compte du personnel jamais confirmé reste verrouillé jusqu'à l'ouverture du lien. La requête de contrôle à lancer AVANT d'appliquer la migration en ligne est dans docs/EXPLOITATION.md §3 quater.
