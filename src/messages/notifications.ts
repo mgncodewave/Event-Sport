@@ -498,6 +498,29 @@ const escapeHtml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The whole message in both channels. Pure: the same input always gives the same text. */
+const linkify = (text: string, color: string) =>
+  escapeHtml(text).replace(/(https:\/\/[^\s<]+)/g, `<a href="$1" style="color:${color}">$1</a>`);
+
+/**
+ * Light e-mail layout (well under 30 KB): a night-green band with the sender name and the lime line of the brand, a white
+ * card, one button to the screen concerned, the help lines in small print. Tables and inline styles only (mail clients);
+ * every text is escaped.
+ */
+function emailHtml(m: {
+  title: string;
+  lines: string[];
+  link: string | null;
+  help: string[];
+  signature: string;
+}): string {
+  const p = (text: string) => `<p style="margin:0 0 14px">${linkify(text, "#14532d")}</p>`;
+  const button = m.link
+    ? `<p style="margin:22px 0 6px"><a href="${escapeHtml(m.link)}" style="display:inline-block;background:#b8f23b;color:#0b1714;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px">Voir le détail</a></p>`
+    : "";
+  const small = m.help.map((line) => `<p style="margin:0 0 8px">${linkify(line, "#3f5a50")}</p>`).join("");
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(m.title)}</title></head><body style="margin:0;padding:0;background:#eef1ea;font-family:Arial,Helvetica,sans-serif;color:#0b1714"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1ea"><tr><td align="center" style="padding:16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td style="background:#0b1714;color:#ffffff;padding:18px 24px;border-radius:16px 16px 0 0;font-weight:bold;font-size:17px;letter-spacing:.02em">${escapeHtml(notificationSender.name)}</td></tr><tr><td style="height:4px;background:#b8f23b;font-size:0;line-height:0">&nbsp;</td></tr><tr><td style="background:#ffffff;padding:24px;font-size:16px;line-height:1.55;border-radius:0 0 16px 16px"><h1 style="margin:0 0 16px;font-size:22px;line-height:1.25">${escapeHtml(m.title)}</h1>${m.lines.map(p).join("")}${button}<p style="margin:18px 0 0">${escapeHtml(m.signature)}</p></td></tr><tr><td style="padding:16px 8px;font-size:13px;line-height:1.5;color:#3f5a50">${small}</td></tr></table></td></tr></table></body></html>`;
+}
+
 /** Screen the e-mail opens: the file for a participant, the event (or its documents) in the back-office. */
 function deepLink({ kind, registrationId, eventId }: RenderInput, base: string): string {
   if (kind.startsWith("admin.")) return `${base}/staff/administration`;
@@ -521,21 +544,19 @@ export function renderNotification(input: RenderInput): RenderedNotification {
   const subject = input.vars.event ? `${content.title} : ${input.vars.event}` : content.title;
   const recognise = `${base}${notificationSender.recognisePath}`;
   const contact = notificationSender.contact;
-  const paragraphs = [
-    ...full.lines,
-    ...(content.link ? [`Mon espace : ${deepLink(input, base)}`] : []),
+  const target = deepLink(input, base);
+  const help = [
     `Une question ? ${contact.phoneDisplay} ou ${contact.email}.`,
     `Nous ne vous demanderons jamais votre code PIN Mobile Money ni le code de connexion reçu par SMS. Comment reconnaître nos messages : ${recognise}`,
-    signature,
   ];
-  const text = paragraphs.join("\n\n");
-  const html = `<!doctype html><html lang="fr"><body style="margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#0b1714;background:#f7f8f4">${[
-    `<h1 style="margin:0 0 16px;font-size:22px">${escapeHtml(content.title)}</h1>`,
-    ...paragraphs.map(
-      (paragraph) =>
-        `<p style="margin:0 0 14px">${escapeHtml(paragraph).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" style="color:#14532d">$1</a>')}</p>`,
-    ),
-  ].join("")}</body></html>`;
+  const text = [...full.lines, ...(content.link ? [`Mon espace : ${target}`] : []), ...help, signature].join("\n\n");
+  const html = emailHtml({
+    title: content.title,
+    lines: full.lines,
+    link: content.link ? target : null,
+    help,
+    signature,
+  });
 
   return { title: content.title, sms, email: { subject, text, html } };
 }

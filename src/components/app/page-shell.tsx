@@ -1,11 +1,12 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { SiteHeader } from "@/components/app/site-header";
 import { SportScene } from "@/components/ui/sport-scene";
 import { Stadium } from "@/components/ui/stadium";
 import { cn } from "@/lib/cn";
 import { PageEnter } from "@/components/app/page-enter";
+import { NotificationBellSlot } from "@/features/notifications/bell-slot";
 
 const widths = { wide: "page-wide", page: "page", narrow: "page-narrow" } as const;
 
@@ -22,6 +23,7 @@ export function PageShell({
   width = "wide",
   header,
   footer,
+  bell = true,
   children,
 }: {
   title: string;
@@ -34,13 +36,23 @@ export function PageShell({
   header?: ReactNode;
   /** Closes the frame under the working area (the public footer). */
   footer?: ReactNode;
+  /** Notification bell of the signed-in header (off on pages that must work without network or session). */
+  bell?: boolean;
   children: ReactNode;
 }) {
   const container = widths[width];
   return (
     <div className="min-h-dvh bg-forest p-2 sm:p-3">
       <div className="flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-surface sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
-        {header ?? <SiteHeader width={width} />}
+        {header ?? (
+          <SiteHeader width={width}>
+            {bell && (
+              <Suspense fallback={null}>
+                <NotificationBellSlot />
+              </Suspense>
+            )}
+          </SiteHeader>
+        )}
         <PageEnter as="main" id="contenu" className="flex flex-1 flex-col">
           <Stadium band sports>
             <div className={cn(container, "flex flex-col gap-3 py-7 md:py-10 lg:py-12")}>

@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 14 décembre 2026 (lot E1, phase E0).
-Phase en cours : **lot d'évolutions E1, phase E0 terminée (ARRÊT : attente du « go » de Richard pour E1 Notifications)**. Phases du lot : E0 audit, E1 notifications, E2 paiement manuel, E3 vérification e-mail, E4 design, E5 performance, E6 retest.
+Dernière mise à jour : 15 décembre 2026 (lot E1, phase E1).
+Phase en cours : **lot d'évolutions E1, phase E1 Notifications terminée (ARRÊT : attente du « go » de Richard pour E2 Paiement manuel)**. Phases du lot : E0 audit, E1 notifications, E2 paiement manuel, E3 vérification e-mail, E4 design, E5 performance, E6 retest.
 
 ## Tableau des phases
 
@@ -110,6 +110,13 @@ Phase en cours : **lot d'évolutions E1, phase E0 terminée (ARRÊT : attente du
 - Mesure de référence : `docs/PERF_BASELINE.md` (Lighthouse mobile Slow 4G + CPU 4x en local et sur la démo, chargement à froid des 26 écrans, bundle par route, état des tests). Constats principaux : JavaScript initial 186 à 228 Ko sur les pages publiques (budget 150 Ko), CLS 0,36 sur l'accueil (décor du hero), accueil/scan LCP 2,9 à 3,4 s, 17 à 31 requêtes Supabase par page du personnel.
 - Captures « avant » : `docs/design/avant/` (27 écrans, 390 et 1280 px, WebP).
 - Outillage : `scripts/perf/lighthouse.mjs` + `budgets.json`, `scripts/audit/` (D-113). Aucun code applicatif modifié.
+
+### Lot E1, phase E1 Notifications (15/12/2026)
+- Base : migration `20261215090000_notifications_e1.sql` (préférences par catégorie, point d'entrée unique `private.notify`, déclencheurs du catalogue, regroupement 15 min, seuils 80 % / 100 %, dossiers en attente > 48 h, audit des envois abandonnés, publication Realtime). pgTAP `0024` : 44 assertions.
+- E-mails : adaptateur Brevo (D-115), gabarit HTML unique < 30 Ko avec version texte et lien vers l'écran, aperçu local `/api/dev/email/apercu`.
+- Interface : cloche dans l'en-tête (participant et personnel), tiroir groupé par jour, « tout marquer comme lu », annonce `aria-live`, page `/notifications` (20 par page), page `/notifications/preferences`.
+- Tests : unitaires 654 verts, pgTAP 25 fichiers verts, e2e `notifications.spec.ts` (action → cloche → lu, temps réel, préférences, axe) vert en 360 px et desktop.
+- Décisions D-115 à D-123.
 
 ## Reste à faire
 

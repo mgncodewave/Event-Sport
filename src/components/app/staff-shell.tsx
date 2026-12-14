@@ -1,9 +1,10 @@
 import { ArrowLeft, ExternalLink, Phone } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { BrandLogo } from "@/components/app/brand-logo";
 import { PageEnter } from "@/components/app/page-enter";
 import { StaffNav } from "@/components/app/staff-nav";
+import { NotificationBellSlot } from "@/features/notifications/bell-slot";
 import { officialContact } from "@/config/contact";
 import { getAuthContext } from "@/server/auth/guards";
 import { messages } from "@/messages/fr";
@@ -48,13 +49,18 @@ export async function StaffShell({
               <Link href="/staff" className="flex min-h-11 items-center">
                 <BrandLogo />
               </Link>
-              <Link
-                href="/"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm text-white/85 hover:bg-white/10 hover:text-white lg:hidden"
-              >
-                <span className="max-[380px]:sr-only">{t.site}</span>
-                <ExternalLink aria-hidden className="size-3.5" />
-              </Link>
+              <div className="flex items-center gap-1">
+                <Suspense fallback={null}>
+                  <NotificationBellSlot />
+                </Suspense>
+                <Link
+                  href="/"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm text-white/85 hover:bg-white/10 hover:text-white lg:hidden"
+                >
+                  <span className="max-[380px]:sr-only">{t.site}</span>
+                  <ExternalLink aria-hidden className="size-3.5" />
+                </Link>
+              </div>
             </div>
             <div className="lg:hidden">
               <StaffNav variant="top" admin={admin} />

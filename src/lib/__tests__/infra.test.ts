@@ -40,6 +40,17 @@ describe("env", () => {
     expect(() => parseServerEnv({ ...validServer, PAYMENT_PROVIDER: "pawapay" })).toThrow(EnvError);
   });
 
+  it("needs a key and a sending address to send through Brevo (D-115)", () => {
+    expect(() => parseServerEnv({ ...validServer, EMAIL_PROVIDER: "brevo" })).toThrow(/BREVO_API_KEY/);
+    const env = parseServerEnv({
+      ...validServer,
+      EMAIL_PROVIDER: "brevo",
+      BREVO_API_KEY: "xkeysib-fake-key-for-tests-0000",
+      EMAIL_FROM_ADDRESS: "notifications@exemple.test",
+    });
+    expect(env.EMAIL_PROVIDER).toBe("brevo");
+  });
+
   it("forbids console providers in production", () => {
     expect(() => parseServerEnv({ ...validServer, APP_ENV: "production" })).toThrow(/production/);
   });

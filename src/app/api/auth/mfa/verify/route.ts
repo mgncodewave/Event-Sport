@@ -4,6 +4,7 @@ import { AppError } from "@/lib/errors";
 import { rateRules } from "@/lib/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { currentUser, issueRecoveryCodes, limit, totpFactors } from "@/server/auth/mfa";
+import { notifySecurity } from "@/server/notifications/notify";
 
 const body = z.object({ code: z.string().regex(/^\d{6}$/) });
 
@@ -13,7 +14,7 @@ const body = z.object({ code: z.string().regex(/^\d{6}$/) });
  */
 export const POST = route({ name: "auth.mfa.verify", body }, async ({ body }) => {
   const supabase = await createSupabaseServerClient();
-  const { userId } = await currentUser(supabase);
+  const { userId, aal } = await currentUser(supabase);
   await limit(rateRules.totpVerifyPerAccount, userId);
 
   const { verified, unverified } = await totpFactors(supabase);
@@ -23,5 +24,14 @@ export const POST = route({ name: "auth.mfa.verify", body }, async ({ body }) =>
   if (error) throw new AppError("VALIDATION", { fields: { code: "invalid" } });
 
   const firstEnrolment = factor.status !== "verified";
+  // E1 security messages (always by e-mail): the second factor turned on, or a staff sign-in completed.
+  if (firstEnrolment) await notifySecurity(userId, "security.mfa_enabled", factor.id);
+  else if (aal !== "aal2") await notifySecurity(userId, "security.login", await sessionKey(supabase));
   return { verified: true, recoveryCodes: firstEnrolment ? await issueRecoveryCodes(userId) : null };
 });
+
+async function sessionKey(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>): Promise<string> {
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims as { session_id?: string; iat?: number } | undefined;
+  return claims?.session_id ?? `iat:${claims?.iat ?? Date.now()}`;
+}

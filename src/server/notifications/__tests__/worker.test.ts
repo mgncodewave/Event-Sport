@@ -39,7 +39,9 @@ class FakeDb implements OutboxDb {
     this.remindersAt.push(at);
     return 2;
   }
-  async claim() {
+  claimLimits: number[] = [];
+  async claim(limit: number) {
+    this.claimLimits.push(limit);
     const out = this.rows;
     this.rows = [];
     return out;
@@ -90,6 +92,23 @@ describe("notification worker", () => {
     expect(email.messagesFor("participant@exemple.test")[0]!.subject).toContain("Weekend Cup 2026");
     expect(db.marks.map((m) => m.result)).toEqual(["sent", "sent"]);
     expect(db.housekeeping_calls).toBe(1);
+  });
+
+  it("claims 20 rows at a time and sends the lot E1 kinds by e-mail with a link to the event (grouped organizer message)", async () => {
+    const { db, email, deps } = setup([
+      row({
+        channel: "email",
+        kind: "organizer.registration_new",
+        event_id: "e-1",
+        vars: { event: "Weekend Cup 2026", count: 4 },
+      }),
+    ]);
+    const summary = await runNotifications(deps);
+    expect(db.claimLimits).toEqual([20]);
+    expect(summary.sent).toBe(1);
+    const sent = email.messagesFor("participant@exemple.test")[0]!;
+    expect(sent.text).toContain("4 nouvelles inscriptions");
+    expect(sent.text).toContain("https://events-sporting.ga/staff/evenements/e-1");
   });
 
   it("asks the database for the due reminders with the current time", async () => {

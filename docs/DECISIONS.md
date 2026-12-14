@@ -423,3 +423,32 @@ Lighthouse CI (`@lhci/cli`) n'est pas installé : il ajoute un serveur et beauco
 
 ### D-114 · 14/12/2026 · Lot E1 : on fait évoluer l'existant au lieu de dupliquer · Hypothèse (à confirmer au début de chaque phase)
 Le prompt du lot E1 nomme des tables qui existent déjà sous une autre forme (`notifications`, `notification_preferences`, `notification_outbox` au lieu de `email_outbox`, `receipts` numérotés par événement, statuts de paiement `pending/confirmed/failed/expired/mismatch`). Hypothèse : chaque phase **fait évoluer** ces tables par une nouvelle migration (jamais une seconde table parallèle), et chaque écart retenu est noté ici au moment où il est tranché. Le tableau des écarts est dans `docs/AUDIT_E0.md` §1.6. Deux écarts touchent des clients et seront signalés à Richard avant d'être tranchés : la portée de la numérotation des reçus (événement ou organisateur et année, E2) et la charte (thème vert nuit actuel ou bleu, vert, jaune de Sporting 241, E4).
+
+## Décisions du lot E1, phase E1 (notifications)
+
+### D-115 · 15/12/2026 · E-mails transactionnels par Brevo · Prise (décision de Richard du 14/12)
+Nouvel adaptateur `BrevoEmailProvider` derrière l'interface `EmailProvider` (`EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM_ADDRESS`, validés par Zod : l'application refuse de démarrer si l'un manque). Appel HTTP direct à l'API Brevo (aucune dépendance ajoutée), délai de 10 s, une erreur ne contient que le code HTTP (jamais l'adresse ni le contenu). Tests avec un `fetch` simulé uniquement. **Adresse et domaine d'expédition : [À COMPLÉTER]** (domaine à authentifier chez Brevo : SPF, DKIM, DMARC). Le `mock` reste le fournisseur local, de test et de démo.
+
+### D-116 · 15/12/2026 · `notification_outbox` sert de file d'e-mails · Prise
+Pas de table `email_outbox` parallèle (D-114) : la file existante (canaux sms et email) garde ses statuts `queued / sent / failed / skipped`. `failed` joue le rôle de `dead` du prompt : après 5 tentatives (2, 4, 8, 16 min), la ligne passe en `failed` et une entrée `notification.dead` est écrite dans `audit_log` (type, canal, erreur, sans donnée personnelle). Clé d'idempotence = l'unicité `(kind, object_key, recipient_id, channel)`. Lots de 20 lignes par passage du worker.
+
+### D-117 · 15/12/2026 · Titre et texte des notifications construits à l'affichage · Prise
+La table `notifications` garde `kind` + `payload` (identifiants, nom d'événement, motif) ; le titre et le texte sont produits à l'affichage depuis `src/messages/fr.ts`. Avantages : textes corrigeables sans migration, aucun HTML stocké, React échappe tout (test XSS unitaire avec un nom d'événement piégé). Les liens ne se construisent qu'à partir d'identifiants vérifiés comme UUID.
+
+### D-118 · 15/12/2026 · Correspondance du catalogue E1 · Prise
+« Billet disponible » = `registration.validated` (le billet est émis à la validation). Les types du paiement manuel (`payment.instructions`, `payment.declared`, `payment.rejected`, `organizer.payment_declared`) ont leurs textes et tests dès E1, leurs déclencheurs arrivent avec E2. `admin.organizer_pending` : déclencheur en E3 (inscription des organisateurs). `security.password_changed` et `security.mfa_disabled` : textes prêts, aucun parcours n'existe encore pour les déclencher. `security.login` est émis à chaque connexion réussie (participant par code, personnel après le second facteur) et `security.mfa_enabled` à la première activation.
+
+### D-119 · 15/12/2026 · Préférences par catégorie, sécurité et paiement non coupables · Prise
+Nouvelle table `notification_channel_preferences (profile_id, category, in_app, email)` ; l'ancienne `notification_preferences` (consentement promotionnel) n'est pas touchée. Écriture uniquement par `set_notification_preference` (refus `mandatory_channel` pour sécurité et paiement). Absence de ligne = tout activé. Les catégories « Organisation » et « Administration » ne s'affichent qu'au personnel.
+
+### D-120 · 15/12/2026 · Regroupement des e-mails organisateur · Prise
+Pour l'organisateur, un e-mail par fenêtre de 15 min et par événement (« 4 nouvelles inscriptions ») : la ligne de la file est créée au premier fait, son compteur augmente aux suivants, et elle part à la fin de la fenêtre. Jamais pour le paiement ni la sécurité. Limite connue : le regroupement est par type de fait, pas un récapitulatif unique tous types confondus.
+
+### D-121 · 15/12/2026 · Temps réel : jeton du compte sur le canal · Prise
+La cloche s'abonne à Supabase Realtime (`INSERT` sur `notifications`, filtré sur le compte) après avoir passé le jeton de session au client Realtime : sans lui, Realtime voit un visiteur anonyme et refuse le filtre (constaté en e2e). En attendant la confirmation du canal, ou s'il tombe, le compteur est relu toutes les 60 s. Rien n'écoute quand l'onglet est masqué.
+
+### D-122 · 15/12/2026 · Planificateur externe gratuit pour la minute · Prise (décision de Richard du 14/12)
+Vercel Hobby n'autorise qu'un cron par jour. Le worker (`/api/cron/notifications`, en-tête `Authorization: Bearer <CRON_SECRET>`) sera appelé chaque minute par un service externe gratuit (cron-job.org ou GitHub Actions planifié ; procédure dans `docs/EXPLOITATION.md` §notifications). Choix du service et réglage : à faire par Richard au déploiement.
+
+### D-123 · 15/12/2026 · Test pgTAP 0020 ajusté · Prise
+Deux assertions de `supabase/tests/0020_notifications.test.sql` filtrent désormais `channel = 'sms'` : `registration.received` et les rappels envoient maintenant aussi un e-mail, la requête renvoyait deux lignes. Le contrôle vérifié (le SMS) est inchangé ; aucune assertion supprimée.
