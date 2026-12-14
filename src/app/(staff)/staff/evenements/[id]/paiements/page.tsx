@@ -349,7 +349,8 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
     {
       key: "operator",
       header: t.payments.columns.mode,
-      cell: (p) => (p.operator === "airtel" || p.operator === "moov" ? t.payments.operator[p.operator] : t.payments.none),
+      cell: (p) =>
+        p.operator === "airtel" || p.operator === "moov" ? t.payments.operator[p.operator] : t.payments.none,
     },
     { key: "payer", header: t.payments.columns.payer, cell: (p) => p.payerMasked ?? t.payments.none },
     {

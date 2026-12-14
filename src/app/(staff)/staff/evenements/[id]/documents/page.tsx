@@ -145,10 +145,7 @@ export default async function DocumentQueuePage({
 
         {rows.length === 0 ? (
           waitingForVerifier > 0 ? (
-            <EmptyState
-              title={t.waitingForVerifier(waitingForVerifier)}
-              description={t.waitingForVerifierHint}
-            />
+            <EmptyState title={t.waitingForVerifier(waitingForVerifier)} description={t.waitingForVerifierHint} />
           ) : (
             <EmptyState title={t.empty} description={t.emptyHint} />
           )
