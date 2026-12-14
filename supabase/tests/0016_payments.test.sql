@@ -132,7 +132,10 @@ reset role;
 
 -- ---------------------------------------------------------------- the state machine of a payment
 select is((select count(*)::int from unnest(enum_range(null::public.payment_status)) a, unnest(enum_range(null::public.payment_status)) b
-            where private.payment_transition_allowed(a, b)), 10, 'exactly ten moves are allowed');
+            where private.payment_transition_allowed(a, b)
+              -- E2 (D-131): the manual statuses have their own six moves, counted in 0025.
+              and a::text in ('pending', 'confirmed', 'failed', 'expired', 'mismatch')
+              and b::text in ('pending', 'confirmed', 'failed', 'expired', 'mismatch')), 10, 'exactly ten moves are allowed');
 select ok(not private.payment_transition_allowed('confirmed', 'pending'), 'a confirmed payment never goes back to pending');
 select ok(not private.payment_transition_allowed('confirmed', 'failed'), 'nor to failed');
 select ok(not private.payment_transition_allowed('confirmed', 'expired'), 'nor to expired');
