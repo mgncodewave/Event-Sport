@@ -20,7 +20,7 @@ const t = messages.staff.nav;
 const REVIEW_PATH = /^\/staff\/(documents|evenements\/[^/]+\/documents)(\/|$)/;
 /** The cash desk and the money pages also live under an event's address but belong to their own entries. */
 const DESK_PATH = /^\/staff\/(guichet|evenements\/[^/]+\/guichet)(\/|$)/;
-const MONEY_PATH = /^\/staff\/(paiements|evenements\/[^/]+\/paiements)(\/|$)/;
+const MONEY_PATH = /^\/staff\/(paiements|evenements\/[^/]+\/paiements(-manuels)?)(\/|$)/;
 
 type NavLink = { href: string; label: string; icon: LucideIcon; exact?: boolean; match?: (path: string) => boolean };
 

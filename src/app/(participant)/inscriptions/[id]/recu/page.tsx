@@ -4,6 +4,7 @@ import { z } from "zod";
 import { PageShell } from "@/components/app/page-shell";
 import { PrintButton } from "@/features/payments/print-button";
 import { ReceiptSheet } from "@/features/payments/receipt-sheet";
+import { publicEnv } from "@/lib/env";
 import { getAuthContext } from "@/server/auth/guards";
 import { messages } from "@/messages/fr";
 
@@ -34,10 +35,17 @@ export default async function ReceiptPage({ params }: PageProps<"/inscriptions/[
   const receipt = rows?.[0];
   if (!receipt) notFound();
 
+  const { data: coded } = await context.supabase
+    .from("receipts")
+    .select("verification_code")
+    .eq("payment_id", payment.id)
+    .maybeSingle();
+  const verifyUrl = coded ? `${publicEnv().NEXT_PUBLIC_APP_URL}/verifier-recu/${coded.verification_code}` : undefined;
+
   return (
     <PageShell title={t.title} back={{ href: `/inscriptions/${id}`, label: t.back }} width="narrow">
       <div className="flex flex-col gap-4">
-        <ReceiptSheet receipt={receipt} />
+        <ReceiptSheet receipt={receipt} verifyUrl={verifyUrl} />
         <PrintButton />
       </div>
     </PageShell>

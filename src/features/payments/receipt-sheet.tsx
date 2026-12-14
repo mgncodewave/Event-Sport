@@ -20,7 +20,7 @@ export interface ReceiptData {
  * A receipt, on screen and on paper: black on white, no background, one column. The number is the event's own
  * continuous numbering (no gap, no repeat), so that a book of receipts can be checked against the system (doc 09 §8.3).
  */
-export function ReceiptSheet({ receipt }: { receipt: ReceiptData }) {
+export function ReceiptSheet({ receipt, verifyUrl }: { receipt: ReceiptData; verifyUrl?: string }) {
   const lines: [string, string][] = [
     [t.event, receipt.event_name],
     [t.participant, receipt.participant_label],
@@ -32,6 +32,7 @@ export function ReceiptSheet({ receipt }: { receipt: ReceiptData }) {
   const codes: [string, string][] = [
     [t.reference, receipt.unique_reference],
     [t.deskCode, receipt.desk_code],
+    ...(verifyUrl ? ([["Vérifier ce reçu", verifyUrl]] as [string, string][]) : []),
   ];
   return (
     <article

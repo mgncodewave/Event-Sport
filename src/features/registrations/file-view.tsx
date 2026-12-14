@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/layout";
 import { formatDayTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
 import { messages } from "@/messages/fr";
+import { ManualPaymentPanel } from "@/features/manual-payments/manual-panel";
 import { PaymentPanel } from "@/features/payments/payment-panel";
 import type { PaymentView } from "@/features/payments/types";
 import { abandonRegistration } from "./actions";
@@ -131,6 +132,9 @@ export function FileBody({ data }: { data: FileViewData }) {
             initial={data.payment}
             sandbox={data.sandbox}
           />
+        </div>
+        <div className="border-t border-line pt-4">
+          <ManualPaymentPanel registrationId={file.id} amountFcfa={file.amountFcfa} />
         </div>
       </Card>
     );
