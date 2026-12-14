@@ -27,7 +27,11 @@ export const serverEnvSchema = z.object({
   /** Providers are chosen by configuration only. Only `mock` exists until contracts are signed (D-002). */
   PAYMENT_PROVIDER: providerMock,
   SMS_PROVIDER: z.enum(["console", "mock"]),
-  EMAIL_PROVIDER: z.enum(["console", "mock"]),
+  EMAIL_PROVIDER: z.enum(["console", "mock", "brevo"]),
+  /** Brevo transactional API (only read when EMAIL_PROVIDER=brevo). Sender must be a validated sender at Brevo. */
+  BREVO_API_KEY: z.string().min(20).optional(),
+  EMAIL_FROM_ADDRESS: z.string().email().optional(),
+  EMAIL_FROM_NAME: z.string().min(1).max(60).default("Events Sporting"),
   /** Shared secret protecting /api/cron/* routes. */
   CRON_SECRET: z.string().min(32),
   /** Comma-separated allowed calling codes, e.g. "241,33". */
@@ -92,6 +96,9 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
   const data = result.data;
   if (data.APP_ENV === "production" && (data.SMS_PROVIDER === "console" || data.EMAIL_PROVIDER === "console")) {
     throw new EnvError(["SMS_PROVIDER/EMAIL_PROVIDER: 'console' is forbidden in production"]);
+  }
+  if (data.EMAIL_PROVIDER === "brevo" && (!data.BREVO_API_KEY || !data.EMAIL_FROM_ADDRESS)) {
+    throw new EnvError(["BREVO_API_KEY and EMAIL_FROM_ADDRESS: required when EMAIL_PROVIDER=brevo"]);
   }
   if (data.APP_ENV === "production" && !data.DOCUMENT_LINK_SECRET) {
     throw new EnvError(["DOCUMENT_LINK_SECRET: required in production (its own secret, 32 characters at least)"]);

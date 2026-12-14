@@ -262,9 +262,21 @@ export interface Database {
           payload: Json;
           created_at: Timestamp;
           read_at: Timestamp | null;
+          title: string | null;
+          body: string | null;
+          href: string | null;
+          category: string | null;
+          event_id: string | null;
+          dedupe_key: string | null;
         };
         Insert: never;
         Update: { read_at?: Timestamp | null };
+        Relationships: [];
+      };
+      notification_channel_preferences: {
+        Row: { profile_id: string; category: string; in_app: boolean; email: boolean; updated_at: Timestamp };
+        Insert: { profile_id: string; category: string; in_app?: boolean; email?: boolean; updated_at?: Timestamp };
+        Update: { in_app?: boolean; email?: boolean; updated_at?: Timestamp };
         Relationships: [];
       };
       payments: {
@@ -1124,6 +1136,22 @@ export interface Database {
         }[];
       };
       notifications_mark: { Args: { p_id: string; p_result: string; p_error?: string | null }; Returns: string };
+      notify_profile: {
+        Args: {
+          p_profile_id: string;
+          p_kind: string;
+          p_dedupe_key: string;
+          p_category: string;
+          p_title: string;
+          p_body: string;
+          p_href?: string | null;
+          p_event_id?: string | null;
+          p_email_lines?: string[] | null;
+        };
+        Returns: number | null;
+      };
+      notifications_unread_count: { Args: Record<string, never>; Returns: number };
+      notifications_mark_all_read: { Args: Record<string, never>; Returns: number };
       notifications_housekeeping: { Args: Record<string, never>; Returns: number };
       notification_journal: {
         Args: { p_event_id: string; p_limit?: number };
