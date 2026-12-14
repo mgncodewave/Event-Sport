@@ -284,7 +284,7 @@ function jwtSecret(): string {
 }
 
 /** A session token for a user of the local stack, signed like the ones the Auth service issues (15 minutes). */
-export function mintAccessToken(userId: string): string {
+export function mintAccessToken(userId: string, aal: "aal1" | "aal2" = "aal1"): string {
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const now = Math.floor(Date.now() / 1000);
   const header = encode({ alg: "HS256", typ: "JWT" });
@@ -293,7 +293,7 @@ export function mintAccessToken(userId: string): string {
     aud: "authenticated",
     role: "authenticated",
     sub: userId,
-    aal: "aal1",
+    aal,
     session_id: randomUUID(),
     is_anonymous: false,
     iat: now,
