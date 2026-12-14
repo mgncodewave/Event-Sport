@@ -432,3 +432,15 @@ CLAUDE.md cite Serwist et Dexie, mais ni l'un ni l'autre n'est dans le projet : 
 
 ### D-117 · 14/12/2026 · Mesure de performance : méthodes et limites · Prise
 Deux mesures complémentaires (Lighthouse mobile simulé pour les pages publiques, Playwright en Slow 4G + CPU 4x pour les pages connectées), sur pile locale : fiables en relatif, pas en absolu (voir `docs/PERF_BASELINE.md`). Les budgets à seuil d'échec en CI sont posés en E5, quand la ligne de base les respecte.
+
+### D-118 · 15/12/2026 · E1 : un seul point d'entrée `notify()`, texte du catalogue, e-mail par la file d'envoi existante · Prise
+`notify()` (`src/server/notifications/notify.ts`) choisit le texte dans `src/messages/notification-catalog.ts`, appelle la fonction SQL `notify_profile` (service role) qui écrit la ligne de la cloche, applique les réglages de la personne et met l'e-mail dans la file `notification_outbox` existante (clé d'idempotence : la table `notifications` a `unique (profile_id, dedupe_key)`, la file `unique (kind, object_key, recipient_id, channel)`). Le worker envoie ces lignes comme e-mails génériques (`vars.generic`) ; les 12 messages SMS/e-mail du MVP gardent leur chemin d'origine. Les lignes de cloche d'avant E1 (sans titre) s'affichent avec un titre de repli.
+
+### D-119 · 15/12/2026 · E1 : Brevo derrière `EmailProvider`, rien d'autre ne change · Prise (choix de Richard : Brevo)
+`BrevoEmailProvider` appelle l'API transactionnelle (`/v3/smtp/email`) avec `fetch` injectable : les tests ne touchent jamais le réseau. `EMAIL_PROVIDER=brevo` exige `BREVO_API_KEY` et `EMAIL_FROM_ADDRESS`. Aucun journal ne contient adresse, objet ou texte. Le domaine d'expéditeur reste à valider chez Brevo (Gmail finit en spam).
+
+### D-120 · 15/12/2026 · E1 : cloche par sondage de 60 s, Realtime en plus et chargé à la demande · Prise
+La cloche interroge `/api/notifications` toutes les 60 s quand l'onglet est visible. Un canal Realtime (INSERT sur ses propres lignes, RLS appliquée) s'ajoute quand le client Supabase se charge au repos (`requestIdleCallback`), pour ne pas alourdir le premier chargement (budget JS 150 Ko, E0). Si Realtime ne marche pas, le sondage suffit. Limite : le Realtime n'est pas exécuté dans la pile de test locale (service coupé) ; la table est ajoutée à la publication `supabase_realtime`.
+
+### D-121 · 15/12/2026 · E1 : anti-spam par plafond horaire, pas de résumé quotidien pour l'instant · Prise, écart assumé
+Au-delà de 5 e-mails facultatifs par heure et par personne, les suivants restent dans la cloche seulement (`throttled`). Un vrai résumé quotidien regroupé n'est pas fait : il demande un modèle de message dédié et un déclencheur planifié ; à décider avec Richard (E2 ajoute des événements fréquents côté organisateur).
