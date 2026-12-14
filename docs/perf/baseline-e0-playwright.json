@@ -1,0 +1,132 @@
+[
+  {
+    "area": "Accueil",
+    "path": "/",
+    "fcp": 1004,
+    "lcp": 1004,
+    "cls": 0.41,
+    "jsKbTransfer": 205,
+    "requests": 20,
+    "sqlCalls": 1
+  },
+  {
+    "area": "Liste des événements",
+    "path": "/evenements",
+    "fcp": 972,
+    "lcp": 972,
+    "cls": 0,
+    "jsKbTransfer": 205,
+    "requests": 19,
+    "sqlCalls": 2
+  },
+  {
+    "area": "Fiche événement",
+    "path": "/evenements/[slug]",
+    "fcp": 2272,
+    "lcp": 2272,
+    "cls": 0.045,
+    "jsKbTransfer": 214,
+    "requests": 22,
+    "sqlCalls": 1
+  },
+  {
+    "area": "Connexion participant",
+    "path": "/connexion",
+    "fcp": 944,
+    "lcp": 944,
+    "cls": 0,
+    "jsKbTransfer": 206,
+    "requests": 19,
+    "sqlCalls": 2
+  },
+  {
+    "area": "Tunnel d’inscription",
+    "path": "/evenements/[slug]/inscription",
+    "fcp": 948,
+    "lcp": 948,
+    "cls": 0,
+    "jsKbTransfer": 213,
+    "requests": 25,
+    "sqlCalls": 13
+  },
+  {
+    "area": "Mes inscriptions",
+    "path": "/inscriptions",
+    "fcp": 960,
+    "lcp": 960,
+    "cls": 0,
+    "jsKbTransfer": 211,
+    "requests": 23,
+    "sqlCalls": 7
+  },
+  {
+    "area": "Profil",
+    "path": "/profil",
+    "fcp": 972,
+    "lcp": 972,
+    "cls": 0,
+    "jsKbTransfer": 228,
+    "requests": 24,
+    "sqlCalls": 9
+  },
+  {
+    "area": "Espace du personnel",
+    "path": "/staff",
+    "fcp": 972,
+    "lcp": 972,
+    "cls": 0,
+    "jsKbTransfer": 229,
+    "requests": 31,
+    "sqlCalls": 48
+  },
+  {
+    "area": "Tableau de bord événement",
+    "path": "/staff/evenements/[id]",
+    "fcp": 968,
+    "lcp": 968,
+    "cls": 0,
+    "jsKbTransfer": 218,
+    "requests": 36,
+    "sqlCalls": 51
+  },
+  {
+    "area": "Participants",
+    "path": "/staff/evenements/[id]/participants",
+    "fcp": 956,
+    "lcp": 956,
+    "cls": 0,
+    "jsKbTransfer": 203,
+    "requests": 31,
+    "sqlCalls": 46
+  },
+  {
+    "area": "Documents à vérifier",
+    "path": "/staff/evenements/[id]/documents",
+    "fcp": 976,
+    "lcp": 976,
+    "cls": 0,
+    "jsKbTransfer": 202,
+    "requests": 31,
+    "sqlCalls": 47
+  },
+  {
+    "area": "Paiements",
+    "path": "/staff/evenements/[id]/paiements",
+    "fcp": 984,
+    "lcp": 984,
+    "cls": 0,
+    "jsKbTransfer": 268,
+    "requests": 34,
+    "sqlCalls": 39
+  },
+  {
+    "area": "Accueil (scan)",
+    "path": "/staff/evenements/[id]/accueil",
+    "fcp": 960,
+    "lcp": 960,
+    "cls": 0,
+    "jsKbTransfer": 204,
+    "requests": 31,
+    "sqlCalls": 46
+  }
+]

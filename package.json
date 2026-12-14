@@ -23,7 +23,9 @@
     "db:test:local": "bash scripts/db-test-local.sh",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
-    "tickets:keys": "tsx scripts/gen-ticket-keys.ts"
+    "tickets:keys": "tsx scripts/gen-ticket-keys.ts",
+    "perf:baseline": "playwright test --trace off e2e/perf-baseline.spec.ts --project android-360",
+    "design:capture": "playwright test --trace off e2e/design-capture.spec.ts --project desktop"
   },
   "dependencies": {
     "@noble/curves": "1.9.7",
