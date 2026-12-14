@@ -273,6 +273,40 @@ export interface Database {
         Update: { read_at?: Timestamp | null };
         Relationships: [];
       };
+      payment_methods: {
+        Row: {
+          id: string;
+          event_id: string;
+          operator: "airtel" | "moov";
+          receiver_number: string;
+          holder_name: string;
+          instructions: string | null;
+          active: boolean;
+          updated_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      manual_payments: {
+        Row: {
+          payment_id: string;
+          event_id: string;
+          operator: "airtel" | "moov";
+          transaction_id: string;
+          proof_path: string | null;
+          state: "declared" | "needs_info" | "rejected" | "confirmed";
+          review_note: string | null;
+          declared_by: string;
+          declared_at: Timestamp;
+          reviewed_by: string | null;
+          reviewed_at: Timestamp | null;
+          updated_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       notification_channel_preferences: {
         Row: { profile_id: string; category: string; in_app: boolean; email: boolean; updated_at: Timestamp };
         Insert: { profile_id: string; category: string; in_app?: boolean; email?: boolean; updated_at?: Timestamp };
@@ -320,6 +354,7 @@ export interface Database {
           amount_fcfa: number;
           issued_at: Timestamp;
           issued_by: string | null;
+          verification_code: string;
         };
         Insert: never;
         Update: never;
@@ -1136,6 +1171,63 @@ export interface Database {
         }[];
       };
       notifications_mark: { Args: { p_id: string; p_result: string; p_error?: string | null }; Returns: string };
+      save_payment_method: {
+        Args: {
+          p_event_id: string;
+          p_operator: string;
+          p_receiver_number: string;
+          p_holder_name: string;
+          p_instructions?: string | null;
+          p_active?: boolean;
+        };
+        Returns: string;
+      };
+      declare_manual_payment: {
+        Args: {
+          p_registration_id: string;
+          p_operator: string;
+          p_transaction_id: string;
+          p_payer_masked?: string | null;
+          p_proof_path?: string | null;
+        };
+        Returns: { ok: boolean; code: string; payment_id: string | null }[];
+      };
+      complete_manual_payment: {
+        Args: { p_payment_id: string; p_transaction_id: string; p_proof_path?: string | null };
+        Returns: { ok: boolean; code: string }[];
+      };
+      review_manual_payment: {
+        Args: { p_payment_id: string; p_decision: string; p_note?: string | null };
+        Returns: { ok: boolean; code: string }[];
+      };
+      manual_payments_queue: {
+        Args: { p_event_id: string };
+        Returns: {
+          payment_id: string;
+          registration_id: string;
+          person: string;
+          operator: string;
+          amount_fcfa: number;
+          transaction_id: string;
+          payer_masked: string | null;
+          state: string;
+          declared_at: string;
+          has_proof: boolean;
+          review_note: string | null;
+          own: boolean;
+        }[];
+      };
+      manual_payment_proof_path: { Args: { p_payment_id: string }; Returns: string | null };
+      verify_receipt: {
+        Args: { p_code: string };
+        Returns: {
+          valid: boolean;
+          receipt_number: number;
+          event_name: string;
+          amount_fcfa: number;
+          issued_at: string;
+        }[];
+      };
       notify_profile: {
         Args: {
           p_profile_id: string;
