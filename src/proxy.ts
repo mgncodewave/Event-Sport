@@ -129,6 +129,11 @@ async function staffGate(
     }
   } else {
     if (!isAal2(claims)) return deny("second_facteur");
+    // TOTP passed but no active role: either the address is not verified (E3) or the roles are gone.
+    if (roles.length === 0) {
+      const { data: verified } = await supabase.rpc("my_email_verified");
+      if (!verified) return deny("email");
+    }
     if (deskAgentOnly && !isDeskPath(request.nextUrl.pathname)) return deny("acces", 403);
   }
 

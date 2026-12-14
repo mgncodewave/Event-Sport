@@ -263,6 +263,11 @@ export function StaffDashboard({
           )}
         </div>
       </div>
+      <p>
+        <Link href="/staff/compte" className="font-semibold underline">
+          {t.account.title}
+        </Link>
+      </p>
       <SignOutButtons />
     </StaffShell>
   );

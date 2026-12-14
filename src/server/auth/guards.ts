@@ -66,10 +66,20 @@ export async function requireUser(): Promise<AuthContext> {
   return context;
 }
 
+/**
+ * A staff account needs a verified e-mail address on top of TOTP (E3). The database already gives an unverified account
+ * no role; this tells the person why instead of a bare "forbidden".
+ */
+export async function requireVerifiedEmail(context: AuthContext): Promise<void> {
+  const { data } = await context.supabase.rpc("my_email_verified");
+  if (!data) throw new AppError("EMAIL_NON_VERIFIE");
+}
+
 /** Staff areas: TOTP (aal2) required. A staff member who has not passed TOTP has no active role (RLS too). */
 export async function requireAal2(): Promise<AuthContext> {
   const context = await requireUser();
   if (!context.aal2) throw new AppError("SECOND_FACTEUR_REQUIS");
+  await requireVerifiedEmail(context);
   return context;
 }
 
@@ -88,6 +98,7 @@ export async function requireRole(
     // A staff member at aal1 gets no role from my_roles(): ask for the second factor rather than "forbidden".
     const { data: hasStaff } = await context.supabase.rpc("has_staff_grant");
     if (hasStaff && !context.aal2) throw new AppError("SECOND_FACTEUR_REQUIS");
+    if (hasStaff) await requireVerifiedEmail(context);
     throw new AppError("INTERDIT");
   }
   return context;

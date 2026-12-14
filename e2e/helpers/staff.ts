@@ -26,12 +26,16 @@ export function adminClient() {
 /** Creates a staff account on the local stack: organisation-wide, or limited to one event. */
 export async function createStaff(
   role: "event_manager" | "platform_admin" | "document_verifier" | "finance" | "door_agent" = "event_manager",
-  options: { eventId?: string } = {},
+  options: { eventId?: string; verifiedEmail?: boolean } = {},
 ): Promise<StaffAccount> {
   const admin = adminClient();
   const email = `staff-${Date.now()}-${randomBytes(3).toString("hex")}@exemple.test`;
   const password = `${randomBytes(12).toString("base64url")}-Aa1`;
-  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const created = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: options.verifiedEmail ?? true,
+  });
   if (created.error || !created.data.user) throw new Error(`createUser failed: ${created.error?.message}`);
   const id = created.data.user.id;
   await admin.from("profiles").update({ first_name: "Compte", last_name: "Exemple" }).eq("id", id);

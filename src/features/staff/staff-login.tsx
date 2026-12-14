@@ -42,12 +42,17 @@ export function StaffLogin({ initialStep, next }: { initialStep: "password" | "v
     const data = new FormData(event.currentTarget);
     setError(undefined);
     setPending(true);
-    const result = await apiPost<{ step: "enroll" | "verify" }>("/api/auth/staff/password", {
+    const result = await apiPost<{ step: "enroll" | "verify" | "email" }>("/api/auth/staff/password", {
       email: String(data.get("email") ?? ""),
       password: String(data.get("password") ?? ""),
     });
     setPending(false);
     if (!result.ok) return setError(message(result, t.badCredentials));
+    if (result.data.step === "email") {
+      setInfo(t.emailLinkSent);
+      return;
+    }
+    setInfo(undefined);
     setStep(result.data.step);
   }
 
@@ -83,6 +88,11 @@ export function StaffLogin({ initialStep, next }: { initialStep: "password" | "v
   if (step === "password") {
     return (
       <form method="post" onSubmit={submitPassword} className="flex flex-col gap-5" noValidate>
+        {info && (
+          <p role="status" className="rounded-field bg-warning-bg px-4 py-3 text-warning">
+            {info}
+          </p>
+        )}
         <FormField label={t.email} required>
           {(p) => <Input {...p} name="email" type="email" autoComplete="username" icon={Mail} />}
         </FormField>

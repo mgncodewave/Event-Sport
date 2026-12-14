@@ -34,6 +34,8 @@ export const rateRules = {
   recoveryCodePerAccount: { name: "mfa_recovery_15m", limit: 5, windowSeconds: 15 * 60 },
   staffPasswordPerIp: { name: "staff_password_ip_15m", limit: 20, windowSeconds: 15 * 60 },
   staffPasswordPerEmail: { name: "staff_password_email_15m", limit: 10, windowSeconds: 15 * 60 },
+  staffEmailLinkPerEmail: { name: "staff_email_link_1h", limit: 3, windowSeconds: 3600 },
+  staffEmailChangePerAccount: { name: "staff_email_change_1h", limit: 3, windowSeconds: 3600 },
   totpVerifyPerAccount: { name: "totp_verify_15m", limit: 5, windowSeconds: 15 * 60 },
   registrationPerAccountHour: { name: "registration_1h", limit: 10, windowSeconds: 3600 },
   paymentPerPayerHour: { name: "payment_payer_1h", limit: 3, windowSeconds: 3600 },

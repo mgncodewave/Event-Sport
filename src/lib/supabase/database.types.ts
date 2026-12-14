@@ -1182,6 +1182,10 @@ export interface Database {
         };
         Returns: string;
       };
+      my_email_verified: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
       declare_manual_payment: {
         Args: {
           p_registration_id: string;

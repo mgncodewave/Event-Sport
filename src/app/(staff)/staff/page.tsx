@@ -4,7 +4,7 @@ import { StaffDashboard } from "@/features/staff/dashboard";
 import { AppError } from "@/lib/errors";
 import { requireRole } from "@/server/auth/guards";
 import { loadEventPulse } from "@/server/dashboard/queries";
-import { canCreateEvents, canSeeMoney } from "@/server/events/page-guard";
+import { canCreateEvents, canSeeMoney, staffReason } from "@/server/events/page-guard";
 import { listEvents, loadEvent } from "@/server/events/queries";
 import { messages } from "@/messages/fr";
 
@@ -16,8 +16,7 @@ const STAFF_ROLES = ["event_manager", "document_verifier", "finance", "communica
 /** Staff console home. Guarded by the proxy AND here (doc 09 §6.4). */
 export default async function StaffHomePage() {
   const context = await requireRole(STAFF_ROLES).catch((error: unknown) => {
-    if (error instanceof AppError)
-      redirect(`/staff/connexion?raison=${error.code === "INTERDIT" ? "acces" : "second_facteur"}`);
+    if (error instanceof AppError) redirect(`/staff/connexion?raison=${staffReason(error.code)}`);
     throw error;
   });
 

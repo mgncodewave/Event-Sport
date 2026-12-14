@@ -8,6 +8,7 @@ export const errorCatalog = {
   VALIDATION: { status: 400, action: "corriger" },
   NON_AUTHENTIFIE: { status: 401, action: "se_connecter" },
   SECOND_FACTEUR_REQUIS: { status: 401, action: "second_facteur" },
+  EMAIL_NON_VERIFIE: { status: 403, action: "verifier_email" },
   REAUTHENTIFICATION_REQUISE: { status: 401, action: "reauthentifier" },
   INTERDIT: { status: 403, action: null },
   INTROUVABLE: { status: 404, action: null },

@@ -13,6 +13,12 @@ export const MANAGE_ROLES = ["event_manager", "platform_admin"] as const;
  * Page guard: sends people without access to the staff login with the right reason (never a blank error page).
  * A staff member who asks for an event outside their scope gets a 404: the page does not reveal that it exists.
  */
+/** Why a staff page sent the person back to the sign-in page. */
+export function staffReason(code: string): "acces" | "email" | "second_facteur" {
+  if (code === "INTERDIT") return "acces";
+  return code === "EMAIL_NON_VERIFIE" ? "email" : "second_facteur";
+}
+
 export async function guardStaffPage(
   roles: readonly AppRole[],
   scope: { eventId?: string } = {},
@@ -23,7 +29,7 @@ export async function guardStaffPage(
       const context = await getAuthContext();
       if (context && context.roles.length > 0) notFound();
     }
-    redirect(`/staff/connexion?raison=${error.code === "INTERDIT" ? "acces" : "second_facteur"}`);
+    redirect(`/staff/connexion?raison=${staffReason(error.code)}`);
   });
 }
 
