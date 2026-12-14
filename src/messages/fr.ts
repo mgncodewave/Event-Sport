@@ -1828,6 +1828,11 @@ export const messages = {
         "Après trois refus, le dossier passe à un gestionnaire de l’événement. Vous ne le voyez plus dans votre file.",
       managerTitle: "Dossiers escaladés",
       managerLead: "Trois refus ont déjà été prononcés : la décision vous revient.",
+      awaitingVerifier: (n: number) =>
+        n === 1 ? "1 dossier attend un vérificateur." : `${n} dossiers attendent un vérificateur.`,
+      awaitingVerifierHint:
+        "En tant que gestionnaire, vous ne décidez qu’après trois refus. Donnez le rôle « Vérificateur de documents » à un membre de l’équipe, vous compris.",
+      manageTeam: "Gérer l’équipe",
       // S14
       fileTitle: (name: string) => `Dossier de ${name}`,
       backToQueue: "Retour à la file",

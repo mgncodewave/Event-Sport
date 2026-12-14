@@ -183,6 +183,30 @@ test.describe("P06 documents et vérification @supabase", () => {
     await expectSound(page);
   });
 
+  test("a manager alone is told that a file waits for a verifier, never a bare empty queue", async ({
+    page,
+    browser,
+  }) => {
+    const file = await paidFile([{ type: "identity" }]);
+    await signInByPhone(page, file.account);
+    await deposit(page, file.registrationId, "identity");
+    await statusIs(file.registrationId, "documents_review");
+    const manager = await createStaff("event_manager", { eventId: file.event.id });
+    const managerPerson = await newPerson(browser);
+    try {
+      const boss = await staffPage(managerPerson, manager, queueOf(file.event.id));
+      await expect(boss.getByText(review.awaitingVerifier(1))).toBeVisible();
+      await expect(boss.getByText(review.empty)).toHaveCount(0);
+      await expect(boss.getByRole("link", { name: review.manageTeam })).toHaveAttribute(
+        "href",
+        `/staff/evenements/${file.event.id}/equipe`,
+      );
+      await expectSound(boss);
+    } finally {
+      await managerPerson.close();
+    }
+  });
+
   test("a refusal gives its reason, the parent deposits again, a third refusal goes to a manager", async ({
     page,
     browser,

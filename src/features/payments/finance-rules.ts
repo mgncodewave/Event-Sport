@@ -9,6 +9,9 @@ export type FinanceView = (typeof FINANCE_VIEWS)[number];
 /** The views the event's manager can open too: row security gives them no payment, only the cash and the limits. */
 export const SHARED_VIEWS: readonly FinanceView[] = ["caisses", "reglages"];
 
+/** A platform admin may read the payments (row security, `is_finance_of_event`) but never act on them: no Finance queues. */
+export const ADMIN_VIEWS: readonly FinanceView[] = ["paiements", ...SHARED_VIEWS];
+
 /** The view named by `?vue=`, or the first allowed one; an unknown or forbidden value is never an error page. */
 export function parseFinanceView(value: string | string[] | undefined, allowed: readonly FinanceView[]): FinanceView {
   const raw = Array.isArray(value) ? value[0] : value;

@@ -27,6 +27,7 @@ import {
   SettleDialog,
 } from "@/features/payments/finance-forms";
 import {
+  ADMIN_VIEWS,
   FINANCE_VIEWS,
   SHARED_VIEWS,
   deskCode,
@@ -83,8 +84,10 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
   const canMoney = context.roles.some(
     (grant) => grant.role === "finance" && (grant.eventId === null || grant.eventId === id),
   );
+  // Read-only: the money actions stay with Finance, the database refuses them to anyone else.
+  const canReadMoney = canMoney || context.roles.some((grant) => grant.role === "platform_admin");
   const canEditSettings = canManageEvent(context, id);
-  const allowed: readonly FinanceView[] = canMoney ? FINANCE_VIEWS : SHARED_VIEWS;
+  const allowed: readonly FinanceView[] = canMoney ? FINANCE_VIEWS : canReadMoney ? ADMIN_VIEWS : SHARED_VIEWS;
   const view = parseFinanceView((await searchParams).vue, allowed);
   const now = new Date();
 
@@ -92,7 +95,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
   let refunds: FinanceRefund[] = [];
   let sessions: FinanceSession[] = [];
   try {
-    if (canMoney) ({ payments, refunds } = await loadFinanceMoney(context.supabase, id));
+    if (canReadMoney) ({ payments, refunds } = await loadFinanceMoney(context.supabase, id));
     if (view === "caisses") sessions = await loadCashSessions(context.supabase, id);
   } catch {
     notFound();
@@ -215,7 +218,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
       key: "action",
       header: t.refunds.columns.action,
       cell: (p) =>
-        p.status === "confirmed" && p.mode !== "free" && !refundedPayments.has(p.id) ? (
+        canMoney && p.status === "confirmed" && p.mode !== "free" && !refundedPayments.has(p.id) ? (
           <RefundRequestDialog eventId={id} paymentId={p.id} label={p.reference} />
         ) : null,
     },
@@ -361,7 +364,11 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
       header: t.cash.columns.expected,
       numeric: true,
       cell: (s) =>
-        s.expectedFcfa !== null ? formatFcfa(s.expectedFcfa) : canMoney ? formatFcfa(bookOf(s.id)) : t.payments.none,
+        s.expectedFcfa !== null
+          ? formatFcfa(s.expectedFcfa)
+          : canReadMoney
+            ? formatFcfa(bookOf(s.id))
+            : t.payments.none,
     },
     {
       key: "counted",
@@ -408,7 +415,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
       back={{ href: `/staff/evenements/${id}`, label: t.back }}
     >
       <div className="flex flex-col gap-(--space-stack)">
-        {canMoney && (
+        {canReadMoney && (
           <div className="@container">
             <ul aria-label={t.summary.label} className="grid grid-cols-2 gap-3 sm:gap-(--space-stack) @3xl:grid-cols-5">
               <StatTile

@@ -20,7 +20,7 @@ import {
   webhookEventsOf,
   type HeldFile,
 } from "./helpers/payments";
-import { createStaff, staffSignIn } from "./helpers/staff";
+import { adminClient, createStaff, ORGANIZATION_ID, staffSignIn } from "./helpers/staff";
 
 /*
  * P07, the eight cases of the mock provider (and two more), end to end: the participant's screens, the application's own
@@ -109,6 +109,21 @@ test.describe("P07 paiement simulé avec Supabase @supabase", () => {
     await page.goto(`/inscriptions/${file.registrationId}/recu`);
     await expect(main(page)).toContainText(t.receipt.number(1));
     await expect(main(page)).toContainText(formatFcfa(5000));
+
+    // A platform admin who manages the event reads the payment one by one, without any Finance action.
+    await page.context().clearCookies();
+    const boss = await createStaff("event_manager", { eventId: file.event.id });
+    const grant = await adminClient()
+      .from("members")
+      .insert({ organization_id: ORGANIZATION_ID, profile_id: boss.id, role: "platform_admin" });
+    expect(grant.error).toBeNull();
+    await staffSignIn(page, boss, `/staff/evenements/${file.event.id}/paiements`);
+    await expect(main(page)).toContainText(payment.unique_reference);
+    await expect(page.getByRole("link", { name: t.finance.views["a-verifier"] })).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: `${t.finance.refunds.askAction} : ${payment.unique_reference}` }),
+    ).toHaveCount(0);
+    await expectSound(page);
   });
 
   test("02 declined: the file keeps its seat, and a second try with another number pays it", async ({ page }) => {

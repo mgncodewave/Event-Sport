@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ShieldAlert, UserPlus } from "lucide-react";
 import { StaffShell } from "@/components/app/staff-shell";
 import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
@@ -50,6 +50,18 @@ export default async function DocumentQueuePage({
     all.filter((row) => row.refusals < 3),
     filter,
   );
+  // A manager sees a file only from its third refusal: say so when files wait for a verifier, never a bare "nothing".
+  const isVerifier = context.roles.some(
+    (grant) => grant.role === "document_verifier" && (grant.eventId === null || grant.eventId === id),
+  );
+  let awaitingVerifier = 0;
+  if (!isVerifier && filter === "all" && rows.length === 0) {
+    const { data } = await context.supabase.rpc("event_registration_rows", { p_event_id: id });
+    awaitingVerifier = Math.max(
+      0,
+      (data ?? []).filter((row) => row.status === "documents_review").length - escalated.length,
+    );
+  }
 
   const link = (row: QueueRow) => (
     <Button asChild size="sm" variant="secondary">
@@ -133,7 +145,18 @@ export default async function DocumentQueuePage({
           </ul>
         </nav>
 
-        {rows.length === 0 ? (
+        {rows.length === 0 && awaitingVerifier > 0 ? (
+          <EmptyState
+            icon={UserPlus}
+            title={t.awaitingVerifier(awaitingVerifier)}
+            description={t.awaitingVerifierHint}
+            action={
+              <Button asChild variant="secondary" size="sm">
+                <Link href={`/staff/evenements/${id}/equipe`}>{t.manageTeam}</Link>
+              </Button>
+            }
+          />
+        ) : rows.length === 0 ? (
           <EmptyState title={t.empty} description={t.emptyHint} />
         ) : (
           <DataTable caption={t.queueCaption} columns={columns} rows={rows} rowKey={(row) => row.registrationId} />

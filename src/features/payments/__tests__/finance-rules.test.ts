@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ADMIN_VIEWS,
   deskCode,
   isGapAlert,
   needsDoubleValidation,
@@ -40,6 +41,11 @@ describe("parseFinanceView", () => {
   });
   it("reads the first value when the parameter is repeated", () => {
     expect(parseFinanceView(["reglages", "caisses"], all)).toBe("reglages");
+  });
+  it("gives a platform admin the payments list but none of the Finance queues", () => {
+    expect(parseFinanceView(undefined, ADMIN_VIEWS)).toBe("paiements");
+    expect(parseFinanceView("remboursements", ADMIN_VIEWS)).toBe("paiements");
+    expect(parseFinanceView("a-verifier", ADMIN_VIEWS)).toBe("paiements");
   });
 });
 
