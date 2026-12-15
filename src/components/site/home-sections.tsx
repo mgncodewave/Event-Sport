@@ -56,17 +56,22 @@ export function FeatureBand() {
   return (
     <section data-allow-overflow aria-label={t.bandLabel} className="relative my-4 overflow-hidden py-2 md:my-8">
       <div className="relative -rotate-1 bg-lime py-4 text-night shadow-glow md:-rotate-2 md:py-5">
-        <ul className="page-wide grid grid-cols-2 gap-x-4 gap-y-2 text-center md:flex md:flex-wrap md:items-center md:justify-center md:gap-x-10">
-          {t.band.map((item, index) => (
-            <li
-              key={item}
-              className="flex items-center justify-center gap-10 font-display text-base font-bold uppercase md:text-2xl"
-            >
-              {index > 0 && <span aria-hidden className="hidden size-2.5 rotate-45 bg-coral md:block" />}
-              {item}
-            </li>
+        {/* Ticker: the list, then an aria-hidden copy so the loop is seamless; still and wrapped under reduced motion. */}
+        <div className="marquee">
+          {[false, true].map((copy) => (
+            <ul key={String(copy)} aria-hidden={copy || undefined} className="marquee-track">
+              {t.band.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-10 pr-10 font-display text-lg font-bold whitespace-nowrap uppercase md:text-2xl"
+                >
+                  {item}
+                  <span aria-hidden className="size-2.5 rotate-45 bg-coral" />
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   );
