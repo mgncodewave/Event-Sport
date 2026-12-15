@@ -37,13 +37,7 @@ export async function StaffShell({
   return (
     <div className="min-h-dvh bg-forest p-2 sm:p-3">
       <div className="relative isolate flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-night text-white sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] lg:flex-row">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-40 left-1/4 size-[34rem] rounded-full bg-lime/10 blur-3xl" />
-          <div className="absolute -right-32 bottom-0 size-[28rem] rounded-full bg-coral/10 blur-3xl" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(11_23_20/0.2),rgb(5_13_11/0.6))]" />
-        </div>
-
-        <aside className="shrink-0 border-b border-white/8 bg-ink/85 p-3 backdrop-blur sm:p-4 lg:w-64 lg:border-r lg:border-b-0 lg:p-5 xl:w-72">
+        <aside className="shrink-0 border-b border-white/8 bg-ink p-3 sm:p-4 lg:w-64 lg:border-r lg:border-b-0 lg:p-5 xl:w-72">
           <div className="flex flex-col gap-3 lg:sticky lg:top-5 lg:h-[calc(100dvh-4rem)] lg:gap-7">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <Link href="/staff" className="flex min-h-11 items-center">
@@ -66,7 +60,7 @@ export async function StaffShell({
               <StaffNav variant="top" admin={admin} />
             </div>
             <div className="hidden lg:block">
-              <p className="mb-2 px-4 text-sm font-semibold tracking-[0.14em] text-white/85 uppercase">{t.section}</p>
+              <p className="mb-2 px-4 text-base font-semibold text-white/85">{t.section}</p>
               <StaffNav variant="side" admin={admin} />
             </div>
             <div className="mt-auto hidden flex-col gap-3 lg:flex">
@@ -80,10 +74,6 @@ export async function StaffShell({
                   {officialContact.phoneDisplay}
                 </a>
               </div>
-              <div
-                aria-hidden
-                className="h-1.5 rounded-full bg-[linear-gradient(90deg,var(--color-lime)_0_40%,var(--color-coral)_40%_60%,transparent_60%)]"
-              />
             </div>
           </div>
         </aside>
@@ -103,7 +93,7 @@ export async function StaffShell({
             id="contenu"
             className="theme-night flex min-w-0 flex-1 flex-col gap-(--space-stack) px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10"
           >
-            <header className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(90%_140%_at_100%_0%,rgb(184_242_59/0.16),transparent_55%),radial-gradient(70%_120%_at_0%_100%,rgb(255_112_77/0.12),transparent_60%),linear-gradient(160deg,#13261f,#08120f)] p-5 shadow-soft sm:p-6 lg:p-8">
+            <header className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#13241f] p-5 shadow-soft sm:p-6 lg:p-8">
               <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden xl:block">
                 <span className="absolute -top-4 -right-24 h-6 w-80 -rotate-[24deg] bg-lime/70" />
                 <span className="absolute top-6 -right-24 h-2.5 w-80 -rotate-[24deg] bg-coral/80" />
@@ -119,10 +109,7 @@ export async function StaffShell({
                       {back.label}
                     </Link>
                   ) : (
-                    <p className="mb-3 inline-flex items-center gap-3 text-sm font-bold tracking-[0.14em] text-lime uppercase">
-                      <span aria-hidden className="h-px w-8 bg-lime" />
-                      {t.space}
-                    </p>
+                    <p className="mb-2 text-base font-semibold text-lime">{t.space}</p>
                   )}
                   <h1 className="h-section break-words">{title}</h1>
                   {lead && <p className="mt-2 max-w-prose text-muted md:text-lg">{lead}</p>}

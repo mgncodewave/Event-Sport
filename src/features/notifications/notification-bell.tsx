@@ -153,7 +153,7 @@ export function NotificationBell({ profileId, initialUnread }: { profileId: stri
           {unread > 0 && (
             <span
               aria-hidden
-              className="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-xs leading-5 font-bold text-night"
+              className="absolute top-0 right-0 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-xs leading-5 font-bold text-night"
             >
               {unread > 9 ? "9+" : unread}
             </span>

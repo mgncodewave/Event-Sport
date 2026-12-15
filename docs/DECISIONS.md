@@ -481,3 +481,12 @@ L'assertion « exactement dix transitions » de `0016_payments.test.sql` porte d
 
 ### D-132 · 16/12/2026 · Documents de conception Word à mettre à jour par l'humain · À faire (Richard)
 Les sources Word ne sont pas modifiées par Claude. À reporter : **fiche technique** (02 : tables `payment_methods`, `payment_proofs`, colonnes de `payments` et `receipts`, machine d'états à 16 transitions, fonctions `start/declare/verify_manual_payment`, `void_receipt`, `verify_receipt`) ; **parcours** (03 / 01 : écran d'instructions et « Déclarer mon paiement », file « Paiements à vérifier », reçu imprimable, page publique de vérification) ; **sécurité** (09 : empreinte de l'expéditeur, URL signée 5 min, anti-IDOR, limitation de la vérification publique, auto-confirmation interdite).
+
+### D-141 · 15/12/2026 · E4 : surfaces plates, aucune décoration sans fonction · Prise (choix de Richard : « plus design, sans trace d'IA »)
+Plus de taches floues, de dégradés de fond, de rubans ni de bandes sous les titres. Plus de numérotation « 01 / 02 » ni de petit libellé en capitales au-dessus des titres : seules les vraies séquences (étapes) gardent leurs numéros. Les titres de colonnes des tableaux passent en minuscules avec une graisse semi-grasse. Détail et règles : `docs/DESIGN.md`.
+
+### D-142 · 15/12/2026 · E4 : sur les panneaux sombres, couleurs littérales, jamais les jetons qui s'inversent · Prise
+En thème nuit, `--color-ink`, `--color-paper`, etc. prennent des valeurs claires. Les panneaux toujours sombres utilisent donc `#13241f` / `#0b1714` en dur. Sans cela, le texte blanc devenait illisible (axe l'a signalé dès que les dégradés ont disparu).
+
+### D-143 · 15/12/2026 · E4 : une section vide n'est pas affichée ; actions de l'événement regroupées · Prise
+Avis et partenaires absents = section masquée (pas de faux contenu). La fiche événement du personnel regroupe ses actions en Préparer / Pendant l'événement / Argent, avec une seule action principale.
