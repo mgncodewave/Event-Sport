@@ -141,7 +141,7 @@ export function Team() {
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-titre" className="page-wide scroll-mt-6 pb-14 md:pb-20">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
         <div className="lg:sticky lg:top-8 lg:self-start">
           <SectionHead id="faq-titre" title={t.faq.title} />
           <p className="text-white/90">{t.faqAside.lead}</p>
@@ -156,8 +156,8 @@ export function Faq() {
         <div className="flex flex-col border-t border-white/15 lg:mt-6">
           {t.faq.items.map((item, index) => (
             <details key={item.q} name="faq" className="expand group border-b border-white/15" open={index === 0}>
-              <summary className="flex min-h-16 cursor-pointer items-center gap-4 py-4 text-lg font-semibold">
-                <span className="flex-1">{item.q}</span>
+              <summary className="flex min-h-16 cursor-pointer items-center gap-4 py-4 pr-1 text-lg font-semibold">
+                <span className="min-w-0 flex-1 break-words">{item.q}</span>
                 <Plus aria-hidden className="expand-icon size-5 shrink-0 text-lime" />
               </summary>
               <p className="max-w-3xl pb-5 text-white/85">{item.a}</p>

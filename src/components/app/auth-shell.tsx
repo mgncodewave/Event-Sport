@@ -63,10 +63,12 @@ export function AuthShell({
       </Stadium>
 
       <div className="flex flex-1 flex-col bg-paper px-5 pt-6 pb-5 sm:px-8 lg:px-10 lg:py-6">
+        {/* The other space (participant or staff) is rarely the next page: no prefetch, its code stays off this page (E6). */}
         <p className="flex flex-wrap items-center justify-end gap-x-2 text-sm text-muted max-lg:hidden">
           {other.question}
           <Link
             href={other.href}
+            prefetch={false}
             className="inline-flex min-h-11 items-center font-semibold text-forest underline underline-offset-4"
           >
             {other.link}
@@ -83,6 +85,7 @@ export function AuthShell({
             {other.question}
             <Link
               href={other.href}
+              prefetch={false}
               className="inline-flex min-h-11 items-center font-semibold text-forest underline underline-offset-4"
             >
               {other.link}

@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 15 décembre 2026 (lot E1, phase E4).
-Phase en cours : **lot d'évolutions E1, phase E4 Refonte du design terminée (ARRÊT : validation visuelle de Richard avant E5 Performance)**. Phases du lot : E0 audit, E1 notifications, E2 paiement manuel, E3 vérification e-mail, E4 design, E5 performance, E6 retest.
+Dernière mise à jour : 15 décembre 2026 (lot E1 terminé : E4, E5, E6).
+Phase en cours : **lot d'évolutions E1, terminé (E4 design en deux passes, E5 performance, E6 retest). ARRÊT final : recette manuelle `docs/RECETTE_E1.md` et réglages de mise en ligne par Richard**. Phases du lot : E0 audit, E1 notifications, E2 paiement manuel, E3 vérification e-mail, E4 design, E5 performance, E6 retest.
 
 ## Tableau des phases
 
@@ -19,7 +19,9 @@ Phase en cours : **lot d'évolutions E1, phase E4 Refonte du design terminée (A
 | P09 | Accueil hors ligne (S21, S22) | R2 | Codé (ARRÊT) | 08/12/2026 | Test sur vrais téléphones Android à faire par Richard (procédure dans `docs/EXPLOITATION.md` §2) ; e2e sans base exécutés ici, caméra non testable ici |
 | P10 | Notifications SMS et e-mail | R2 | Codé (ARRÊT) | 08/12/2026 | Textes à valider par la communication ; expéditeur SMS et adresse e-mail (D-109) ; planificateur par minute externe (D-111) ; e2e non écrit (mocks vérifiés en unitaire et pgTAP) |
 | P10 | Notifications SMS et e-mail | R2 | À faire | | Nom d'expéditeur SMS, adresse d'envoi |
-| E4 | Refonte design, lot 1 (coque, accueil, fiche événement, formulaires) | R2 | Fait (D-141 à D-143, `docs/DESIGN.md`) | 15/12/2026 | Tuiles du tableau de bord, longueur de l'accueil, cartes d'événements pour plus tard |
+| E4 | Refonte design (deux passes : PR #55 puis `feat/e4-design`) | R2 | Fait (D-141 à D-146, `docs/DESIGN.md`) | 15/12/2026 | Validation visuelle de Richard ; mode sombre non traité |
+| E5 | Performance | R2 | Fait (D-145, `docs/PERF_REPORT.md`) | 15/12/2026 | JS public 171 à 201 Ko pour 150 visés (noyau React/Next 113 Ko) ; LCP de l'accueil de porte 3,0 s à froid |
+| E6 | Retest, revue adverse, recette | R2 | Fait (`docs/TEST_REPORT.md`, `docs/RECETTE_E1.md`) | 15/12/2026 | Recette manuelle sur téléphones et paiements réels à jouer |
 | P11 | Tableau de bord, participants, exports, risques, admin, audit | R2 | À faire | | X1 et X2 périmètre R2 |
 | P12 | Qualité, sécurité, mise en production | — | À faire | | Test d'intrusion externe, relecture juridique |
 
