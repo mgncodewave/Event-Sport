@@ -10,6 +10,7 @@ import { FileBody, Recap } from "@/features/registrations/file-view";
 import { getAuthContext } from "@/server/auth/guards";
 import { loadDocumentSlots } from "@/server/documents/queries";
 import { serverEnv } from "@/lib/env";
+import { loadManualPayment, loadManualReceived, loadPaymentMethods } from "@/server/payments/manual";
 import { loadCurrentPayment, loadReceiptNumber } from "@/server/payments/queries";
 import { loadHealthNote, loadRegistration } from "@/server/registrations/queries";
 import { messages } from "@/messages/fr";
@@ -57,6 +58,17 @@ export default async function RegistrationPage({ params }: PageProps<"/inscripti
       ? loadReceiptNumber(context.supabase, file.id)
       : Promise.resolve(null),
   ]);
+  const pendingPayment = file.effectiveStatus === "pending_payment";
+  const methods =
+    pendingPayment && file.amountFcfa > 0 ? await loadPaymentMethods(context.supabase, file.event.id) : [];
+  const manual =
+    methods.length > 0
+      ? {
+          methods,
+          payment: await loadManualPayment(context.supabase, file.id, file.reservedUntil),
+          receivedFcfa: await loadManualReceived(context.supabase, file.id),
+        }
+      : undefined;
   const env = serverEnv();
   const sandbox = env.APP_ENV !== "production" && env.PAYMENT_PROVIDER === "mock";
   const rules = rulesResult.data
@@ -87,6 +99,7 @@ export default async function RegistrationPage({ params }: PageProps<"/inscripti
                 payment,
                 sandbox,
                 receiptNumber,
+                manual,
               }}
             />
             {file.effectiveStatus === "validated" && (

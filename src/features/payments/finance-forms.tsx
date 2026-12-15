@@ -23,7 +23,7 @@ import { messages } from "@/messages/fr";
 const t = messages.payments.finance;
 
 /** Success in green text, failure in red with the way back when a fresh sign-in is needed (money actions ask for one). */
-function Outcome({ result, next }: { result: FinanceResult | null; next: string }) {
+export function Outcome({ result, next }: { result: FinanceResult | null; next: string }) {
   if (!result) return null;
   if (result.ok) {
     return (
@@ -51,7 +51,7 @@ function Outcome({ result, next }: { result: FinanceResult | null; next: string 
  * A modal with a form. The answer stays inside it (a refresh would remove the row that opened it), and the page is
  * refreshed only when the person closes the modal after a success.
  */
-function FormDialog({
+export function FormDialog({
   trigger,
   title,
   description,

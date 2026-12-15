@@ -118,6 +118,14 @@ Phase en cours : **lot d'évolutions E1, phase E1 Notifications terminée (ARRÊ
 - Tests : unitaires 654 verts, pgTAP 25 fichiers verts, e2e `notifications.spec.ts` (action → cloche → lu, temps réel, préférences, axe) vert en 360 px et desktop.
 - Décisions D-115 à D-123.
 
+### Lot E1, phase E2 Paiement manuel Airtel / Moov (16/12/2026)
+- Base : migrations `20261216085000_manual_payment_enums.sql` et `20261216090000_manual_payments.sql` (numéros de l'organisateur, déclaration, preuves, file de vérification, décisions confirmer / refuser / demander un complément, paiement partiel, reçus annulables et vérifiables, rappels 24 h et expiration). pgTAP `0025` : 63 assertions ; `0016` ajusté (D-131).
+- Participant : instructions (montant, référence ES-AAAA-XXXXXX, numéro, bénéficiaire, échéance, 4 étapes), « Déclarer mon paiement » reprenable hors ligne, capture compressée ≤ 1 Mo.
+- Organisateur : `/staff/paiements/a-verifier` (filtres événement, opérateur, attente > 24 h ; documents, même expéditeur, preuve en URL signée), numéros Airtel / Moov dans les réglages finance de l'événement.
+- Reçus : `/recus/[id]` imprimable A4 noir et blanc avec QR, hors ligne une fois ouvert ; `/verifier-recu/[code]` public et limité.
+- Tests : unitaires 662 verts, pgTAP 26 fichiers verts, e2e `manual-payments.spec.ts` (20 confirmations simultanées sans trou, Moov refus puis redéclaration, complément, partiel, transaction réutilisée, organisateur tiers refusé, Airtel par les écrans, impression, vérification publique valide puis annulée, axe) vert.
+- Décisions D-124 à D-132.
+
 ## Reste à faire
 
 P10 à P12. Écran de régénération des codes de secours : avec la console du personnel (P11). Image de couverture d'un événement : toujours reportée (D-039) ; la vitrine fonctionne sans.

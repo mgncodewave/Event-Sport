@@ -33,6 +33,7 @@ export type EmailKind =
   | "payment.instructions"
   | "payment.declared"
   | "payment.rejected"
+  | "payment.needs_info"
   | "organizer.registration_new"
   | "organizer.documents_pending"
   | "organizer.payment_declared"
@@ -51,6 +52,7 @@ export const emailKinds: readonly EmailKind[] = [
   "payment.instructions",
   "payment.declared",
   "payment.rejected",
+  "payment.needs_info",
   "organizer.registration_new",
   "organizer.documents_pending",
   "organizer.payment_declared",
@@ -402,6 +404,19 @@ function body({ kind, audience: a, vars, now }: RenderInput, short: boolean): Bo
           `Motif : ${vars.reason?.trim() || tuVous(a, "voir ton dossier", "voir le dossier")}.`,
         ],
       };
+    case "payment.needs_info":
+      return {
+        title: "Complément demandé",
+        link: true,
+        lines: [
+          tuVous(
+            a,
+            `${e} : l'organisateur a besoin d'une précision sur ton paiement.`,
+            `${e} : l'organisateur a besoin d'une précision sur le paiement pour ${p}.`,
+          ),
+          `Message : ${vars.reason?.trim() || tuVous(a, "voir ton dossier", "voir le dossier")}.`,
+        ],
+      };
     case "organizer.registration_new": {
       const n = vars.count ?? 1;
       return {
@@ -524,6 +539,8 @@ function emailHtml(m: {
 /** Screen the e-mail opens: the file for a participant, the event (or its documents) in the back-office. */
 function deepLink({ kind, registrationId, eventId }: RenderInput, base: string): string {
   if (kind.startsWith("admin.")) return `${base}/staff/administration`;
+  if (kind === "organizer.payment_declared" && eventId)
+    return `${base}/staff/paiements/a-verifier?evenement=${eventId}`;
   if (kind.startsWith("organizer.") && eventId) {
     const documents = kind === "organizer.documents_pending" || kind === "organizer.registration_stale";
     return `${base}/staff/evenements/${eventId}${documents ? "/documents" : ""}`;

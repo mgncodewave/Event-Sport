@@ -9,7 +9,7 @@ export interface ReceiptData {
   event_name: string;
   amount_fcfa: number;
   issued_at: string;
-  mode: "mobile_money" | "cash" | "free";
+  mode: "mobile_money" | "cash" | "free" | "manual";
   unique_reference: string;
   participant_label: string;
   category_label: string;

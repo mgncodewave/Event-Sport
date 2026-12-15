@@ -8,6 +8,9 @@
 const CACHE = "billet-hors-ligne-v1";
 const SHELL = "/billet-hors-ligne";
 const TICKET_PAGE = /^\/inscriptions\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/billet\/?$/i;
+// E2: a receipt already opened on this phone is drawn from what the phone kept (localStorage), same rule as the ticket.
+const RECEIPT_SHELL = "/recu-hors-ligne";
+const RECEIPT_PAGE = /^\/recus\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -34,9 +37,18 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-  if (url.pathname === SHELL) {
+  const receipt = RECEIPT_PAGE.exec(url.pathname);
+  if (receipt) {
     event.respondWith(
-      fetch(request).catch(async () => (await caches.match(SHELL, { cacheName: CACHE })) || Response.error()),
+      fetch(request).catch(() =>
+        Response.redirect(new URL(`${RECEIPT_SHELL}?id=${receipt[1]}`, self.location.origin).href, 302),
+      ),
+    );
+    return;
+  }
+  if (url.pathname === SHELL || url.pathname === RECEIPT_SHELL) {
+    event.respondWith(
+      fetch(request).catch(async () => (await caches.match(url.pathname, { cacheName: CACHE })) || Response.error()),
     );
   }
 });

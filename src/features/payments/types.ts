@@ -1,4 +1,6 @@
-export type PaymentState = "pending" | "confirmed" | "failed" | "expired" | "mismatch";
+import type { Database } from "@/lib/supabase/database.types";
+
+export type PaymentState = Database["public"]["Enums"]["payment_status"];
 
 /** What the screens know of a payment: never the payer's full number, never anything the aggregator said. */
 export interface PaymentView {

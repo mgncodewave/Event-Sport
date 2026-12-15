@@ -305,6 +305,46 @@ export interface Database {
           created_by: string;
           created_at: Timestamp;
           updated_at: Timestamp;
+          payment_method_id: string | null;
+          transaction_id: string | null;
+          sender_hash: string | null;
+          declared_paid_at: Timestamp | null;
+          declared_at: Timestamp | null;
+          declaration_count: number;
+          verified_by: string | null;
+          verified_at: Timestamp | null;
+          decision_note: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      payment_methods: {
+        Row: {
+          id: string;
+          event_id: string;
+          operator: "airtel" | "moov";
+          phone_e164: string;
+          beneficiary_name: string;
+          instructions: string | null;
+          active: boolean;
+          updated_by: string | null;
+          created_at: Timestamp;
+          updated_at: Timestamp;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      payment_proofs: {
+        Row: {
+          id: string;
+          payment_id: string;
+          storage_path: string;
+          content_type: "image/jpeg" | "image/png" | "image/webp";
+          size_bytes: number;
+          uploaded_by: string;
+          created_at: Timestamp;
         };
         Insert: never;
         Update: never;
@@ -320,6 +360,12 @@ export interface Database {
           amount_fcfa: number;
           issued_at: Timestamp;
           issued_by: string | null;
+          verification_code: string;
+          snapshot: Json;
+          status: "issued" | "voided";
+          void_reason: string | null;
+          voided_at: Timestamp | null;
+          voided_by: string | null;
         };
         Insert: never;
         Update: never;
@@ -506,6 +552,8 @@ export interface Database {
           refund_double_validation_fcfa: number;
           refund_daily_cap_fcfa: number;
           cash_gap_alert_fcfa: number;
+          manual_payment_hours: number;
+          receipt_mentions: string | null;
           updated_by: string | null;
           updated_at: Timestamp;
         };
@@ -1040,6 +1088,82 @@ export interface Database {
           desk_code: string;
         }[];
       };
+      set_payment_method: {
+        Args: {
+          p_event_id: string;
+          p_operator: "airtel" | "moov";
+          p_phone_e164: string;
+          p_beneficiary: string;
+          p_instructions: string | null;
+          p_active: boolean;
+        };
+        Returns: string;
+      };
+      set_receipt_mentions: { Args: { p_event_id: string; p_mentions: string | null }; Returns: undefined };
+      start_manual_payment: {
+        Args: { p_registration_id: string };
+        Returns: { ok: boolean; code: string; payment_id: string | null }[];
+      };
+      declare_manual_payment: {
+        Args: {
+          p_payment_id: string;
+          p_operator: "airtel" | "moov";
+          p_sender_masked: string;
+          p_sender_hash: string;
+          p_transaction_id: string;
+          p_paid_at: Timestamp;
+        };
+        Returns: { ok: boolean; code: string }[];
+      };
+      verify_manual_payment: {
+        Args: {
+          p_payment_id: string;
+          p_decision: "confirm" | "reject" | "needs_info";
+          p_received?: number | null;
+          p_note?: string | null;
+          p_accept_difference?: boolean;
+        };
+        Returns: { ok: boolean; code: string; decision: string | null }[];
+      };
+      manual_payments_to_verify: {
+        Args: { p_event_id?: string | null; p_operator?: string | null; p_limit?: number };
+        Returns: {
+          payment_id: string;
+          event_id: string;
+          event_name: string;
+          registration_id: string;
+          participant_name: string;
+          registration_status: string;
+          documents_ok: boolean;
+          amount_fcfa: number;
+          operator: "airtel" | "moov";
+          payer_masked: string | null;
+          transaction_id: string;
+          declared_paid_at: Timestamp;
+          declared_at: Timestamp;
+          declaration_count: number;
+          unique_reference: string;
+          has_proof: boolean;
+          same_sender: number;
+          self_file: boolean;
+        }[];
+      };
+      record_payment_proof: {
+        Args: { p_payment_id: string; p_user_id: string; p_path: string; p_content_type: string; p_size: number };
+        Returns: string;
+      };
+      void_receipt: { Args: { p_receipt_id: string; p_reason: string }; Returns: { ok: boolean; code: string }[] };
+      verify_receipt: {
+        Args: { p_code: string };
+        Returns: {
+          valid: boolean;
+          number: number;
+          amount_fcfa: number;
+          event_name: string;
+          issued_at: Timestamp;
+          voided: boolean;
+        }[];
+      };
       receipt_for_print: {
         Args: { p_payment_id: string };
         Returns: {
@@ -1199,8 +1323,17 @@ export interface Database {
       sex: "female" | "male";
       guardian_relationship: "mother" | "father" | "legal_guardian" | "other";
       guardian_link_status: "pending_verification" | "verified" | "rejected" | "revoked";
-      payment_status: "pending" | "confirmed" | "failed" | "expired" | "mismatch";
-      payment_mode: "mobile_money" | "cash" | "free";
+      payment_status:
+        | "pending"
+        | "confirmed"
+        | "failed"
+        | "expired"
+        | "mismatch"
+        | "awaiting_payment"
+        | "declared"
+        | "needs_info"
+        | "rejected";
+      payment_mode: "mobile_money" | "cash" | "free" | "manual";
       ticket_status: "pending" | "active" | "used" | "revoked";
       checkin_outcome: "accepted" | "duplicate" | "refused" | "pending" | "override";
       risk_status: "open" | "mitigating" | "accepted" | "closed";
