@@ -35,7 +35,9 @@ export async function StaffShell({
   children: ReactNode;
 }) {
   // The page has already checked access; this only decides whether the administration entry is shown.
-  const admin = (await getAuthContext())?.roles.some((grant) => grant.role === "platform_admin") ?? false;
+  const roles = (await getAuthContext())?.roles ?? [];
+  const admin = roles.some((grant) => grant.role === "platform_admin");
+  const manager = roles.some((grant) => grant.role === "event_manager" && !grant.eventId);
   return (
     <div className="min-h-dvh bg-forest p-2 sm:p-3">
       <div className="relative isolate flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-night text-white sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem] lg:flex-row">
@@ -64,11 +66,11 @@ export async function StaffShell({
               </div>
             </div>
             <div className="lg:hidden">
-              <StaffNav variant="top" admin={admin} />
+              <StaffNav variant="top" admin={admin} manager={manager} />
             </div>
             <div className="hidden lg:block">
               <p className="mb-2 px-4 text-sm font-semibold text-white/85">{t.section}</p>
-              <StaffNav variant="side" admin={admin} />
+              <StaffNav variant="side" admin={admin} manager={manager} />
             </div>
             <div className="mt-auto hidden flex-col gap-3 lg:flex">
               <div className="border-t border-white/10 pt-4">

@@ -30,6 +30,7 @@ import { sec_participantsAdmin } from "./sections/participantsAdmin";
 import { sec_risksAdmin } from "./sections/risksAdmin";
 import { sec_accountsAdmin } from "./sections/accountsAdmin";
 import { sec_adminConsole } from "./sections/adminConsole";
+import { sec_orgTeam } from "./sections/orgTeam";
 export const messages = {
   app: sec_app,
   home: sec_home,
@@ -62,6 +63,7 @@ export const messages = {
   risksAdmin: sec_risksAdmin,
   accountsAdmin: sec_accountsAdmin,
   adminConsole: sec_adminConsole,
+  orgTeam: sec_orgTeam,
 } as const;
 
 export type Messages = typeof messages;
