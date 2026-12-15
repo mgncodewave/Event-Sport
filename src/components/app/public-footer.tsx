@@ -1,3 +1,4 @@
+import { sec_help } from "@/messages/sections/help";
 import { BrandLogo } from "@/components/app/brand-logo";
 import { Mail, Phone } from "lucide-react";
 import Link from "next/link";
@@ -39,6 +40,9 @@ export function PublicFooter({ tone = "solid" }: { tone?: "solid" | "overlay" })
           </Link>
           <Link href="/#etudes-de-cas" className={linkClass}>
             {t.cases}
+          </Link>
+          <Link href="/aide" className={linkClass}>
+            {sec_help.navLabel}
           </Link>
           <Link href="/#faq" className={linkClass}>
             {t.faq}

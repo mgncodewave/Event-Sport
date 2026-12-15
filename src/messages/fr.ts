@@ -23,6 +23,7 @@ import { sec_documents } from "./sections/documents";
 import { sec_door } from "./sections/door";
 import { sec_checkinAdmin } from "./sections/checkinAdmin";
 import { sec_notifications } from "./sections/notifications";
+import { sec_help } from "./sections/help";
 import { sec_form } from "./sections/form";
 import { sec_ui } from "./sections/ui";
 import { sec_styleguide } from "./sections/styleguide";
@@ -64,6 +65,7 @@ export const messages = {
   accountsAdmin: sec_accountsAdmin,
   adminConsole: sec_adminConsole,
   orgTeam: sec_orgTeam,
+  help: sec_help,
 } as const;
 
 export type Messages = typeof messages;

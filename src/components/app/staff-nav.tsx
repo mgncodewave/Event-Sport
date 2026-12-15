@@ -3,6 +3,7 @@
 import {
   Banknote,
   CalendarDays,
+  CircleHelp,
   FileCheck2,
   LayoutDashboard,
   ShieldCheck,
@@ -13,6 +14,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
+import { sec_help } from "@/messages/sections/help";
 import { sec_orgTeam } from "@/messages/sections/orgTeam";
 import { sec_staff } from "@/messages/sections/staff";
 
@@ -45,6 +47,7 @@ const links: NavLink[] = [
   { href: "/staff/paiements", label: t.finance, icon: Wallet, match: (path) => MONEY_PATH.test(path) },
 ];
 const teamLink: NavLink = { href: "/staff/equipe", label: sec_orgTeam.navLabel, icon: Users };
+const helpLink: NavLink = { href: "/staff/aide", label: sec_help.navLabel, icon: CircleHelp };
 const adminLink: NavLink = { href: "/staff/administration", label: t.admin, icon: ShieldCheck };
 
 /**
@@ -65,7 +68,7 @@ export function StaffNav({
   return (
     <nav aria-label={t.label}>
       <ul className={cn("flex gap-1.5", side ? "flex-col" : "flex-wrap")}>
-        {[...links, ...(manager ? [teamLink] : []), ...(admin ? [adminLink] : [])].map(
+        {[...links, ...(manager ? [teamLink] : []), ...(admin ? [adminLink] : []), helpLink].map(
           ({ href, label, icon: Icon, exact, match }) => {
             const current = match
               ? match(pathname)

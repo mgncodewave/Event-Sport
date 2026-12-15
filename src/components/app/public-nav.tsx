@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { sec_help } from "@/messages/sections/help";
 import { sec_home } from "@/messages/sections/home";
 
 const messages = { home: sec_home } as const;
 
 const t = messages.home.nav;
 
-export type PublicSection = "home" | "events" | "none";
+export type PublicSection = "home" | "events" | "help" | "none";
 
 export interface NavItem {
   href: string;
@@ -19,7 +20,7 @@ export function publicNavItems(current: PublicSection): NavItem[] {
   return [
     { href: "/", label: t.home, current: current === "home" },
     { href: "/evenements", label: t.events, current: current === "events" },
-    { href: "/#faq", label: t.faq, current: false },
+    { href: "/aide", label: sec_help.navLabel, current: current === "help" },
     { href: "/#contact", label: t.contact, current: false },
   ];
 }
