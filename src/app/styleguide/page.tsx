@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Skeleton } from "@/components/ui/layout";
 import { DataTable } from "@/components/ui/data-table";
+import { SportScene } from "@/components/ui/sport-scene";
 import { Stadium } from "@/components/ui/stadium";
 import { StatusBadge, type RegistrationStatus } from "@/components/ui/status-badge";
 import { formatFcfa } from "@/lib/money";
@@ -147,16 +148,22 @@ export default async function StyleguidePage() {
             <EmptyState title="Aucune inscription" description="Les inscriptions apparaîtront ici." />
           </div>
         </section>
-        <section aria-labelledby="sg-motif">
-          <h2 id="sg-motif" className="h-sub mb-3">
-            Motif de marque
+        <section aria-labelledby="sg-sport">
+          <h2 id="sg-sport" className="h-sub mb-3">
+            Décor sportif animé
           </h2>
           <p className="mb-3 max-w-prose text-muted">
-            Couloirs de piste fixes à 11°, seulement derrière les bandeaux nuit (DESIGN.md §3). Rien ne bouge.
+            Derrière toutes les pages : sur fond sombre (accueil, connexions, cadre de l’espace équipe) et, très
+            discret, sur le papier clair. Coupé avec « réduire les animations ».
           </p>
-          <Stadium className="h-48 rounded-card">
-            <span className="sr-only">Exemple de bandeau nuit</span>
-          </Stadium>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Stadium sports className="h-80 rounded-card">
+              <span className="sr-only">Exemple sur fond sombre</span>
+            </Stadium>
+            <div className="paper relative isolate h-80 overflow-hidden rounded-card border border-line">
+              <SportScene tone="light" />
+            </div>
+          </div>
         </section>
       </main>
     </div>

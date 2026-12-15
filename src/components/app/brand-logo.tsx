@@ -51,9 +51,16 @@ export function BrandLogo({
   );
 }
 
-/** Hairline under a solid header, where the night band of the page starts (DESIGN.md: no decorative stripes). */
+/** Brand stripe under the dark bars: lime and coral slanted strips, like the "éléments graphiques" of the board. */
 export function BrandStripe({ className }: { className?: string }) {
   return (
-    <span aria-hidden className={cn("pointer-events-none absolute inset-x-0 bottom-0 h-px bg-white/10", className)} />
+    <span
+      aria-hidden
+      className={cn("pointer-events-none absolute inset-x-0 bottom-0 h-[3px]", className)}
+      style={{
+        background:
+          "linear-gradient(100deg, var(--color-lime) 0 62%, transparent 62% 63%, var(--color-coral) 63% 82%, transparent 82% 83%, var(--color-forest) 83%)",
+      }}
+    />
   );
 }
