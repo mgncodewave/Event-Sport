@@ -14,7 +14,7 @@ import { holdSeat } from "./helpers/payments";
 const t = messages.notifications;
 const bell = (page: import("@playwright/test").Page) => page.getByTestId("notification-bell").first();
 
-test("a held seat shows in the bell, then is marked as read", async ({ page }) => {
+test("a held seat shows in the bell, then is marked as read @supabase", async ({ page }) => {
   const held = await holdSeat();
   await signInByPhone(page, held.account);
   await page.goto("/inscriptions");
@@ -44,7 +44,7 @@ test("a held seat shows in the bell, then is marked as read", async ({ page }) =
   await expect(bell(page)).toHaveAttribute("aria-label", `${t.bell}, ${t.unread(1)}`, { timeout: 70_000 });
 });
 
-test("the notifications page and the preferences are reachable and accessible", async ({ page }) => {
+test("the notifications page and the preferences are reachable and accessible @supabase", async ({ page }) => {
   const held = await holdSeat();
   await signInByPhone(page, held.account);
   await page.goto("/notifications");
