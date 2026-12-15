@@ -174,7 +174,7 @@ export function TicketScreen({ registrationId, initial }: { registrationId: stri
             {view.eventName}
           </h2>
           <p
-            className={`bib-label inline-flex items-center gap-2 self-start rounded-tag px-2 py-1 ${
+            className={`bib-label rounded-tag inline-flex items-center gap-2 self-start px-2 py-1 ${
               view.status === "active" ? "bg-lime text-night" : "bg-white/15 text-white"
             } print:bg-white print:text-black`}
             data-ticket-status={view.status}
