@@ -100,6 +100,9 @@ export default async function AdministrationPage({ searchParams }: PageProps<"/s
         <Link href="/staff/administration/comptes" className="font-semibold underline">
           {t.accountsLink}
         </Link>
+        <Link href="/staff/administration/organisateurs" className="font-semibold underline">
+          {messages.staff.applications.title}
+        </Link>
         <section aria-labelledby="health">
           <h2 id="health" className="h-sub mb-3">
             {t.health.title}
