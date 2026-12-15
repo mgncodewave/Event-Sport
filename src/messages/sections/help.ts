@@ -245,3 +245,5 @@ export const sec_help = {
 } as const;
 
 export type StaffHelpId = (typeof staffTopics)[number]["id"];
+
+export type PublicHelpId = (typeof publicTopics)[number]["id"];
