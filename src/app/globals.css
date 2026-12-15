@@ -182,8 +182,9 @@
   }
 
   /*
-   * Stadium: the dark surface with lane lines and light streaks "running" along them. Pure CSS, composited
-   * transforms only (no JavaScript, no filters): cheap on entry-level Android phones. Everything is decorative.
+   * Stadium: the night surface with the brand motif, still track lanes rising at 11 degrees (DESIGN.md §3). The lanes
+   * are hard-stop stripes painted by a pseudo-element: no extra element over the text (axe measured rotated lane
+   * elements as part of the text background), nothing moves. `.lanes` paints the same motif on any other block.
    */
   .stadium {
     position: relative;
@@ -192,25 +193,27 @@
     overflow: hidden;
     overflow: clip;
     color: #fff;
-    /* A flat night surface (DESIGN.md §5: no gradient, no halo). */
     background: var(--color-ink);
   }
-  .stadium-lanes {
+  .stadium::before,
+  .lanes::before {
+    content: "";
     position: absolute;
     z-index: -1;
-    inset: -30% -25%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
+    inset: 0;
     pointer-events: none;
-    transform: rotate(-11deg);
+    background: repeating-linear-gradient(
+      169deg,
+      transparent 0 calc(var(--lane-gap, 5rem) - 1px),
+      rgb(255 255 255 / 0.08) calc(var(--lane-gap, 5rem) - 1px) var(--lane-gap, 5rem)
+    );
   }
-  .stadium-lane {
+  .stadium-band {
+    --lane-gap: 7rem;
+  }
+  .lanes {
     position: relative;
-    height: 1px;
-    transform-origin: left center;
-    /* Track lanes, still: the brand motif behind night bands only. */
-    background: rgb(255 255 255 / 0.09);
+    isolation: isolate;
   }
   /* Panel on a night surface: a flat, slightly lighter plate with a hairline (no frosted glass, no shadow). */
   .glass {

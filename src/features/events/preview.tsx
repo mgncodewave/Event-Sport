@@ -138,7 +138,7 @@ export function EventPreview({ model, idPrefix = "preview" }: { model: PreviewMo
       aria-label={t.preview.title}
       className="overflow-hidden rounded-card border border-line bg-surface shadow-soft-sm"
     >
-      <header className="bg-ink px-5 py-6 text-paper">
+      <header className="bg-night px-5 py-6 text-white">
         <div className="flex flex-wrap items-center gap-2">
           <EventStatusBadge status={model.status} />
           {model.status !== "draft" && <RegistrationBadge state={model.registration} />}

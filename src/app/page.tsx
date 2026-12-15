@@ -37,7 +37,9 @@ export const metadata: Metadata = {
  */
 function HeroArt({ target }: { target: string }) {
   return (
-    <div className="relative isolate grid min-h-[32rem] place-items-center overflow-hidden rounded-card bg-pine">
+    <div
+      className={`grid min-h-[32rem] place-items-center overflow-hidden rounded-card bg-pine ${heroPhoto ? "relative isolate" : "lanes"}`}
+    >
       {heroPhoto ? (
         <Image
           src={heroPhoto.src}
@@ -48,13 +50,7 @@ function HeroArt({ target }: { target: string }) {
           sizes="(min-width: 1024px) 40vw, 90vw"
           className="absolute inset-0 -z-10 size-full object-cover opacity-60"
         />
-      ) : (
-        <div aria-hidden className="stadium-lanes">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <span key={i} className="stadium-lane" />
-          ))}
-        </div>
-      )}
+      ) : null}
       <PhoneTicket target={target} className="rotate-[-4deg]" />
     </div>
   );

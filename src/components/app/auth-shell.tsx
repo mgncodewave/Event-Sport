@@ -39,7 +39,7 @@ export function AuthShell({
       className="flex min-h-dvh flex-col bg-paper lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
     >
       <Stadium className="flex shrink-0 flex-col">
-        <div className="flex flex-1 flex-col justify-between gap-8 px-5 py-4 sm:px-8 lg:px-12 lg:py-10">
+        <div className="relative z-10 flex flex-1 flex-col justify-between gap-8 px-5 py-4 sm:px-8 lg:px-12 lg:py-10">
           <Link href="/" className="flex min-h-11 items-center gap-3 self-start">
             <BrandLogo />
           </Link>
