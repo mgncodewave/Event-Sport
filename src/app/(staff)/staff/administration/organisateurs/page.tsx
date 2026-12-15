@@ -6,7 +6,9 @@ import { Badge } from "@/components/ui/status-badge";
 import { OrganizerDecision } from "@/features/accounts/organizer-decision";
 import { formatDayTime } from "@/lib/dates";
 import { guardStaffPage } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_staff } from "@/messages/sections/staff";
+
+const messages = { staff: sec_staff } as const;
 
 const t = messages.staff.applications;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };

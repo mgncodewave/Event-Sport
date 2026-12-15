@@ -8,7 +8,9 @@ import { KeepReceiptOffline } from "@/features/payments/receipt-offline";
 import { VerifiableReceipt, receiptFromRow } from "@/features/payments/verifiable-receipt";
 import { publicEnv } from "@/lib/env";
 import { getAuthContext } from "@/server/auth/guards";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.receipt;
 

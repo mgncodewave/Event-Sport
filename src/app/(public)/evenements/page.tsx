@@ -20,7 +20,9 @@ import {
 import { log } from "@/lib/log";
 import type { PublicEvent } from "@/features/catalog/types";
 import { loadCatalog } from "@/server/catalog/queries";
-import { messages } from "@/messages/fr";
+import { sec_catalog } from "@/messages/sections/catalog";
+
+const messages = { catalog: sec_catalog } as const;
 
 const t = messages.catalog;
 

@@ -6,7 +6,9 @@ import { Card } from "@/components/ui/layout";
 import { PhoneChangeForm } from "@/features/auth/phone-change-form";
 import { getAuthContext } from "@/server/auth/guards";
 import { phoneLoginEnabled } from "@/server/auth/phone-login";
-import { messages } from "@/messages/fr";
+import { sec_phoneChange } from "@/messages/sections/phoneChange";
+
+const messages = { phoneChange: sec_phoneChange } as const;
 
 export const metadata: Metadata = { title: messages.phoneChange.title, robots: { index: false } };
 export const instant = false;

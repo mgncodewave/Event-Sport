@@ -9,7 +9,9 @@ import { groupByDay } from "@/features/notifications/catalog";
 import { MarkAllRead } from "@/features/notifications/mark-all-read";
 import { NotificationList } from "@/features/notifications/notification-list";
 import { getAuthContext } from "@/server/auth/guards";
-import { messages } from "@/messages/fr";
+import { sec_notifications } from "@/messages/sections/notifications";
+
+const messages = { notifications: sec_notifications } as const;
 
 const t = messages.notifications;
 const PAGE_SIZE = 20;

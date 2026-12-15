@@ -78,3 +78,8 @@ Chaque composant documente repos, survol, focus visible, désactivé, erreur, ch
 ## 9. Mesure
 
 Captures « après » dans `docs/design/apres/` aux mêmes largeurs que « avant » (390 et 1280 px), base propre (seed seul). Tests axe et débordement existants sans régression. Budget JavaScript inchangé (aucune dépendance ajoutée).
+
+## Repris du premier passage E4 (PR #55)
+- Hiérarchie des actions : une action principale (lime, pleine) par zone, les autres en contour, suppression et annulation séparées et en rouge. Sur la page d'un événement, les actions sont groupées par moment (préparer, pendant l'événement, argent).
+- Lisibilité : texte blanc au moins à 85 % d'opacité sur fond sombre, petits textes de 14 px minimum.
+- Les rayons 24/14 px et le dégradé du stade de ce premier passage sont remplacés par les règles ci-dessus (D-146).

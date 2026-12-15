@@ -12,7 +12,9 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_staff } from "@/messages/sections/staff";
+
+const messages = { staff: sec_staff } as const;
 
 const t = messages.staff.nav;
 

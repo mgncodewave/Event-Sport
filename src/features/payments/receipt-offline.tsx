@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { prepareOffline } from "@/features/tickets/offline";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
 import { keepReceipt, keptReceipt } from "./receipt-store";
 import { VerifiableReceipt, type ReceiptPrint } from "./verifiable-receipt";
+
+const messages = { payments: sec_payments } as const;
 
 /** Online: keeps the receipt on the phone and readies the offline page, silently. */
 export function KeepReceiptOffline({ receipt }: { receipt: ReceiptPrint }) {

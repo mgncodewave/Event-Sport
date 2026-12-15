@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/app/public-shell";
 import { LegalDocument } from "@/features/catalog/legal-document";
-import { messages } from "@/messages/fr";
+import { sec_legal } from "@/messages/sections/legal";
+
+const messages = { legal: sec_legal } as const;
 
 export const metadata: Metadata = {
   title: messages.legal.notice.title,

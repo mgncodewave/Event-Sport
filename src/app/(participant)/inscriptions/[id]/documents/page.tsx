@@ -8,7 +8,9 @@ import { DocumentSlot } from "@/features/documents/upload-slot";
 import { getAuthContext } from "@/server/auth/guards";
 import { loadDocumentSlots } from "@/server/documents/queries";
 import { loadRegistration } from "@/server/registrations/queries";
-import { messages } from "@/messages/fr";
+import { sec_documents } from "@/messages/sections/documents";
+
+const messages = { documents: sec_documents } as const;
 
 const t = messages.documents;
 

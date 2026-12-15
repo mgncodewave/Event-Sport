@@ -6,7 +6,9 @@ import { toCategoriesValues, toInfoValues, toRulesValues } from "@/features/even
 import { EventWizard } from "@/features/events/wizard";
 import { loadEvent } from "@/server/events/queries";
 import { guardStaffPage, MANAGE_ROLES } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
+
+const messages = { events: sec_events } as const;
 
 const t = messages.events;
 export const metadata: Metadata = { title: t.wizard.title, robots: { index: false } };

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/form-field";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_door } from "@/messages/sections/door";
 import {
   AUTO_LOCK_MS,
   endSession,
@@ -27,6 +27,8 @@ import { StatusScreen } from "./status-screen";
 import { signal } from "./feedback";
 import * as store from "./store";
 import type { DeviceMeta } from "./store";
+
+const messages = { door: sec_door } as const;
 
 const t = messages.door;
 

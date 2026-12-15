@@ -7,8 +7,11 @@ import { log } from "@/lib/log";
 import { DatabaseRateLimiter, rateRules } from "@/lib/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { requireRole } from "@/server/auth/guards";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+import { sec_errors } from "@/messages/sections/errors";
 import type { DeskActionResult, DeskResult } from "./desk-types";
+
+const messages = { payments: sec_payments, errors: sec_errors } as const;
 
 const t = messages.payments.desk;
 const DESK_ROLES = ["door_agent", "finance", "event_manager"] as const;

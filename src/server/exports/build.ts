@@ -1,6 +1,8 @@
 import { toCsv } from "@/features/payments/csv";
-import { messages } from "@/messages/fr";
+import { sec_registrationStatus } from "@/messages/sections/registrationStatus";
 import type { Database } from "@/lib/supabase/database.types";
+
+const messages = { registrationStatus: sec_registrationStatus } as const;
 
 type Fn = Database["public"]["Functions"];
 type Cell = string | number | boolean | null;

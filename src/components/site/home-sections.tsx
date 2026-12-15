@@ -5,7 +5,10 @@ import { ContactForm } from "@/components/site/contact-form";
 import { officialContact } from "@/config/contact";
 import { reviews } from "@/config/reviews";
 import { teamPhoto } from "@/config/team";
-import { messages } from "@/messages/fr";
+import { sec_home } from "@/messages/sections/home";
+import { sec_app } from "@/messages/sections/app";
+
+const messages = { home: sec_home, app: sec_app } as const;
 
 const t = messages.home;
 

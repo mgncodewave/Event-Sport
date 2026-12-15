@@ -8,7 +8,10 @@ import { EmptyState } from "@/components/ui/layout";
 import { EventStatusBadge } from "@/features/events/event-badges";
 import { listEvents, type EventListItem } from "@/server/events/queries";
 import { guardStaffPage } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+import { sec_staff } from "@/messages/sections/staff";
+
+const messages = { payments: sec_payments, staff: sec_staff } as const;
 
 const t = messages.payments.finance;
 export const metadata: Metadata = { title: t.eventsTitle, robots: { index: false } };

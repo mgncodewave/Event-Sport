@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/layout";
 import { formatDayTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
-import { messages } from "@/messages/fr";
+import { sec_registration } from "@/messages/sections/registration";
+import { sec_payments } from "@/messages/sections/payments";
 import { ManualPaymentPanel } from "@/features/payments/manual-panel";
 import type { ManualPaymentView, PaymentMethodView } from "@/features/payments/manual";
 import { PaymentPanel } from "@/features/payments/payment-panel";
@@ -14,6 +15,8 @@ import { FileForm } from "./file-form";
 import { HoldTimer } from "./hold-timer";
 import { isEditable, referenceOf, secondsLeft } from "./status";
 import type { RegistrationFile } from "./types";
+
+const messages = { registration: sec_registration, payments: sec_payments } as const;
 
 const t = messages.registration;
 

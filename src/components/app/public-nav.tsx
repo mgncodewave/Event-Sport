@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_home } from "@/messages/sections/home";
+
+const messages = { home: sec_home } as const;
 
 const t = messages.home.nav;
 

@@ -10,7 +10,9 @@ import { formatDayTime } from "@/lib/dates";
 import { loadOverview, type DeviceRow, type IncidentRow } from "@/server/checkin/overview";
 import { loadEvent } from "@/server/events/queries";
 import { guardStaffPage, MANAGE_ROLES } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_checkinAdmin } from "@/messages/sections/checkinAdmin";
+
+const messages = { checkinAdmin: sec_checkinAdmin } as const;
 
 const t = messages.checkinAdmin;
 export const metadata: Metadata = { title: t.metaTitle, robots: { index: false } };

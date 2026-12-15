@@ -6,8 +6,11 @@ import { AppError } from "@/lib/errors";
 import { log } from "@/lib/log";
 import { requireUser } from "@/server/auth/guards";
 import { CATALOG_TAG } from "@/server/catalog/tags";
-import { messages } from "@/messages/fr";
+import { sec_registration } from "@/messages/sections/registration";
+import { sec_errors } from "@/messages/sections/errors";
 import { splitChoice, startSchema, submitSchema, type SubmitInput } from "./schemas";
+
+const messages = { registration: sec_registration, errors: sec_errors } as const;
 
 const t = messages.registration;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

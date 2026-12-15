@@ -2,8 +2,10 @@ import Link from "next/link";
 import { FileCheck2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/layout";
-import { messages } from "@/messages/fr";
+import { sec_documents } from "@/messages/sections/documents";
 import type { DocumentSlot } from "@/server/documents/queries";
+
+const messages = { documents: sec_documents } as const;
 
 const t = messages.documents;
 

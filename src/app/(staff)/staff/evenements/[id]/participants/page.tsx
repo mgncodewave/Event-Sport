@@ -10,8 +10,11 @@ import { StatusBadge, type RegistrationStatus } from "@/components/ui/status-bad
 import { loadEvent } from "@/server/events/queries";
 import { guardStaffPage, MANAGE_ROLES } from "@/server/events/page-guard";
 import type { Database } from "@/lib/supabase/database.types";
-import { messages } from "@/messages/fr";
+import { sec_participantsAdmin } from "@/messages/sections/participantsAdmin";
+import { sec_registrationStatus } from "@/messages/sections/registrationStatus";
 import { z } from "zod";
+
+const messages = { participantsAdmin: sec_participantsAdmin, registrationStatus: sec_registrationStatus } as const;
 
 const t = messages.participantsAdmin;
 export const metadata: Metadata = { title: t.metaTitle, robots: { index: false } };

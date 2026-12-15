@@ -9,7 +9,7 @@ import { FormField, Input } from "@/components/ui/form-field";
 import { apiPost } from "@/lib/api/client";
 import { formatDayTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
 import {
   MAX_DECLARATIONS,
   PROOF_MAX_BYTES,
@@ -22,6 +22,8 @@ import {
   type PaymentMethodView,
 } from "./manual";
 import { compressImage, dropDeclaration, queueDeclaration, queuedDeclaration } from "./manual-queue";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.manual;
 const operatorLabel = (operator: Operator) => messages.payments.panel[operator];

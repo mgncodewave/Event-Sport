@@ -11,9 +11,11 @@ import { Badge } from "@/components/ui/status-badge";
 import { apiPost } from "@/lib/api/client";
 import { formatDayTime, formatTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
 import { lookupDesk, openCashSession } from "./desk-actions";
 import type { DeskResult } from "./desk-types";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.desk;
 

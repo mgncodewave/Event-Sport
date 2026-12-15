@@ -9,11 +9,13 @@ import { referenceOf } from "@/features/registrations/status";
 import { parsePublicKeys, verifyTicketToken } from "@/lib/crypto/ticket";
 import { formatDayTime } from "@/lib/dates";
 import type { ApiErrorBody } from "@/lib/errors";
-import { messages } from "@/messages/fr";
+import { sec_tickets } from "@/messages/sections/tickets";
 import { prepareOffline } from "./offline";
 import { qrMatrix, qrPath, qrPng } from "./qr";
 import { forgetTicket, readTicket, saveTicket } from "./store";
 import type { TicketView } from "./types";
+
+const messages = { tickets: sec_tickets } as const;
 
 const t = messages.tickets;
 

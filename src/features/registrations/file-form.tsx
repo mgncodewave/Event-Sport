@@ -7,11 +7,13 @@ import { AlertCircle, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/choice";
 import { Textarea } from "@/components/ui/form-field";
-import { messages } from "@/messages/fr";
+import { sec_registration } from "@/messages/sections/registration";
 import { submitRegistration, type SubmitResult } from "./actions";
 import { withRetry } from "./retry";
 import { HEALTH_MAX, type Intent } from "./schemas";
 import { ONLINE_HOLD_MINUTES } from "./status";
+
+const messages = { registration: sec_registration } as const;
 
 const t = messages.registration.file;
 

@@ -10,7 +10,9 @@ import { formatGabon, isE164 } from "@/lib/phone";
 import { getAuthContext } from "@/server/auth/guards";
 import { phoneLoginEnabled } from "@/server/auth/phone-login";
 import { safeNextPath } from "@/server/auth/staff-paths";
-import { messages } from "@/messages/fr";
+import { sec_profile } from "@/messages/sections/profile";
+
+const messages = { profile: sec_profile } as const;
 
 export const metadata: Metadata = { title: messages.profile.title, robots: { index: false } };
 export const instant = false;

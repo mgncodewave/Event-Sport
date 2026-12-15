@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { officialContact } from "@/config/contact";
-import { messages } from "@/messages/fr";
+import { sec_home } from "@/messages/sections/home";
+
+const messages = { home: sec_home } as const;
 
 const t = messages.home.contact;
 const fieldClass =

@@ -10,7 +10,9 @@ import { TicketScreen } from "@/features/tickets/ticket-screen";
 import { getAuthContext } from "@/server/auth/guards";
 import { loadRegistration } from "@/server/registrations/queries";
 import { loadTicketOfRegistration } from "@/server/tickets/queries";
-import { messages } from "@/messages/fr";
+import { sec_tickets } from "@/messages/sections/tickets";
+
+const messages = { tickets: sec_tickets } as const;
 
 const t = messages.tickets;
 

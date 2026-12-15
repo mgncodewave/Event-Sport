@@ -7,7 +7,9 @@ import { StaffNav } from "@/components/app/staff-nav";
 import { NotificationBellSlot } from "@/features/notifications/bell-slot";
 import { officialContact } from "@/config/contact";
 import { getAuthContext } from "@/server/auth/guards";
-import { messages } from "@/messages/fr";
+import { sec_staff } from "@/messages/sections/staff";
+
+const messages = { staff: sec_staff } as const;
 
 const t = messages.staff.nav;
 

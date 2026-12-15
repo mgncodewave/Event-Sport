@@ -1,7 +1,9 @@
 import { formatDay } from "@/lib/dates";
-import { messages } from "@/messages/fr";
+import { sec_event } from "@/messages/sections/event";
 import { firstStart } from "./availability";
 import type { PublicEvent } from "./types";
+
+const messages = { event: sec_event } as const;
 
 export const eventPath = (slug: string): string => `/evenements/${slug}`;
 /** Short link to share (WhatsApp, posters): redirects to the event page. */

@@ -5,7 +5,7 @@ import { AppError } from "@/lib/errors";
 import { log } from "@/lib/log";
 import { formatFcfa } from "@/lib/money";
 import { requireRecentAuthentication, requireRole, type AuthContext } from "@/server/auth/guards";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
 import { validSettings } from "./finance-rules";
 import {
   closeCashSchema,
@@ -17,6 +17,8 @@ import {
   settleSchema,
   type FinanceResult,
 } from "./finance-schemas";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.finance;
 type PgError = { code?: string; message?: string };

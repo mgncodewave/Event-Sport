@@ -8,9 +8,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/layout";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { messages } from "@/messages/fr";
+import { sec_notifications } from "@/messages/sections/notifications";
 import { describeNotification, groupByDay, type NotificationRow, type NotificationView } from "./catalog";
 import { NotificationList } from "./notification-list";
+
+const messages = { notifications: sec_notifications } as const;
 
 const t = messages.notifications;
 const POLL_MS = 60_000;
@@ -153,7 +155,7 @@ export function NotificationBell({ profileId, initialUnread }: { profileId: stri
           {unread > 0 && (
             <span
               aria-hidden
-              className="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-xs leading-5 font-bold text-night"
+              className="absolute top-0 right-0 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-xs leading-5 font-bold text-night"
             >
               {unread > 9 ? "9+" : unread}
             </span>

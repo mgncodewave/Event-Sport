@@ -8,11 +8,12 @@ import { Card } from "@/components/ui/layout";
 import { Badge } from "@/components/ui/status-badge";
 import { apiPost } from "@/lib/api/client";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { messages } from "@/messages/fr";
+import { sec_documents } from "@/messages/sections/documents";
 import { compressImage } from "./compress";
 import { DOCUMENT_BUCKET, DOCUMENT_MIME_TYPES, type DocumentType } from "./constants";
 import { claimedType, runUpload, type UploadClientDeps, type UploadState } from "./upload-client";
 
+const messages = { documents: sec_documents } as const;
 const t = messages.documents;
 
 export interface SlotView {

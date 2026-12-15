@@ -2,7 +2,9 @@ import { Slot } from "@radix-ui/react-slot";
 import { Loader2 } from "lucide-react";
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_ui } from "@/messages/sections/ui";
+
+const messages = { ui: sec_ui } as const;
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "light";
 type Size = "lg" | "md" | "sm";

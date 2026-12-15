@@ -2,7 +2,9 @@ import { CheckCircle2 } from "lucide-react";
 import { BrandLogo } from "@/components/app/brand-logo";
 import { qrMatrix, qrPath } from "@/features/tickets/qr";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_home } from "@/messages/sections/home";
+
+const messages = { home: sec_home } as const;
 
 const t = messages.home.phone;
 

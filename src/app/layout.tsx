@@ -5,8 +5,12 @@ import { ElasticRoot } from "@/components/app/elastic-root";
 import { Interactions } from "@/components/app/interactions";
 import { Analytics } from "@/components/site/analytics";
 import { publicEnv } from "@/lib/env";
-import { messages } from "@/messages/fr";
+import { sec_app } from "@/messages/sections/app";
+import { sec_home } from "@/messages/sections/home";
+import { sec_og } from "@/messages/sections/og";
 import "./globals.css";
+
+const messages = { app: sec_app, home: sec_home, og: sec_og } as const;
 
 export const metadata: Metadata = {
   // Base of every absolute URL in link previews (Open Graph, canonical): the public address of the site.

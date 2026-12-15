@@ -1,5 +1,7 @@
 import { formatDay, formatTime, librevilleDay } from "@/lib/dates";
-import { messages } from "@/messages/fr";
+import { sec_notifications } from "@/messages/sections/notifications";
+
+const messages = { notifications: sec_notifications } as const;
 
 const t = messages.notifications;
 

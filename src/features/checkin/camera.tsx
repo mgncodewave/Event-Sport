@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { messages } from "@/messages/fr";
+import { sec_door } from "@/messages/sections/door";
+
+const messages = { door: sec_door } as const;
 
 const t = messages.door.scan;
 

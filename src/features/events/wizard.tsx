@@ -4,7 +4,7 @@ import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2 } from "luci
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
 import { saveCategories, saveInfo, saveRules } from "./actions";
 import { EventPreview, previewFromValues } from "./preview";
 import { categoriesSchema, fieldErrors, infoSchema, rulesSchema } from "./schemas";
@@ -12,6 +12,8 @@ import { StepCategories, StepDocuments, StepInfo } from "./steps";
 import type { EventStatus, RegistrationState } from "./status";
 import type { CategoriesValues, InfoValues, RulesValues } from "./types";
 import { useAutosave, type SaveState } from "./use-autosave";
+
+const messages = { events: sec_events } as const;
 
 const t = messages.events.wizard;
 type Step = 1 | 2 | 3;

@@ -2,11 +2,13 @@ import { ArrowRight, CalendarDays, MapPin, Ticket } from "lucide-react";
 import Link from "next/link";
 import { dayAndMonth, formatDay } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
-import { messages } from "@/messages/fr";
+import { sec_catalog } from "@/messages/sections/catalog";
 import { AvailabilityBadge } from "./availability-badge";
 import { availabilityOf, firstStart, fromPrice, lastEnd, seatsLeft } from "./availability";
 import { eventPath } from "./share";
 import type { PublicEvent } from "./types";
+
+const messages = { catalog: sec_catalog } as const;
 
 const t = messages.catalog.card;
 

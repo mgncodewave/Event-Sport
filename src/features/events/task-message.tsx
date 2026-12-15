@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
 import type { ActionResult } from "./types";
+
+const messages = { events: sec_events } as const;
 
 const t = messages.events.detail;
 

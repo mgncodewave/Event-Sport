@@ -6,7 +6,9 @@ import * as ToastPrimitive from "@radix-ui/react-toast";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_ui } from "@/messages/sections/ui";
+
+const messages = { ui: sec_ui } as const;
 
 /** Modal with focus trap and Escape to close (Radix). */
 export function Dialog({

@@ -30,7 +30,10 @@ import type { EventPulse } from "@/server/dashboard/pulse";
 import type { EventDetail } from "@/server/events/queries";
 import type { AppRole } from "@/lib/session-policy";
 import type { EventListItem } from "@/server/events/queries";
-import { messages } from "@/messages/fr";
+import { sec_staff } from "@/messages/sections/staff";
+import { sec_events } from "@/messages/sections/events";
+
+const messages = { staff: sec_staff, events: sec_events } as const;
 
 const t = messages.staff;
 

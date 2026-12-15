@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/app/page-shell";
 import { OfflineTicket } from "@/features/tickets/offline-ticket";
-import { messages } from "@/messages/fr";
+import { sec_tickets } from "@/messages/sections/tickets";
+
+const messages = { tickets: sec_tickets } as const;
 
 const t = messages.tickets;
 

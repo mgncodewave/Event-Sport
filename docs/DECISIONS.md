@@ -482,6 +482,15 @@ L'assertion « exactement dix transitions » de `0016_payments.test.sql` porte d
 ### D-132 · 16/12/2026 · Documents de conception Word à mettre à jour par l'humain · À faire (Richard)
 Les sources Word ne sont pas modifiées par Claude. À reporter : **fiche technique** (02 : tables `payment_methods`, `payment_proofs`, colonnes de `payments` et `receipts`, machine d'états à 16 transitions, fonctions `start/declare/verify_manual_payment`, `void_receipt`, `verify_receipt`) ; **parcours** (03 / 01 : écran d'instructions et « Déclarer mon paiement », file « Paiements à vérifier », reçu imprimable, page publique de vérification) ; **sécurité** (09 : empreinte de l'expéditeur, URL signée 5 min, anti-IDOR, limitation de la vérification publique, auto-confirmation interdite).
 
+### D-141 · 15/12/2026 · E4 : surfaces plates, aucune décoration sans fonction · Prise (choix de Richard : « plus design, sans trace d'IA »)
+Plus de taches floues, de dégradés de fond, de rubans ni de bandes sous les titres. Plus de numérotation « 01 / 02 » ni de petit libellé en capitales au-dessus des titres : seules les vraies séquences (étapes) gardent leurs numéros. Les titres de colonnes des tableaux passent en minuscules avec une graisse semi-grasse. Détail et règles : `docs/DESIGN.md`.
+
+### D-142 · 15/12/2026 · E4 : sur les panneaux sombres, couleurs littérales, jamais les jetons qui s'inversent · Prise
+En thème nuit, `--color-ink`, `--color-paper`, etc. prennent des valeurs claires. Les panneaux toujours sombres utilisent donc `#13241f` / `#0b1714` en dur. Sans cela, le texte blanc devenait illisible (axe l'a signalé dès que les dégradés ont disparu).
+
+### D-143 · 15/12/2026 · E4 : une section vide n'est pas affichée ; actions de l'événement regroupées · Prise
+Avis et partenaires absents = section masquée (pas de faux contenu). La fiche événement du personnel regroupe ses actions en Préparer / Pendant l'événement / Argent, avec une seule action principale.
+
 ## Décisions du lot E1, phase E3 (vérification e-mail de l'espace organisateur)
 
 ### D-133 · 17/12/2026 · Source de vérité : l'état réel de Supabase Auth · Prise
@@ -519,3 +528,8 @@ Le prompt demande d'éviter Inter sauf justification. Justification : déjà aut
 
 ### D-144 · 15/12/2026 · E4 : sections vides retirées de l'accueil · Prise
 Avis et Partenaires ne s'affichent plus tant que `src/config/reviews.ts` et `src/config/partners.ts` sont vides (avant : un encart « seront présentés ici »). L'étude de cas Weekend Cup 2026 reste (événement réel, en cours) mais sans visuel décoratif. Le bandeau lime « ce que fait la plateforme » est supprimé (doublon des étapes).
+### D-145 · 15/12/2026 · E5 : textes découpés par section, cloche et menu mobile chargés à la demande · Prise
+Les textes (`src/messages/fr.ts`, 137 Ko) étaient embarqués en entier par chaque composant client ; ils sont découpés en 31 sections importées une à une. La cloche de notifications et le menu mobile (Radix Dialog) se chargent à la demande. JavaScript des pages publiques : 164–165 Ko (avant 195–280 Ko). Le budget de 150 Ko n'est pas atteint (noyau 113 Ko) ; plafond de non-régression à 175 Ko dans `e2e/js-budget.spec.ts`. Détails : `docs/PERF_REPORT.md`.
+
+### D-146 · 15/12/2026 · E4 : deux passes fusionnées · Prise
+Une session cloud avait déjà fusionné un premier passage E4 (PR #55 : actions de la page événement regroupées, en-têtes de tableau, retrait des étiquettes décoratives) et E5 (PR #57). La seconde passe (branche `feat/e4-design-flat`) est fusionnée par-dessus : en cas de conflit, la version plate et testée l'emporte (rayons 6/10/16 px au lieu de 24/14, plus de dégradé de stade ni de rayures de billet) ; les imports de textes par section d'E5 sont conservés. Raison : Richard a demandé de « terminer » sans choisir ; les deux passes vont dans le même sens, la seconde est un sur-ensemble.

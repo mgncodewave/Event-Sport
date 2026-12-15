@@ -8,7 +8,9 @@ import { EventStatusBadge, RegistrationBadge } from "@/features/events/event-bad
 import { EventPreview, previewFromRows } from "@/features/events/preview";
 import { loadEvent } from "@/server/events/queries";
 import { canManageEvent, guardStaffPage, READ_ROLES } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
+
+const messages = { events: sec_events } as const;
 
 const t = messages.events;
 export const metadata: Metadata = { title: t.preview.title, robots: { index: false } };

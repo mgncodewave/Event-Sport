@@ -2,8 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { AppError } from "@/lib/errors";
 import { log } from "@/lib/log";
 import type { Database } from "@/lib/supabase/database.types";
-import { messages } from "@/messages/fr";
+import { sec_accountsAdmin } from "@/messages/sections/accountsAdmin";
 import type { AccountAction } from "./schemas";
+
+const messages = { accountsAdmin: sec_accountsAdmin } as const;
 
 type Supabase = SupabaseClient<Database>;
 type PgError = { code?: string; message?: string };

@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicShell } from "@/components/app/public-shell";
 import { officialContact } from "@/config/contact";
-import { messages } from "@/messages/fr";
+import { sec_thanks } from "@/messages/sections/thanks";
+
+const messages = { thanks: sec_thanks } as const;
 
 const t = messages.thanks;
 

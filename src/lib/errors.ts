@@ -1,5 +1,6 @@
-import { messages } from "@/messages/fr";
+import { sec_errors } from "@/messages/sections/errors";
 
+const messages = { errors: sec_errors } as const;
 /**
  * Uniform API error format (doc 02 §5): `{ code, message, action }`.
  * Codes are stable identifiers; messages come from `src/messages/fr.ts`.

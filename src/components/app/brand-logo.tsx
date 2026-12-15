@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_app } from "@/messages/sections/app";
+
+const messages = { app: sec_app } as const;
 
 /**
  * Events Sporting logo (planche de marque, D-094): the round badge and the two-line wordmark, slanted like the

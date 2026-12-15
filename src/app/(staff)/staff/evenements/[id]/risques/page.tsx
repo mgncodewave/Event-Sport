@@ -10,7 +10,9 @@ import { formatDayTime } from "@/lib/dates";
 import { loadEvent } from "@/server/events/queries";
 import { guardStaffPage, READ_ROLES, canManageEvent } from "@/server/events/page-guard";
 import { loadIncidents, loadRisks, riskLevel, type IncidentRow, type RiskRow } from "@/server/risks/service";
-import { messages } from "@/messages/fr";
+import { sec_risksAdmin } from "@/messages/sections/risksAdmin";
+
+const messages = { risksAdmin: sec_risksAdmin } as const;
 
 const t = messages.risksAdmin;
 export const metadata: Metadata = { title: t.metaTitle, robots: { index: false } };

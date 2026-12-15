@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/layout";
 import { getAuthContext } from "@/server/auth/guards";
-import { messages } from "@/messages/fr";
+import { sec_door } from "@/messages/sections/door";
+
+const messages = { door: sec_door } as const;
 
 const t = messages.door.pickEvent;
 
