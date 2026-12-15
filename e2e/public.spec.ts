@@ -47,7 +47,7 @@ test.describe("P04 vitrine publique (without backend)", () => {
 
   test("the pages load and hydrate without any Content Security Policy violation", async ({ page }) => {
     const blocked = await watchCsp(page);
-    for (const path of ["/", "/evenements", "/mentions-legales", "/confidentialite"]) {
+    for (const path of ["/", "/evenements", "/aide", "/mentions-legales", "/confidentialite"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
     }
@@ -55,7 +55,7 @@ test.describe("P04 vitrine publique (without backend)", () => {
   });
 
   test("public pages pass axe (WCAG 2.1 AA)", async ({ page }) => {
-    for (const path of ["/", "/evenements", "/mentions-legales", "/confidentialite"]) {
+    for (const path of ["/", "/evenements", "/aide", "/mentions-legales", "/confidentialite"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       await expectNoSeriousA11yViolations(page);

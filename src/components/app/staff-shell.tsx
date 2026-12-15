@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { BrandLogo } from "@/components/app/brand-logo";
 import { PageEnter } from "@/components/app/page-enter";
 import { StaffNav } from "@/components/app/staff-nav";
+import { StaffHelpButton } from "@/features/help/help-button";
 import { NotificationBellSlot } from "@/features/notifications/bell-slot";
 import { officialContact } from "@/config/contact";
 import { getAuthContext } from "@/server/auth/guards";
@@ -25,6 +26,7 @@ export async function StaffShell({
   back,
   badges,
   actions,
+  help = true,
   children,
 }: {
   title: string;
@@ -32,6 +34,8 @@ export async function StaffShell({
   back?: { href: string; label: string };
   badges?: ReactNode;
   actions?: ReactNode;
+  /** Show the "Aide sur cette page" button (off on the help center itself). */
+  help?: boolean;
   children: ReactNode;
 }) {
   // The page has already checked access; this only decides whether the administration entry is shown.
@@ -122,7 +126,12 @@ export async function StaffShell({
                   {lead && <p className="mt-2 max-w-prose text-muted md:text-lg">{lead}</p>}
                   {badges && <div className="mt-3 flex flex-wrap gap-2">{badges}</div>}
                 </div>
-                {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}
+                {actions || help ? (
+                  <div className="flex shrink-0 flex-wrap gap-3">
+                    {help ? <StaffHelpButton /> : null}
+                    {actions}
+                  </div>
+                ) : null}
               </div>
             </header>
             {children}

@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { expectNoLayoutProblems } from "./layout";
 import { createStaff, SEED_EVENT_ID, staffSignIn } from "./helpers/staff";
 
@@ -25,6 +25,7 @@ test.describe("Layout holds at every width", () => {
         "/",
         "/evenements",
         "/mentions-legales",
+        "/aide",
         "/confidentialite",
         "/connexion",
         "/staff/connexion",
@@ -56,6 +57,7 @@ test.describe("Layout holds at every width", () => {
       await page.setViewportSize(size);
       for (const path of [
         "/staff",
+        "/staff/aide",
         "/staff/evenements",
         "/staff/evenements/nouveau",
         `/staff/evenements/${SEED_EVENT_ID}`,
@@ -70,5 +72,10 @@ test.describe("Layout holds at every width", () => {
         await test.step(`${path} at ${size.width} px`, () => expectNoLayoutProblems(page));
       }
     }
+    // Every back-office page offers help on itself: the button lands on the matching section of the help center.
+    await page.goto(`/staff/evenements/${SEED_EVENT_ID}/risques`);
+    await page.getByRole("link", { name: "Aide sur cette page" }).click();
+    await expect(page).toHaveURL(/\/staff\/aide#risques$/);
+    await expect(page.getByRole("heading", { name: /Risques et incidents/ })).toBeVisible();
   });
 });
