@@ -1,4 +1,6 @@
 import { officialContact } from "@/config/contact";
+import { notificationSender } from "@/config/notifications";
+import { emailHtml } from "@/messages/notifications";
 import type { EmailMessage } from "./provider";
 
 /**
@@ -125,4 +127,54 @@ export function loginCodeEmail(to: string, options: LoginCodeEmailOptions): Emai
   ].join("\n");
 
   return { to, subject, html, text };
+}
+
+export type AuthLinkKind = "signup" | "email_change_current" | "email_change_new";
+
+const authTexts: Record<AuthLinkKind, { subject: string; lines: string[]; button: string }> = {
+  signup: {
+    subject: "Confirmez votre adresse e-mail",
+    lines: [
+      "Vous avez demandé un espace organisateur sur Events Sporting.",
+      "Confirmez votre adresse e-mail avec le bouton ci-dessous. Le lien est valable 1 heure et ne sert qu'une fois.",
+      "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien ne sera créé à votre nom.",
+    ],
+    button: "Confirmer mon adresse",
+  },
+  email_change_current: {
+    subject: "Demande de changement de votre adresse e-mail",
+    lines: [
+      "Une demande de changement de l'adresse e-mail de votre compte vient d'être faite.",
+      "Si c'est bien vous, confirmez avec le bouton ci-dessous : le changement n'a lieu que si les deux adresses sont confirmées.",
+      "Si ce n'est pas vous, ne cliquez pas, changez votre mot de passe et contactez-nous tout de suite.",
+    ],
+    button: "Confirmer le changement",
+  },
+  email_change_new: {
+    subject: "Confirmez votre nouvelle adresse e-mail",
+    lines: [
+      "Cette adresse va devenir celle de votre compte Events Sporting.",
+      "Confirmez-la avec le bouton ci-dessous. Le lien est valable 1 heure et ne sert qu'une fois.",
+    ],
+    button: "Confirmer cette adresse",
+  },
+};
+
+/**
+ * E3: e-mails with a confirmation link (sign-up of an organizer, change of address). Same layout as the notifications.
+ * The link carries only the one-time token hash, never the address; it works on any device.
+ */
+export function authLinkEmail(to: string, kind: AuthLinkKind, link: string): EmailMessage {
+  const t = authTexts[kind];
+  const help = [
+    `Une question ? ${notificationSender.contact.phoneDisplay} ou ${notificationSender.contact.email}.`,
+    "Nous ne vous demanderons jamais votre mot de passe ni votre code de double vérification.",
+  ];
+  const signature = `${notificationSender.name}.`;
+  return {
+    to,
+    subject: t.subject,
+    html: emailHtml({ title: t.subject, lines: t.lines, link, help, signature, button: t.button }),
+    text: [...t.lines, link, ...help, signature].join("\n\n"),
+  };
 }

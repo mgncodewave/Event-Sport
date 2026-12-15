@@ -37,6 +37,8 @@ export function notificationHref(kind: string, payload: Record<string, unknown>)
     return `/staff/evenements/${event}${documents ? "/documents" : ""}`;
   }
   if (kind.startsWith("admin.")) return "/staff/administration";
+  if (kind === "security.email_verification_required") return "/staff/verifier-email";
+  if (kind === "organizer.application_approved") return "/staff";
   if (registration) return `/inscriptions/${registration}`;
   if (kind.startsWith("security.") || kind.startsWith("mfa.") || kind.startsWith("account.")) return "/profil";
   if (event) return `/staff/evenements/${event}`;
@@ -50,7 +52,7 @@ export function notificationHref(kind: string, payload: Record<string, unknown>)
 export function describeNotification(row: NotificationRow, now: Date = new Date()): NotificationView {
   const payload = (row.payload && typeof row.payload === "object" ? row.payload : {}) as Record<string, unknown>;
   const at = new Date(row.created_at);
-  const reason = text(payload.reason);
+  const reason = text(payload.reason) ?? text(payload.note);
   const parts = [text(payload.event), reason ? t.reason(reason) : null].filter(Boolean);
   return {
     id: row.id,
