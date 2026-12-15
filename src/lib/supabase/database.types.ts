@@ -350,6 +350,37 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      organizer_applications: {
+        Row: {
+          admins_notified_at: string | null;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          id: string;
+          organization_id: string | null;
+          organization_name: string;
+          profile_id: string;
+          status: Database["public"]["Enums"]["organizer_application_status"];
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "organizer_applications_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      staff_email_grace: {
+        Row: { created_at: string; notified_at: string | null; profile_id: string; until: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       receipts: {
         Row: {
           id: string;
@@ -1023,6 +1054,24 @@ export interface Database {
           total: number;
         }[];
       };
+      my_email_status: {
+        Args: Record<never, never>;
+        Returns: {
+          email: string | null;
+          verified: boolean;
+          grace_until: string | null;
+          pending_email: string | null;
+          staff: boolean;
+        }[];
+      };
+      record_organizer_application: {
+        Args: { p_profile_id: string; p_organization_name: string };
+        Returns: undefined;
+      };
+      decide_organizer_application: {
+        Args: { p_id: string; p_approve: boolean; p_note?: string };
+        Returns: { ok: boolean; code: string; organization_id: string | null }[];
+      };
       staff_accounts_list: {
         Args: { p_search?: string; p_limit?: number; p_offset?: number };
         Returns: {
@@ -1302,6 +1351,7 @@ export interface Database {
       };
     };
     Enums: {
+      organizer_application_status: "pending" | "approved" | "rejected";
       app_role:
         | "participant"
         | "door_agent"

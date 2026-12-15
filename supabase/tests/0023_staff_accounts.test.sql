@@ -13,6 +13,8 @@ insert into auth.users (id, phone, email) values
   ('a4444444-0000-0000-0000-0000000000b4', '24166500004', 'mgr@example.test'),   -- MGR (event manager)
   ('a5555555-0000-0000-0000-0000000000b5', '24166500005', 'new@example.test'),   -- NEW: signed up, no role yet
   ('a6666666-0000-0000-0000-0000000000b6', '24166500006', 'ag@example.test');    -- AG: door agent
+-- E3 (D-133): accounts given a staff role during the test have a verified address.
+update auth.users set email_confirmed_at = now() where email like '%@example.test';
 insert into public.organizations (id, name, slug) values ('aaaaaaaa-0000-0000-0000-0000000000f1', 'Exemple Org P11c', 'exemple-org-p11c');
 insert into public.events (id, organization_id, name, slug, sport) values
   ('eeeeeeee-0000-0000-0000-0000000013e1', 'aaaaaaaa-0000-0000-0000-0000000000f1', 'Exemple P11c', 'exemple-p11c', 'Football');
@@ -21,6 +23,9 @@ insert into public.members (organization_id, profile_id, role, event_id, expires
   ('aaaaaaaa-0000-0000-0000-0000000000f1', 'a3333333-0000-0000-0000-0000000000b3', 'finance', null, null),
   ('aaaaaaaa-0000-0000-0000-0000000000f1', 'a4444444-0000-0000-0000-0000000000b4', 'event_manager', null, null),
   ('aaaaaaaa-0000-0000-0000-0000000000f1', 'a6666666-0000-0000-0000-0000000000b6', 'door_agent', 'eeeeeeee-0000-0000-0000-0000000013e1', now() + interval '2 days');
+-- E3 (D-133): a staff account acts only with a verified e-mail address; the test staff get one here.
+update auth.users u set email = coalesce(u.email, u.id || '@staff.exemple.test'), email_confirmed_at = coalesce(u.email_confirmed_at, now())
+ where exists (select 1 from public.members m where m.profile_id = u.id and m.role not in ('participant', 'door_agent'));
 
 -- ADM1 is the only admin.
 select set_config('request.jwt.claims', '{"sub":"a1111111-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal2"}', true);
@@ -60,6 +65,9 @@ select throws_ok($$ select public.staff_account_revoke((select id from public.me
 reset role;
 -- Make ADM1 admin again to test protection of the last admin from another admin (two admins, remove one, then the last).
 insert into public.members (organization_id, profile_id, role) values ('aaaaaaaa-0000-0000-0000-0000000000f1', 'a1111111-0000-0000-0000-0000000000b1', 'platform_admin');
+-- E3 (D-133): a staff account acts only with a verified e-mail address; the test staff get one here.
+update auth.users u set email = coalesce(u.email, u.id || '@staff.exemple.test'), email_confirmed_at = coalesce(u.email_confirmed_at, now())
+ where exists (select 1 from public.members m where m.profile_id = u.id and m.role not in ('participant', 'door_agent'));
 select set_config('request.jwt.claims', '{"sub":"a1111111-0000-0000-0000-0000000000b1","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
 select lives_ok($$ select public.staff_account_revoke((select id from public.members where profile_id = 'a5555555-0000-0000-0000-0000000000b5')) $$, 'an admin removes a role');

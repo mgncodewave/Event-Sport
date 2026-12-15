@@ -20,6 +20,9 @@ insert into public.members (organization_id, profile_id, role, event_id, expires
   ('aaaaaaaa-0000-0000-0000-0000000000a8', 'e7777777-0000-0000-0000-000000000007', 'event_manager', null, null),
   ('aaaaaaaa-0000-0000-0000-0000000000a8', 'e8888888-0000-0000-0000-000000000008', 'door_agent', 'eeeeeeee-0000-0000-0000-0000000008e1', now() + interval '3 days'),
   ('aaaaaaaa-0000-0000-0000-0000000000b8', 'ebbbbbbb-0000-0000-0000-00000000000b', 'finance', null, null);
+-- E3 (D-133): a staff account acts only with a verified e-mail address; the test staff get one here.
+update auth.users u set email = coalesce(u.email, u.id || '@staff.exemple.test'), email_confirmed_at = coalesce(u.email_confirmed_at, now())
+ where exists (select 1 from public.members m where m.profile_id = u.id and m.role not in ('participant', 'door_agent'));
 
 set local role anon;
 select throws_ok($$ select public.log_payments_export('eeeeeeee-0000-0000-0000-0000000008e1', 3) $$, '42501', null, 'the public cannot log an export');

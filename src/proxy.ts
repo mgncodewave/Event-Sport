@@ -130,6 +130,15 @@ async function staffGate(
   } else {
     if (!isAal2(claims)) return deny("second_facteur");
     if (deskAgentOnly && !isDeskPath(request.nextUrl.pathname)) return deny("acces", 403);
+    // E3: staff without a verified address get no role from the database; send them to the verification screen.
+    if (roles.length === 0) {
+      const { data: status } = await supabase.rpc("my_email_status");
+      const s = status?.[0];
+      if (s?.staff && !s.verified && !s.grace_until) {
+        if (isApi) return deny("email", 403);
+        return { deny: NextResponse.redirect(new URL("/staff/connexion/verifier-email", request.url)) };
+      }
+    }
   }
 
   const secret = process.env.SESSION_ACTIVITY_SECRET;

@@ -146,7 +146,7 @@ export function NotificationBell({ profileId, initialUnread }: { profileId: stri
       <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
         <DialogPrimitive.Trigger
           className="press relative grid size-11 shrink-0 place-items-center rounded-full text-white hover:bg-white/10"
-          aria-label={`${t.bell}, ${t.unread(unread)}`}
+          aria-label={`${t.bell}, ${unread > 9 ? t.unreadMany : t.unread(unread)}`}
           data-testid="notification-bell"
         >
           <Bell aria-hidden className="size-5" />

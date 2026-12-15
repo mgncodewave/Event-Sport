@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 15 décembre 2026 (lot E1, phase E1).
-Phase en cours : **lot d'évolutions E1, phase E1 Notifications terminée (ARRÊT : attente du « go » de Richard pour E2 Paiement manuel)**. Phases du lot : E0 audit, E1 notifications, E2 paiement manuel, E3 vérification e-mail, E4 design, E5 performance, E6 retest.
+Dernière mise à jour : 17 décembre 2026 (lot E1, phase E3).
+Phase en cours : **lot d'évolutions E1, phase E3 Vérification e-mail de l'espace organisateur terminée (ARRÊT : attente du « go » de Richard pour E4 Design)**. Phases du lot : E0 audit, E1 notifications, E2 paiement manuel, E3 vérification e-mail, E4 design, E5 performance, E6 retest.
 
 ## Tableau des phases
 
@@ -126,6 +126,13 @@ Phase en cours : **lot d'évolutions E1, phase E1 Notifications terminée (ARRÊ
 - Reçus : `/recus/[id]` imprimable A4 noir et blanc avec QR, hors ligne une fois ouvert ; `/verifier-recu/[code]` public et limité.
 - Tests : unitaires 662 verts, pgTAP 26 fichiers verts, e2e `manual-payments.spec.ts` (20 confirmations simultanées sans trou, Moov refus puis redéclaration, complément, partiel, transaction réutilisée, organisateur tiers refusé, Airtel par les écrans, impression, vérification publique valide puis annulée, axe) vert.
 - Décisions D-124 à D-132.
+
+### Lot E1, phase E3 Vérification e-mail de l'espace organisateur (17/12/2026)
+- Base : un compte du personnel (hors agent d'accueil) n'a aucun droit tant que son adresse n'est pas confirmée (RLS, fonctions, application) ; grâce de 14 jours et e-mail pour les comptes existants ; demandes d'organisateur validées par l'administrateur.
+- Parcours : `/organisateur/inscription`, `/staff/connexion/verifier-email` (adresse affichée, renvoi avec compte à rebours, correction ou changement d'adresse), lien `/auth/confirm` valable sur un autre appareil, étape e-mail avant le TOTP, écran admin `/staff/administration/organisateurs`.
+- E-mails en français (lien de confirmation, changement d'adresse ancienne et nouvelle), même mise en page que les notifications ; 4 nouveaux types de notification.
+- Tests : unitaires 670 verts, pgTAP 27 fichiers verts (dont `0026`, 29 assertions), e2e `email-verification.spec.ts` 5/5 (inscription, blocage, lien sur un autre appareil, lien réutilisé, renvoi limité, énumération, API directe 403).
+- Décisions D-133 à D-140. Réglages du projet hébergé : `docs/EXPLOITATION.md` §4.
 
 ## Reste à faire
 

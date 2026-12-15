@@ -75,6 +75,8 @@ const varsSchema = z.object({
   count: z.number().int().positive().optional(),
   category: z.string().max(200).nullable().optional(),
   percent: z.number().int().min(0).max(100).nullable().optional(),
+  organization: z.string().max(120).nullable().optional(),
+  note: z.string().max(500).nullable().optional(),
 });
 
 function toVars(raw: unknown): NotificationVars | null {
@@ -94,12 +96,13 @@ function toVars(raw: unknown): NotificationVars | null {
     amount: v.amount,
     until: date(v.until),
     cash: v.cash,
-    reason: v.reason ?? null,
+    reason: v.reason ?? v.note ?? null,
     docType: v.doc_type ?? null,
     missing: v.missing ?? null,
     count: v.count,
     category: v.category ?? null,
     percent: v.percent ?? null,
+    organization: v.organization ?? null,
   };
 }
 

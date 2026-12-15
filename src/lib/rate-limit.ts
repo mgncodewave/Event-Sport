@@ -45,6 +45,10 @@ export const rateRules = {
   documentUploadPerAccountHour: { name: "document_upload_1h", limit: 30, windowSeconds: 3600 },
   consoleSearchPerMinute: { name: "console_search_1m", limit: 120, windowSeconds: 60 },
   exportPerAccountHour: { name: "export_1h", limit: 5, windowSeconds: 3600 },
+  /** E3: confirmation links (sign-up, resend, change of address): one a minute and 5 an hour per address, 20 per IP. */
+  emailLinkDelay: { name: "email_link_60s", limit: 1, windowSeconds: 60 },
+  emailLinkPerAddressHour: { name: "email_link_1h", limit: 5, windowSeconds: 3600 },
+  emailLinkPerIpHour: { name: "email_link_ip_1h", limit: 20, windowSeconds: 3600 },
 } as const satisfies Record<string, RateRule>;
 
 export class MemoryRateLimiter implements RateLimiter {

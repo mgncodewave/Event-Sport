@@ -22,6 +22,9 @@ export const POST = route({ name: "auth.staff.password", body }, async ({ body, 
     await supabase.auth.signOut({ scope: "local" });
     throw new AppError("INTERDIT");
   }
+  // E3: verified e-mail first (or the grace given to accounts older than E3), then the second factor.
+  const { data: status } = await supabase.rpc("my_email_status");
+  if (!status?.[0]?.verified && !status?.[0]?.grace_until) return { step: "email" as const };
   const { verified } = await totpFactors(supabase);
   return { step: verified.length ? ("verify" as const) : ("enroll" as const) };
 });
