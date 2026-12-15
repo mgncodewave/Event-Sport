@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 17 décembre 2026 (lot E1, phase E3).
-Phase en cours : **lot d'évolutions E1, phase E3 Vérification e-mail de l'espace organisateur terminée (ARRÊT : attente du « go » de Richard pour E4 Design)**. Phases du lot : E0 audit, E1 notifications, E2 paiement manuel, E3 vérification e-mail, E4 design, E5 performance, E6 retest.
+Dernière mise à jour : 15 décembre 2026 (lot E1, phase E4).
+Phase en cours : **lot d'évolutions E1, phase E4 Refonte du design terminée (ARRÊT : validation visuelle de Richard avant E5 Performance)**. Phases du lot : E0 audit, E1 notifications, E2 paiement manuel, E3 vérification e-mail, E4 design, E5 performance, E6 retest.
 
 ## Tableau des phases
 
@@ -132,6 +132,15 @@ Phase en cours : **lot d'évolutions E1, phase E3 Vérification e-mail de l'espa
 - E-mails en français (lien de confirmation, changement d'adresse ancienne et nouvelle), même mise en page que les notifications ; 4 nouveaux types de notification.
 - Tests : unitaires 670 verts, pgTAP 27 fichiers verts (dont `0026`, 29 assertions), e2e `email-verification.spec.ts` 5/5 (inscription, blocage, lien sur un autre appareil, lien réutilisé, renvoi limité, énumération, API directe 403).
 - Décisions D-133 à D-140. Réglages du projet hébergé : `docs/EXPLOITATION.md` §4.
+
+### Lot E1, phase E4 Refonte du design (15/12/2026)
+
+- Direction artistique : `docs/DESIGN.md` (charte Events Sporting conservée et rendue plate, D-141 à D-144).
+- Jetons : 3 rayons, 2 profondeurs, `line-strong` pour les bords de champ, titres en casse de phrase, `.scoreboard`, `.bib-label`, motif de couloirs fixe peint en CSS.
+- Retirés : cadre vert, halos, traînées et scènes animées, verre dépoli, dégradés, bandes diagonales, bandeau défilant, tuiles à icône, sections vides de l'accueil, dossard décoratif.
+- Écrans : accueil, connexion, 404, erreur, cartes d'événement (public et personnel) en souche de billet, billet QR, tableau de bord, accueil (app de porte) sans cadre ; le reste suit par les jetons et les coques.
+- Corrigés en route : logo des écrans de connexion (contraste axe), barre d'enregistrement de l'éditeur et en-tête de l'aperçu illisibles en thème nuit, valeur du graphique qui couvrait « Aujourd'hui ».
+- Vérifications : typecheck, lint, 670 tests unitaires, e2e local complet sur build de production (axe inclus) vert ; captures après dans `docs/design/apres/` (390 et 1280 px, base locale débarrassée des événements de test).
 
 ## Reste à faire
 
