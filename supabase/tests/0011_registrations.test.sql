@@ -22,6 +22,9 @@ insert into public.organizations (id, name, slug) values ('aaaaaaaa-0000-0000-00
 insert into public.members (organization_id, profile_id, role) values
   ('aaaaaaaa-0000-0000-0000-0000000000a5', 'a6666666-0000-0000-0000-000000000006', 'event_manager'),
   ('aaaaaaaa-0000-0000-0000-0000000000a5', 'a9999999-0000-0000-0000-000000000009', 'platform_admin');
+-- E3 (D-133): a staff account acts only with a verified e-mail address; the test staff get one here.
+update auth.users u set email = coalesce(u.email, u.id || '@staff.exemple.test'), email_confirmed_at = coalesce(u.email_confirmed_at, now())
+ where exists (select 1 from public.members m where m.profile_id = u.id and m.role not in ('participant', 'door_agent'));
 
 -- Event 1: open, first session in 8 days (reference date for ages). Event 2: registrations already closed. Event 3: draft.
 insert into public.events (id, organization_id, name, slug, sport, registration_opens_at, registration_closes_at) values

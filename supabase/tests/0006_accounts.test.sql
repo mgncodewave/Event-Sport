@@ -14,6 +14,9 @@ insert into public.organizations (id, name, slug) values ('aaaaaaaa-0000-0000-00
 insert into public.members (organization_id, profile_id, role) values
   ('aaaaaaaa-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', 'platform_admin'),
   ('aaaaaaaa-0000-0000-0000-000000000001', '44444444-4444-4444-4444-444444444444', 'event_manager');
+-- E3 (D-133): a staff account acts only with a verified e-mail address; the test staff get one here.
+update auth.users u set email = coalesce(u.email, u.id || '@staff.exemple.test'), email_confirmed_at = coalesce(u.email_confirmed_at, now())
+ where exists (select 1 from public.members m where m.profile_id = u.id and m.role not in ('participant', 'door_agent'));
 -- An event whose last session ends in 3 days: door agent grants are capped at 7 days and at the end + 4 h (P03).
 insert into public.events (id, organization_id, name, slug, sport)
   values ('eeeeeeee-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'Exemple événement', 'exemple-evenement', 'Football');
