@@ -5,12 +5,14 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, RadioGroup } from "@/components/ui/choice";
 import { FormField, Input, NativeSelect, Textarea } from "@/components/ui/form-field";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
 import { defaultCategories, defaultDocuments, hasRulesPlaceholders, rulesTemplate } from "./defaults";
 import { emptyCategory, emptySession } from "./payloads";
 import { slugify } from "./slug";
 import { categorySexes, documentTypes, refundRules, type DocumentRequirement } from "./status";
 import type { CategoriesValues, CategoryValues, InfoValues, RulesValues, SessionValues } from "./types";
+
+const messages = { events: sec_events } as const;
 
 const t = messages.events;
 type Errors = Record<string, string>;

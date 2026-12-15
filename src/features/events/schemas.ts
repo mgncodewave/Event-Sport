@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { isWallTime } from "@/lib/dates";
 import { parseFcfa } from "@/lib/money";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
 import { isValidSlug } from "./slug";
 import { categorySexes, documentTypes, refundRules } from "./status";
 
+const messages = { events: sec_events } as const;
 /**
  * S20 validation, shared by the browser (live messages) and the server actions (authority).
  * Form values are strings (what inputs hold); parsing yields the typed values stored in the database.

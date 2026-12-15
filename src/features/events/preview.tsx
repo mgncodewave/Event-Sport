@@ -1,7 +1,7 @@
 import { CalendarDays, ExternalLink, FileText, MapPin, ShieldCheck, Ticket } from "lucide-react";
 import { formatDay, fromLibrevilleWallTime, isWallTime } from "@/lib/dates";
 import { formatFcfa, parseFcfa } from "@/lib/money";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
 import { formatAgeRange } from "./categories";
 import { EventStatusBadge, RegistrationBadge } from "./event-badges";
 import type { CategoryRow, DocumentRow, EventRow, SessionRow } from "./payloads";
@@ -15,6 +15,8 @@ import {
   type RegistrationState,
 } from "./status";
 import type { CategoriesValues, InfoValues, RulesValues } from "./types";
+
+const messages = { events: sec_events } as const;
 
 const t = messages.events;
 

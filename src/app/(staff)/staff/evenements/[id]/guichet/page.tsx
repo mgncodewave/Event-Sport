@@ -12,7 +12,9 @@ import { formatFcfa } from "@/lib/money";
 import { guardStaffPage } from "@/server/events/page-guard";
 import { loadBook, loadOpenSession, type BookLine } from "@/server/payments/desk-queries";
 import { loadEventName } from "@/server/payments/event-name";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.desk;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };

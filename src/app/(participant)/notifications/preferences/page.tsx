@@ -4,8 +4,9 @@ import { PageShell } from "@/components/app/page-shell";
 import { notificationCategories, type NotificationCategory } from "@/features/notifications/categories";
 import { PreferencesForm, type PreferenceRow } from "@/features/notifications/preferences-form";
 import { getAuthContext } from "@/server/auth/guards";
-import { messages } from "@/messages/fr";
+import { sec_notifications } from "@/messages/sections/notifications";
 
+const messages = { notifications: sec_notifications } as const;
 const t = messages.notifications.preferences;
 
 export const metadata: Metadata = { title: t.title, robots: { index: false } };

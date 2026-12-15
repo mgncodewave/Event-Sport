@@ -2,7 +2,9 @@
 
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+
+const messages = { payments: sec_payments } as const;
 
 /** Opens the browser's print dialog (also "save as PDF" on a phone). Hidden on paper. */
 export function PrintButton() {

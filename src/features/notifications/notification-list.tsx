@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_notifications } from "@/messages/sections/notifications";
 import type { NotificationView } from "./catalog";
+
+const messages = { notifications: sec_notifications } as const;
 
 const t = messages.notifications;
 

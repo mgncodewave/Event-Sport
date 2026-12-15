@@ -8,8 +8,12 @@ import { SportScene } from "@/components/ui/sport-scene";
 import { Stadium } from "@/components/ui/stadium";
 import { StatusBadge, type RegistrationStatus } from "@/components/ui/status-badge";
 import { formatFcfa } from "@/lib/money";
-import { messages } from "@/messages/fr";
+import { sec_styleguide } from "@/messages/sections/styleguide";
+import { sec_registrationStatus } from "@/messages/sections/registrationStatus";
+import { sec_ui } from "@/messages/sections/ui";
 import { StyleguideInteractive } from "./interactive";
+
+const messages = { styleguide: sec_styleguide, registrationStatus: sec_registrationStatus, ui: sec_ui } as const;
 
 export const metadata: Metadata = {
   title: messages.styleguide.title,

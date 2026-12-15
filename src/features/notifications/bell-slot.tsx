@@ -1,5 +1,5 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { NotificationBell } from "./notification-bell";
+import { BellLoader } from "./bell-loader";
 
 /** Server part of the bell: nothing for a visitor; the unread count of the account otherwise (one head request, RLS). */
 export async function NotificationBellSlot() {
@@ -11,5 +11,5 @@ export async function NotificationBellSlot() {
     .from("notifications")
     .select("id", { count: "exact", head: true })
     .is("read_at", null);
-  return <NotificationBell profileId={profileId} initialUnread={count ?? 0} />;
+  return <BellLoader profileId={profileId} initialUnread={count ?? 0} />;
 }

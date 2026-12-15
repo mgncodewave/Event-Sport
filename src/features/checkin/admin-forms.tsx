@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/form-field";
 import { apiPost } from "@/lib/api/client";
-import { messages } from "@/messages/fr";
+import { sec_checkinAdmin } from "@/messages/sections/checkinAdmin";
+
+const messages = { checkinAdmin: sec_checkinAdmin } as const;
 
 const t = messages.checkinAdmin;
 

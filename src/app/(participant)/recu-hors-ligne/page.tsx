@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/app/page-shell";
 import { PrintButton } from "@/features/payments/print-button";
 import { OfflineReceipt } from "@/features/payments/receipt-offline";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.receipt;
 

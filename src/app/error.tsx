@@ -1,7 +1,10 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { messages } from "@/messages/fr";
+import { sec_ui } from "@/messages/sections/ui";
+import { sec_errors } from "@/messages/sections/errors";
+
+const messages = { ui: sec_ui, errors: sec_errors } as const;
 
 /** Last safety net of the app: a clear message and a way to try again (the error itself is logged by the server). */
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {

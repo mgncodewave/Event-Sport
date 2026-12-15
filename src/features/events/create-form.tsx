@@ -3,8 +3,10 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/form-field";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
 import { createEvent, type CreateEventState } from "./actions";
+
+const messages = { events: sec_events } as const;
 
 const t = messages.events.create;
 const idle: CreateEventState = { status: "idle" };

@@ -17,12 +17,16 @@ import { documentTypes, type DocumentRequirement, type DocumentType } from "@/fe
 import { referenceDate } from "@/lib/age";
 import { formatCalendarDate, formatDay, formatTime, librevilleDay } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
-import { messages } from "@/messages/fr";
+import { sec_event } from "@/messages/sections/event";
+import { sec_events } from "@/messages/sections/events";
+import { sec_catalog } from "@/messages/sections/catalog";
 import { availabilityOf, categoryAvailability, closingInstant, firstStart, fromPrice, seatsLeft } from "./availability";
 import { AvailabilityBadge } from "./availability-badge";
 import { countdownLabel } from "./countdown";
 import { absoluteUrl, registrationPath, safeHttpsUrl, shareText, shortPath, whatsappShareUrl } from "./share";
 import type { Availability, PublicCategory, PublicEvent, PublicEventDetail } from "./types";
+
+const messages = { event: sec_event, events: sec_events, catalog: sec_catalog } as const;
 
 const t = messages.event;
 const tp = messages.events.preview;

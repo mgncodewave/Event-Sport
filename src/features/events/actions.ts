@@ -9,7 +9,8 @@ import { log } from "@/lib/log";
 import { parseGabonNational } from "@/lib/phone";
 import { requireRecentAuthentication, requireRole, type AuthContext } from "@/server/auth/guards";
 import { CATALOG_TAG } from "@/server/catalog/tags";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
+import { sec_errors } from "@/messages/sections/errors";
 import { categoriesPayload, sessionsPayload, toInstant } from "./payloads";
 import {
   categoriesSchema,
@@ -24,6 +25,8 @@ import {
 } from "./schemas";
 import { slugCandidate, slugify } from "./slug";
 import type { ActionFailureCode, ActionResult } from "./types";
+
+const messages = { events: sec_events, errors: sec_errors } as const;
 
 const t = messages.events;
 const MANAGER_ROLES = ["event_manager", "platform_admin"] as const;

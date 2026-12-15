@@ -13,7 +13,9 @@ import { formatFcfa } from "@/lib/money";
 import type { Database } from "@/lib/supabase/database.types";
 import { listEvents } from "@/server/events/queries";
 import { guardStaffPage } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.manualStaff;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };

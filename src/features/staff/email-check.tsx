@@ -5,8 +5,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/form-field";
 import { apiPost } from "@/lib/api/client";
-import { messages } from "@/messages/fr";
+import { sec_staff } from "@/messages/sections/staff";
+import { sec_errors } from "@/messages/sections/errors";
 import { PENDING_EMAIL_KEY } from "./organizer-signup";
+
+const messages = { staff: sec_staff, errors: sec_errors } as const;
 
 const t = messages.staff.emailCheck;
 const WAIT_SECONDS = 60;

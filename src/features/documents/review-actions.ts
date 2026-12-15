@@ -7,9 +7,11 @@ import { log } from "@/lib/log";
 import { requireUser } from "@/server/auth/guards";
 import { documentLinkKey } from "@/server/documents/context";
 import { signViewLink } from "@/server/documents/view-link";
-import { messages } from "@/messages/fr";
+import { sec_documents } from "@/messages/sections/documents";
 import { decisionSchema } from "./schemas";
 import { z } from "zod";
+
+const messages = { documents: sec_documents } as const;
 
 const t = messages.documents.review.decide;
 

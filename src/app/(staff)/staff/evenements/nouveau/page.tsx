@@ -4,7 +4,9 @@ import { StaffShell } from "@/components/app/staff-shell";
 import { Card } from "@/components/ui/layout";
 import { CreateEventForm } from "@/features/events/create-form";
 import { canCreateEvents, guardStaffPage, MANAGE_ROLES } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
+
+const messages = { events: sec_events } as const;
 
 const t = messages.events;
 export const metadata: Metadata = { title: t.create.title, robots: { index: false } };

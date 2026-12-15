@@ -1,0 +1,31 @@
+/** French texts: section "participantsAdmin" (see src/messages/fr.ts). Its own module so a page only downloads the sections it uses. */
+export const sec_participantsAdmin = {
+  nav: "Participants",
+  title: "Participants",
+  lead: "Les inscriptions de l’événement. Les numéros de téléphone sont masqués.",
+  metaTitle: "Participants",
+  caption: "Participants de l’événement",
+  search: "Rechercher un nom ou une référence",
+  allCategories: "Toutes les catégories",
+  allStatuses: "Tous les statuts",
+  filter: "Filtrer",
+  empty: "Aucune inscription ne correspond à ces critères.",
+  total: (n: number) => (n === 1 ? "1 inscription" : `${n} inscriptions`),
+  previous: "Page précédente",
+  next: "Page suivante",
+  columns: {
+    ref: "Référence",
+    person: "Personne",
+    age: "Âge",
+    category: "Catégorie",
+    status: "Statut",
+    phone: "Téléphone",
+  },
+  exports: {
+    title: "Exports",
+    lead: "Chaque export est enregistré dans le journal d’audit. Aucun document n’est exportable.",
+    participants: "Liste des participants (CSV)",
+    presence: "Feuille d’émargement (CSV)",
+    statistiques: "Statistiques anonymisées (CSV)",
+  },
+} as const;

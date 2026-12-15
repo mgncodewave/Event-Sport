@@ -5,11 +5,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Textarea } from "@/components/ui/form-field";
 import { Dialog } from "@/components/ui/overlays";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
 import { cancelEvent, changeStatus, duplicateEvent, extendRegistration } from "./actions";
 import type { EventStatus } from "./status";
 import { TaskMessage } from "./task-message";
 import { useTask } from "./use-task";
+
+const messages = { events: sec_events } as const;
 
 const t = messages.events.detail;
 

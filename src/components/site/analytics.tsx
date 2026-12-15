@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { messages } from "@/messages/fr";
+import { sec_consent } from "@/messages/sections/consent";
+
+const messages = { consent: sec_consent } as const;
 
 const t = messages.consent;
 const KEY = "es-analytics-consent";

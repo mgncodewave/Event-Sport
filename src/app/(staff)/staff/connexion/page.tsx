@@ -4,7 +4,9 @@ import { StaffLogin } from "@/features/staff/staff-login";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { totpFactors } from "@/server/auth/mfa";
 import { safeNextPath } from "@/server/auth/staff-paths";
-import { messages } from "@/messages/fr";
+import { sec_staff } from "@/messages/sections/staff";
+
+const messages = { staff: sec_staff } as const;
 
 export const metadata: Metadata = { title: messages.staff.loginTitle, robots: { index: false } };
 export const instant = false;

@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, NativeSelect } from "@/components/ui/form-field";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
 import { grantEventRole, revokeEventRole } from "./actions";
 import { TaskMessage } from "./task-message";
 import { useTask } from "./use-task";
+
+const messages = { events: sec_events } as const;
 
 const t = messages.events.team;
 const roleOptions = (Object.keys(t.roles) as (keyof typeof t.roles)[]).map((value) => ({

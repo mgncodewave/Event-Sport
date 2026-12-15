@@ -6,8 +6,11 @@ import { Checkbox, RadioGroup } from "@/components/ui/choice";
 import { FormField, Input } from "@/components/ui/form-field";
 import { purgeLocalTickets } from "@/features/tickets/store";
 import { apiPost } from "@/lib/api/client";
-import { messages } from "@/messages/fr";
+import { sec_profile } from "@/messages/sections/profile";
+import { sec_auth } from "@/messages/sections/auth";
 import { addChild, updateProfile, type FormState } from "./profile-actions";
+
+const messages = { profile: sec_profile, auth: sec_auth } as const;
 
 const t = messages.profile;
 const idle: FormState = { status: "idle" };

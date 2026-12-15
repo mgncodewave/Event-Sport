@@ -4,7 +4,10 @@ import Link from "next/link";
 import { MobileActionBar } from "@/components/site/mobile-action-bar";
 import { officialContact } from "@/config/contact";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_footer } from "@/messages/sections/footer";
+import { sec_app } from "@/messages/sections/app";
+
+const messages = { footer: sec_footer, app: sec_app } as const;
 
 const t = messages.footer;
 

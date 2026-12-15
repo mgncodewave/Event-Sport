@@ -18,7 +18,9 @@ import type { QueueRow } from "@/features/documents/review-types";
 import { loadReviewQueue } from "@/server/documents/review-queries";
 import { loadEvent } from "@/server/events/queries";
 import { guardStaffPage } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_documents } from "@/messages/sections/documents";
+
+const messages = { documents: sec_documents } as const;
 
 const t = messages.documents.review;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };

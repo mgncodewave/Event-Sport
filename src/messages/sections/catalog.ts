@@ -1,0 +1,60 @@
+/** French texts: section "catalog" (see src/messages/fr.ts). Its own module so a page only downloads the sections it uses. */
+export const sec_catalog = {
+  title: "Événements",
+  lead: "Choisis ton événement, vérifie ta catégorie et inscris-toi en quelques minutes.",
+  metaDescription:
+    "Les événements sportifs à Libreville sur Events Sporting : dates, lieux, catégories, tarifs et inscription en ligne.",
+  filters: {
+    label: "Filtrer les événements",
+    toggle: (n: number) => (n > 0 ? `Plus de filtres (${n})` : "Plus de filtres : lieu, dates, âge"),
+    search: "Nom de l’événement",
+    sport: "Sport",
+    allSports: "Tous les sports",
+    city: "Ville ou lieu",
+    from: "À partir du",
+    to: "Jusqu’au",
+    age: "Âge du participant",
+    ageHint: "Affiche les événements qui ont une catégorie pour cet âge.",
+    availability: "Disponibilité",
+    allAvailabilities: "Toutes",
+    apply: "Filtrer",
+    reset: "Réinitialiser",
+  },
+  availability: {
+    open: "Inscriptions ouvertes",
+    full: "Complet",
+    soon: "Bientôt ouvert",
+    closed: "Inscriptions closes",
+  },
+  results: (n: number) => (n === 0 ? "Aucun événement" : n === 1 ? "1 événement" : `${n} événements`),
+  emptyFiltered: {
+    title: "Aucun événement ne correspond",
+    description: "Essaie avec moins de filtres, ou affiche tous les événements.",
+    reset: "Voir tous les événements",
+  },
+  loadFailed: {
+    title: "La liste ne se charge pas",
+    description: "Un problème technique nous empêche d’afficher les événements. Réessaie dans quelques instants.",
+    retry: "Réessayer",
+  },
+  emptyAll: {
+    title: "Aucun événement publié pour le moment",
+    description: "Les prochains événements apparaîtront ici dès leur publication.",
+  },
+  pagination: {
+    label: "Pagination",
+    previous: "Page précédente",
+    next: "Page suivante",
+    page: (page: number, pages: number) => `Page ${page} sur ${pages}`,
+  },
+  card: {
+    from: "À partir de",
+    free: "Gratuit",
+    datesToCome: "Dates à venir",
+    sessions: (n: number) => (n === 1 ? "1 session" : `${n} sessions`),
+    placesLeft: (n: number) => (n === 1 ? "1 place restante" : `${n} places restantes`),
+    noPlace: "Plus de place",
+    cta: "Voir et s’inscrire",
+  },
+  unavailable: "Les événements sont momentanément indisponibles. Réessaie dans un instant.",
+} as const;

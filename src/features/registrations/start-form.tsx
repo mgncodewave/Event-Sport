@@ -7,10 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/layout";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatFcfa } from "@/lib/money";
-import { messages } from "@/messages/fr";
+import { sec_registration } from "@/messages/sections/registration";
 import { startRegistration, type StartState } from "./actions";
 import { isEditable } from "./status";
 import type { StartOption } from "./types";
+
+const messages = { registration: sec_registration } as const;
 
 const t = messages.registration.start;
 const initial: StartState = { status: "idle" };

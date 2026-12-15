@@ -12,7 +12,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_registrationStatus } from "@/messages/sections/registrationStatus";
+
+const messages = { registrationStatus: sec_registrationStatus } as const;
 
 export type RegistrationStatus = keyof typeof messages.registrationStatus;
 

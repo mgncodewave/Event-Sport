@@ -1,7 +1,10 @@
 import { ImageResponse } from "next/og";
 import { firstDayLabel } from "@/features/catalog/share";
 import { findPublicEvent } from "@/server/catalog/find";
-import { messages } from "@/messages/fr";
+import { sec_event } from "@/messages/sections/event";
+import { sec_app } from "@/messages/sections/app";
+
+const messages = { event: sec_event, app: sec_app } as const;
 
 export const alt = messages.event.shareImageAlt("Events Sporting");
 export const size = { width: 1200, height: 630 };

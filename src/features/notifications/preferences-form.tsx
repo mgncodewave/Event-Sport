@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/choice";
 import { Card } from "@/components/ui/layout";
 import { apiPost } from "@/lib/api/client";
-import { messages } from "@/messages/fr";
+import { sec_notifications } from "@/messages/sections/notifications";
 import { mandatoryCategories, type NotificationCategory } from "./categories";
+
+const messages = { notifications: sec_notifications } as const;
 
 const t = messages.notifications.preferences;
 

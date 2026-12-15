@@ -3,8 +3,10 @@
 import { Timer } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { messages } from "@/messages/fr";
+import { sec_registration } from "@/messages/sections/registration";
 import { ONLINE_HOLD_MINUTES, formatCountdown } from "./status";
+
+const messages = { registration: sec_registration } as const;
 
 const t = messages.registration.hold;
 

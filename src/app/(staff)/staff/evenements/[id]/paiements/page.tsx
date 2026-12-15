@@ -55,7 +55,9 @@ import {
   type FinanceRefund,
   type FinanceSession,
 } from "@/server/payments/finance-queries";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.finance;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };

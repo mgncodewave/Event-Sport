@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { AuthShell } from "@/components/app/auth-shell";
 import { OrganizerSignup } from "@/features/staff/organizer-signup";
-import { messages } from "@/messages/fr";
+import { sec_staff } from "@/messages/sections/staff";
+
+const messages = { staff: sec_staff } as const;
 
 const t = messages.staff.organizerSignup;
 export const metadata: Metadata = { title: t.title };

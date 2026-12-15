@@ -8,9 +8,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/layout";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { messages } from "@/messages/fr";
+import { sec_notifications } from "@/messages/sections/notifications";
 import { describeNotification, groupByDay, type NotificationRow, type NotificationView } from "./catalog";
 import { NotificationList } from "./notification-list";
+
+const messages = { notifications: sec_notifications } as const;
 
 const t = messages.notifications;
 const POLL_MS = 60_000;
