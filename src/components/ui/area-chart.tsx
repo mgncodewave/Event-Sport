@@ -32,14 +32,17 @@ export function AreaChart({
   });
   const line = xy.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
   const area = `${line} L${xy.at(-1)?.[0] ?? W},${PAD.top + innerH} L${xy[0]?.[0] ?? 0},${PAD.top + innerH} Z`;
+  const last = xy.at(-1);
 
   return (
     <figure className={cn("relative", className)}>
-      {/* The latest value sits above the plot, never on it: at zero it would cover the axis labels. */}
-      <p aria-hidden className="mb-2 text-right text-sm font-bold text-lime">
-        {lastLabel}
-      </p>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full overflow-visible" aria-hidden>
+        <defs>
+          <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-lime)" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="var(--color-lime)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
         {[0, 0.5, 1].map((f) => (
           <line
             key={f}
@@ -52,7 +55,7 @@ export function AreaChart({
             strokeDasharray="3 5"
           />
         ))}
-        <path d={area} fill="var(--color-lime)" fillOpacity="0.12" />
+        <path d={area} fill="url(#area-fill)" />
         <path
           d={line}
           fill="none"
@@ -67,6 +70,15 @@ export function AreaChart({
           <circle key={i} cx={x} cy={y} r={i === xy.length - 1 ? 4.5 : 2.5} fill="var(--color-lime)" />
         ))}
       </svg>
+      {last && (
+        <span
+          aria-hidden
+          className="absolute -translate-x-full -translate-y-full rounded-full bg-lime px-2.5 py-1 text-sm font-bold whitespace-nowrap text-night shadow-glow"
+          style={{ left: `${(last[0] / W) * 100}%`, top: `${(last[1] / H) * 100}%` }}
+        >
+          {lastLabel}
+        </span>
+      )}
       <div aria-hidden className="mt-2 flex justify-between text-sm font-medium text-muted">
         {labels.map((label, i) => (
           <span key={label + i}>{label}</span>
