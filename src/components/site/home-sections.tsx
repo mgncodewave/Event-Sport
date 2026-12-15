@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Clock, MessageCircle, Phone, Plus, Quote, Star } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock, MessageCircle, Phone, Plus, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { ContactForm } from "@/components/site/contact-form";
@@ -10,20 +10,16 @@ import { messages } from "@/messages/fr";
 const t = messages.home;
 
 /**
- * Head of a home section (D-107): a numbered lime eyebrow, the title in the display face, an optional lead and an
- * optional action on the right. Gives every section the same editorial rhythm as the brand board.
+ * Head of a home section (E4): the title in the display face, an optional lead and an optional action on the right.
+ * No eyebrow and no numbering: the sections are not a sequence.
  */
 export function SectionHead({
   id,
-  index,
-  eyebrow,
   title,
   lead,
   action,
 }: {
   id: string;
-  index: number;
-  eyebrow: string;
   title: string;
   lead?: string;
   action?: ReactNode;
@@ -31,13 +27,6 @@ export function SectionHead({
   return (
     <div className="mb-8 flex flex-col gap-5 md:mb-10 md:flex-row md:items-end md:justify-between">
       <div className="max-w-3xl">
-        <p className="mb-3 inline-flex items-center gap-3 text-sm font-bold tracking-[0.14em] text-lime uppercase">
-          <span aria-hidden className="num-display text-base text-white/85">
-            {String(index).padStart(2, "0")}
-          </span>
-          <span aria-hidden className="h-px w-8 bg-lime" />
-          {eyebrow}
-        </p>
         <h2 id={id} className="h-section">
           {title}
         </h2>
@@ -73,14 +62,14 @@ export function FeatureBand() {
 export function CaseStudies() {
   return (
     <section id="etudes-de-cas" aria-labelledby="cas" className="page-wide scroll-mt-6 pb-14 md:pb-20">
-      <SectionHead id="cas" index={3} eyebrow={t.eyebrows.cases} title={t.cases.title} lead={t.cases.lead} />
+      <SectionHead id="cas" title={t.cases.title} lead={t.cases.lead} />
       <ul className="flex flex-col gap-6">
         {t.cases.items.map((item) => (
           <li
             key={item.name}
             className="reveal grid overflow-hidden rounded-[1.75rem] border border-white/12 bg-ink/70 shadow-soft lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
           >
-            <div className="relative isolate flex min-h-64 flex-col justify-end overflow-hidden bg-[radial-gradient(120%_90%_at_10%_0%,rgb(184_242_59/0.28),transparent_55%),radial-gradient(90%_80%_at_100%_100%,rgb(255_112_77/0.3),transparent_60%),linear-gradient(160deg,#12231e,#050d0b)] p-6 pt-32 md:p-8">
+            <div className="relative isolate flex min-h-64 flex-col justify-end overflow-hidden bg-[#13241f] p-6 pt-32 md:p-8">
               <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
                 <span className="absolute top-10 -right-16 h-10 w-[140%] -rotate-12 bg-lime/80" />
                 <span className="absolute top-24 -right-16 h-4 w-[140%] -rotate-12 bg-coral/80" />
@@ -98,11 +87,11 @@ export function CaseStudies() {
             </div>
             <div className="grid gap-6 p-6 md:p-8">
               <div>
-                <p className="text-sm font-bold tracking-[0.14em] text-lime uppercase">{t.caseBoard.challenge}</p>
+                <p className="text-base font-bold text-lime">{t.caseBoard.challenge}</p>
                 <p className="mt-2 text-lg text-white/90">{item.challenge}</p>
               </div>
               <div>
-                <p className="text-sm font-bold tracking-[0.14em] text-lime uppercase">{t.caseBoard.solution}</p>
+                <p className="text-base font-bold text-lime">{t.caseBoard.solution}</p>
                 <ul className="mt-3 grid gap-3 sm:grid-cols-3">
                   {item.solution.map((line) => (
                     <li key={line} className="rounded-2xl border border-white/10 bg-white/5 p-4">
@@ -113,7 +102,7 @@ export function CaseStudies() {
                 </ul>
               </div>
               <p className="flex items-center gap-3 border-t border-white/12 pt-4 text-sm font-medium text-white/90">
-                <span className="text-sm font-bold tracking-[0.14em] text-coral uppercase">{t.caseBoard.result}</span>
+                <span className="text-base font-bold text-coral">{t.caseBoard.result}</span>
                 {item.result}
               </p>
             </div>
@@ -125,38 +114,27 @@ export function CaseStudies() {
 }
 
 /** Real reviews from src/config/reviews.ts; an honest notice while there is none. */
-export function Reviews({ index }: { index: number }) {
+export function Reviews() {
+  if (reviews.length === 0) return null; // no invented opinions, no empty frame
   return (
     <section aria-labelledby="avis" className="flex flex-col">
-      <SectionHead id="avis" index={index} eyebrow={t.eyebrows.reviews} title={t.reviews.title} />
-      {reviews.length === 0 ? (
-        <div className="relative flex flex-1 flex-col justify-between gap-6 overflow-hidden rounded-[1.75rem] border border-white/12 bg-white/5 p-6 md:p-8">
-          <Quote aria-hidden className="size-14 text-lime" strokeWidth={1.5} />
-          <p className="text-lg text-white/90">{t.reviews.empty}</p>
-          <p aria-hidden className="flex gap-1 text-white/25">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <Star key={i} className="size-5" />
-            ))}
-          </p>
-        </div>
-      ) : (
-        <ul data-elastic className="-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-2">
-          {reviews.map((review) => (
-            <li key={`${review.author}-${review.date}`} className="glass w-80 shrink-0 snap-start p-5">
-              {review.rating && (
-                <p className="flex gap-0.5 text-lime" aria-label={t.reviews.rating(review.rating)}>
-                  {Array.from({ length: review.rating }, (_, i) => (
-                    <Star key={i} aria-hidden className="size-4 fill-current" />
-                  ))}
-                </p>
-              )}
-              <blockquote className="mt-3 text-white/90">« {review.text} »</blockquote>
-              <p className="mt-3 text-sm font-bold">{review.author}</p>
-              <p className="text-sm text-white/85">{review.role}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <SectionHead id="avis" title={t.reviews.title} />
+      <ul data-elastic className="-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-2">
+        {reviews.map((review) => (
+          <li key={`${review.author}-${review.date}`} className="glass w-80 shrink-0 snap-start p-5">
+            {review.rating && (
+              <p className="flex gap-0.5 text-lime" aria-label={t.reviews.rating(review.rating)}>
+                {Array.from({ length: review.rating }, (_, i) => (
+                  <Star key={i} aria-hidden className="size-4 fill-current" />
+                ))}
+              </p>
+            )}
+            <blockquote className="mt-3 text-white/90">« {review.text} »</blockquote>
+            <p className="mt-3 text-sm font-bold">{review.author}</p>
+            <p className="text-sm text-white/85">{review.role}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -190,7 +168,7 @@ export function Faq() {
     <section id="faq" aria-labelledby="faq-titre" className="page-wide scroll-mt-6 pb-14 md:pb-20">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
         <div className="lg:sticky lg:top-8 lg:self-start">
-          <SectionHead id="faq-titre" index={6} eyebrow={t.eyebrows.faq} title={t.faq.title} />
+          <SectionHead id="faq-titre" title={t.faq.title} />
           <div className="rounded-[1.75rem] border border-lime/30 bg-lime/10 p-6">
             <MessageCircle aria-hidden className="size-8 text-lime" />
             <p className="mt-3 text-white/90">{t.faqAside.lead}</p>
@@ -234,7 +212,7 @@ export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-titre" className="page-wide scroll-mt-6 pb-12 md:pb-16">
       <div className="grid overflow-hidden rounded-[2rem] border border-white/12 bg-ink/70 shadow-soft lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="relative isolate overflow-hidden bg-[radial-gradient(110%_80%_at_0%_0%,rgb(184_242_59/0.25),transparent_60%),linear-gradient(170deg,#12231e,#050d0b)] p-6 md:p-10">
+        <div className="relative isolate overflow-hidden bg-[#13241f] p-6 md:p-10">
           <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
             <span className="absolute -bottom-6 -left-10 h-8 w-[140%] -rotate-6 bg-lime/70" />
             <span className="absolute -bottom-12 -left-10 h-3 w-[140%] -rotate-6 bg-coral/70" />

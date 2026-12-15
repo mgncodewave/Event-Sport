@@ -19,6 +19,7 @@ Phase en cours : **lot d'évolutions E1, phase E3 Vérification e-mail de l'espa
 | P09 | Accueil hors ligne (S21, S22) | R2 | Codé (ARRÊT) | 08/12/2026 | Test sur vrais téléphones Android à faire par Richard (procédure dans `docs/EXPLOITATION.md` §2) ; e2e sans base exécutés ici, caméra non testable ici |
 | P10 | Notifications SMS et e-mail | R2 | Codé (ARRÊT) | 08/12/2026 | Textes à valider par la communication ; expéditeur SMS et adresse e-mail (D-109) ; planificateur par minute externe (D-111) ; e2e non écrit (mocks vérifiés en unitaire et pgTAP) |
 | P10 | Notifications SMS et e-mail | R2 | À faire | | Nom d'expéditeur SMS, adresse d'envoi |
+| E4 | Refonte design, lot 1 (coque, accueil, fiche événement, formulaires) | R2 | Fait (D-141 à D-143, `docs/DESIGN.md`) | 15/12/2026 | Tuiles du tableau de bord, longueur de l'accueil, cartes d'événements pour plus tard |
 | P11 | Tableau de bord, participants, exports, risques, admin, audit | R2 | À faire | | X1 et X2 périmètre R2 |
 | P12 | Qualité, sécurité, mise en production | — | À faire | | Test d'intrusion externe, relecture juridique |
 

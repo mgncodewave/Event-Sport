@@ -1,13 +1,4 @@
-import {
-  CalendarClock,
-  CheckCircle2,
-  ClipboardCheck,
-  Handshake,
-  QrCode,
-  Smartphone,
-  Trophy,
-  Users,
-} from "lucide-react";
+import { CalendarClock, CheckCircle2, ClipboardCheck, QrCode, Smartphone, Trophy, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -34,8 +25,8 @@ import { Skeleton } from "@/components/ui/layout";
 import { SportScene } from "@/components/ui/sport-scene";
 import { Stadium } from "@/components/ui/stadium";
 import { BrandStrips, PhoneTicket } from "@/components/site/phone-ticket";
-import { officialContact } from "@/config/contact";
 import { partners } from "@/config/partners";
+import { reviews } from "@/config/reviews";
 import { heroPhoto } from "@/config/site";
 import { availabilityOf } from "@/features/catalog/availability";
 import { EventCard } from "@/features/catalog/event-card";
@@ -198,8 +189,6 @@ async function NextEvents() {
     <section aria-labelledby="prochains" className="page-wide pb-14 md:pb-20">
       <SectionHead
         id="prochains"
-        index={2}
-        eyebrow={t.eyebrows.events}
         title={t.next.title}
         action={
           upcoming.length > shown.length ? (
@@ -243,51 +232,40 @@ function NextEventsFallback() {
 }
 
 /** Partners from `src/config/partners.ts`; an invitation while the list is empty (no invented logos). */
-function Partners({ index }: { index: number }) {
+function Partners() {
+  if (partners.length === 0) return null; // no empty frame, no invented logos
   return (
     <section aria-labelledby="partenaires" className="flex flex-col">
-      <SectionHead id="partenaires" index={index} eyebrow={t.eyebrows.partners} title={t.partners.title} />
-      {partners.length === 0 ? (
-        <div className="flex flex-1 flex-col justify-between gap-6 rounded-[1.75rem] border border-white/12 bg-white/5 p-6 md:p-8">
-          <Handshake aria-hidden className="size-14 text-coral" strokeWidth={1.5} />
-          <p className="text-lg text-white/90">{t.partners.empty}</p>
-          <Button asChild variant="light" className="w-fit">
-            <a href={`mailto:${officialContact.email}?subject=${encodeURIComponent(t.partners.ctaSubject)}`}>
-              {t.partners.cta}
-            </a>
-          </Button>
-        </div>
-      ) : (
-        <ul className="flex flex-wrap items-center gap-4">
-          {partners.map((partner) => {
-            const logo = (
-              <Image
-                src={partner.logo}
-                alt={partner.name}
-                width={partner.width}
-                height={partner.height}
-                className="h-12 w-auto object-contain md:h-14"
-              />
-            );
-            return (
-              <li key={partner.name} className="grid min-h-20 place-items-center rounded-card bg-surface px-5 py-3">
-                {partner.href ? (
-                  <a
-                    href={partner.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center"
-                  >
-                    {logo}
-                  </a>
-                ) : (
-                  logo
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <SectionHead id="partenaires" title={t.partners.title} />
+      <ul className="flex flex-wrap items-center gap-4">
+        {partners.map((partner) => {
+          const logo = (
+            <Image
+              src={partner.logo}
+              alt={partner.name}
+              width={partner.width}
+              height={partner.height}
+              className="h-12 w-auto object-contain md:h-14"
+            />
+          );
+          return (
+            <li key={partner.name} className="grid min-h-20 place-items-center rounded-card bg-surface px-5 py-3">
+              {partner.href ? (
+                <a
+                  href={partner.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center"
+                >
+                  {logo}
+                </a>
+              ) : (
+                logo
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -333,7 +311,7 @@ export default async function HomePage() {
           </Suspense>
 
           <section id="comment" aria-labelledby="comment-titre" className="page-wide scroll-mt-6 pb-10 md:pb-14">
-            <SectionHead id="comment-titre" index={1} eyebrow={t.eyebrows.how} title={t.stepsTitle} />
+            <SectionHead id="comment-titre" title={t.stepsTitle} />
             <ol className="grid gap-4 md:grid-cols-3">
               {t.steps.map((step, index) => {
                 const Icon = stepIcons[index] ?? QrCode;
@@ -390,10 +368,12 @@ export default async function HomePage() {
           </Suspense>
 
           <CaseStudies />
-          <div className="page-wide grid gap-10 pb-14 md:pb-20 lg:grid-cols-2 lg:gap-8">
-            <Reviews index={4} />
-            <Partners index={5} />
-          </div>
+          {(reviews.length > 0 || partners.length > 0) && (
+            <div className="page-wide grid gap-10 pb-14 md:pb-20 lg:grid-cols-2 lg:gap-8">
+              <Reviews />
+              <Partners />
+            </div>
+          )}
           <Team />
           <Faq />
           <Contact />

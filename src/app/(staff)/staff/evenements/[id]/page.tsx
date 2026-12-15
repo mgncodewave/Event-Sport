@@ -61,6 +61,33 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
         : `${Math.min(...prices) === 0 ? t.preview.free : formatFcfa(Math.min(...prices))} – ${formatFcfa(Math.max(...prices))}`;
   const showChecklist = event.status === "draft" || event.status === "private" || event.status === "closed";
 
+  // Grouped by moment, one primary action (edit) and the rest quiet: twelve equal buttons told nothing about what comes first.
+  const actionGroups: { title: string; items: { show: boolean; href: string; label: string; primary?: boolean }[] }[] =
+    [
+      {
+        title: t.detail.groupPrepare,
+        items: [
+          { show: canManage && event.status !== "cancelled", href: "/modifier", label: t.detail.edit, primary: true },
+          { show: true, href: "/apercu", label: t.detail.preview },
+          { show: canManage, href: "/equipe", label: t.detail.team },
+        ],
+      },
+      {
+        title: t.detail.groupRun,
+        items: [
+          { show: Boolean(canReview), href: "/documents", label: t.detail.documents },
+          { show: Boolean(canDesk), href: "/guichet", label: t.detail.desk },
+          { show: canManage, href: "/accueil", label: messages.checkinAdmin.nav },
+          { show: canManage, href: "/participants", label: messages.participantsAdmin.nav },
+          { show: true, href: "/risques", label: messages.risksAdmin.nav },
+        ],
+      },
+      {
+        title: t.detail.groupMoney,
+        items: [{ show: Boolean(canMoney), href: "/paiements", label: t.detail.payments }],
+      },
+    ];
+
   return (
     <StaffShell
       title={event.name}
@@ -133,50 +160,28 @@ export default async function EventDetailPage({ params }: PageProps<"/staff/even
 
           <Card className={showChecklist ? undefined : "@3xl:col-span-2"}>
             <h2 className="h-sub mb-3">{t.detail.actionsTitle}</h2>
-            <div className="flex flex-col gap-4">
-              <div className="grid gap-3 sm:flex sm:flex-wrap">
-                {canManage && event.status !== "cancelled" && (
-                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                    <Link href={`/staff/evenements/${id}/modifier`}>{t.detail.edit}</Link>
-                  </Button>
-                )}
-                <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                  <Link href={`/staff/evenements/${id}/apercu`}>{t.detail.preview}</Link>
-                </Button>
-                {canManage && (
-                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                    <Link href={`/staff/evenements/${id}/equipe`}>{t.detail.team}</Link>
-                  </Button>
-                )}
-                {canReview && (
-                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                    <Link href={`/staff/evenements/${id}/documents`}>{t.detail.documents}</Link>
-                  </Button>
-                )}
-                {canDesk && (
-                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                    <Link href={`/staff/evenements/${id}/guichet`}>{t.detail.desk}</Link>
-                  </Button>
-                )}
-                {canManage && (
-                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                    <Link href={`/staff/evenements/${id}/accueil`}>{messages.checkinAdmin.nav}</Link>
-                  </Button>
-                )}
-                {canManage && (
-                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                    <Link href={`/staff/evenements/${id}/participants`}>{messages.participantsAdmin.nav}</Link>
-                  </Button>
-                )}
-                <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                  <Link href={`/staff/evenements/${id}/risques`}>{messages.risksAdmin.nav}</Link>
-                </Button>
-                {canMoney && (
-                  <Button asChild variant="secondary" className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto">
-                    <Link href={`/staff/evenements/${id}/paiements`}>{t.detail.payments}</Link>
-                  </Button>
-                )}
-              </div>
+            <div className="flex flex-col gap-5">
+              {actionGroups.map((group) => {
+                const visible = group.items.filter((item) => item.show);
+                if (visible.length === 0) return null;
+                return (
+                  <div key={group.title} className="flex flex-col gap-2">
+                    <h3 className="text-base font-semibold text-muted">{group.title}</h3>
+                    <div className="grid gap-3 sm:flex sm:flex-wrap">
+                      {visible.map((item) => (
+                        <Button
+                          key={item.href}
+                          asChild
+                          variant={item.primary ? "primary" : "secondary"}
+                          className="w-full max-sm:px-3 max-sm:text-sm sm:w-auto"
+                        >
+                          <Link href={`/staff/evenements/${id}${item.href}`}>{item.label}</Link>
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
               <EventActions
                 eventId={id}
                 name={event.name}
