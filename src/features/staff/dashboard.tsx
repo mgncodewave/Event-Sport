@@ -9,7 +9,6 @@ import {
   Layers,
   PencilLine,
   Plus,
-  Trophy,
   Users,
   Wallet,
   Armchair,
@@ -99,12 +98,8 @@ export function StaffDashboard({
     <StaffShell title={t.homeTitle} lead={t.homeLead}>
       <section
         aria-labelledby="next-event"
-        className="@container relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(120%_140%_at_85%_10%,rgb(184_242_59/0.22),transparent_55%),radial-gradient(90%_120%_at_10%_100%,rgb(255_112_77/0.18),transparent_60%),linear-gradient(135deg,#13241f,#0b1714_60%,#050d0b)] p-5 text-white shadow-lift sm:p-7 lg:p-9"
+        className="@container rounded-card border border-white/10 bg-surface p-5 text-white sm:p-7 lg:p-9"
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute inset-0 opacity-40 [background:repeating-linear-gradient(115deg,transparent_0_46px,rgb(255_255_255/0.05)_46px_48px)]" />
-          <Trophy className="absolute -right-8 -bottom-10 size-52 rotate-[-12deg] text-lime/[0.06] @3xl:right-[38%] @3xl:size-64" />
-        </div>
         <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-white/90">
           <CalendarClock aria-hidden className="size-4 text-lime" />
           {t.dashboard.nextTitle}
@@ -114,7 +109,7 @@ export function StaffDashboard({
             <div className="min-w-0">
               <h2
                 id="next-event"
-                className="font-display text-[clamp(1.8rem,1.1rem+3vw,3.4rem)] leading-[1.02] font-bold tracking-[-0.02em] break-words uppercase"
+                className="font-display text-[clamp(1.8rem,1.1rem+3vw,3.4rem)] leading-[1.02] font-bold tracking-[-0.02em] break-words"
               >
                 {next.name}
               </h2>
@@ -129,7 +124,7 @@ export function StaffDashboard({
                 <span aria-hidden className="num-display text-6xl text-lime @3xl:text-7xl">
                   {nextStub.day}
                 </span>
-                <span className="text-lg font-bold text-coral uppercase">
+                <span className="text-lg font-bold text-coral">
                   {t.dashboard.daysLeft(Math.max(daysUntil(nextStart, now), 0))}
                 </span>
               </div>
@@ -189,7 +184,7 @@ export function StaffDashboard({
                           className="flex w-14 shrink-0 flex-col items-center rounded-xl border border-white/10 bg-night py-2 text-white"
                         >
                           <span className="num-display text-3xl">{stub.day}</span>
-                          <span className="text-sm font-bold tracking-wide text-coral uppercase">{stub.month}</span>
+                          <span className="bib-label text-coral">{stub.month}</span>
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="font-bold text-ink">{event.name}</span>
@@ -234,7 +229,7 @@ export function StaffDashboard({
       <div className="@container">
         <div className="grid grid-cols-1 gap-(--space-stack) @2xl:grid-cols-2">
           {canCreate && (
-            <div className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-card border border-lime/30 bg-[linear-gradient(135deg,rgb(184_242_59/0.16),rgb(184_242_59/0.03))] p-5 text-ink shadow-soft-sm transition-shadow has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral motion-safe:hover:shadow-soft md:p-6">
+            <div className="group relative flex items-center justify-between gap-4 rounded-card border border-lime/40 bg-surface p-5 text-ink transition-colors hover:border-lime has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral md:p-6">
               <div>
                 <h2 className="h-sub">
                   <Link href="/staff/evenements/nouveau" className="after:absolute after:inset-0 after:content-['']">
