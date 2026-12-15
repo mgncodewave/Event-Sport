@@ -1095,6 +1095,27 @@ export interface Database {
         Returns: undefined;
       };
       staff_account_revoke: { Args: { p_member_id: string }; Returns: undefined };
+      org_team_list: {
+        Args: { p_organization_id: string };
+        Returns: {
+          profile_id: string;
+          first_name: string | null;
+          last_name: string | null;
+          email: string | null;
+          email_confirmed: boolean;
+          roles: Json;
+          suspended: boolean;
+        }[];
+      };
+      org_team_grant: {
+        Args: { p_organization_id: string; p_identifier: string; p_role: Database["public"]["Enums"]["app_role"] };
+        Returns: string;
+      };
+      org_team_change_role: {
+        Args: { p_member_id: string; p_role: Database["public"]["Enums"]["app_role"] };
+        Returns: undefined;
+      };
+      org_team_revoke: { Args: { p_member_id: string }; Returns: undefined };
       staff_account_set_suspended: {
         Args: { p_profile_id: string; p_suspended: boolean; p_reason?: string };
         Returns: undefined;

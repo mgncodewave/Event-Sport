@@ -17,6 +17,10 @@ create table auth.users (
   id uuid primary key default gen_random_uuid(),
   phone text,
   email text,
+  email_confirmed_at timestamptz,
+  email_change text,
+  raw_user_meta_data jsonb,
+  last_sign_in_at timestamptz,
   created_at timestamptz not null default now()
 );
 
