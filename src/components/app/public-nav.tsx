@@ -25,7 +25,7 @@ export function publicNavItems(current: PublicSection): NavItem[] {
 }
 
 /**
- * Pill navigation of the public site (frosted glass on the dark header), from 1024 px. The page you are on is a
+ * Pill navigation of the public site (a plate on the dark header), from 1024 px. The page you are on is a
  * filled pill with `aria-current`, so its place is shown by shape and weight, not by colour alone.
  */
 export function PublicNav({ current }: { current: PublicSection }) {

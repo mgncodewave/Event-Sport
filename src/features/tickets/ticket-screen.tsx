@@ -166,26 +166,16 @@ export function TicketScreen({ registrationId, initial }: { registrationId: stri
 
       <article
         aria-labelledby="ticket-title"
-        className="ticket-sheet theme-day relative flex max-w-md flex-col overflow-hidden rounded-[1.75rem] bg-surface text-ink shadow-lift print:max-w-xl print:rounded-none print:shadow-none"
+        className="ticket-sheet theme-day relative flex max-w-md flex-col overflow-hidden rounded-card bg-surface text-ink shadow-lift print:max-w-xl print:rounded-none print:shadow-none"
       >
-        <header className="relative flex flex-col gap-2 overflow-hidden bg-[#0b1714] px-6 pt-5 pb-6 text-white print:bg-white print:text-black">
-          <span
-            aria-hidden
-            className="absolute -right-10 bottom-2 h-3 w-2/3 -rotate-[10deg] bg-[#b8f23b] print:hidden"
-          />
-          <span
-            aria-hidden
-            className="absolute -right-10 -bottom-1 h-2 w-2/3 -rotate-[10deg] bg-[#ff704d] print:hidden"
-          />
-          <p className="text-sm font-bold tracking-[0.14em] text-[#b8f23b] uppercase print:text-black">
-            {t.sheet.brand}
-          </p>
-          <h2 id="ticket-title" className="font-display text-2xl leading-tight font-bold break-words uppercase">
+        <header className="flex flex-col gap-2 bg-ink px-6 pt-5 pb-6 text-white print:bg-white print:text-black">
+          <p className="bib-label text-lime print:text-black">{t.sheet.brand}</p>
+          <h2 id="ticket-title" className="font-display text-2xl leading-tight font-bold break-words">
             {view.eventName}
           </h2>
           <p
-            className={`inline-flex items-center gap-2 self-start rounded-full px-3 py-1 text-sm font-bold ${
-              view.status === "active" ? "bg-[#b8f23b] text-[#050d0b]" : "bg-white/15 text-white"
+            className={`bib-label inline-flex items-center gap-2 self-start rounded-tag px-2 py-1 ${
+              view.status === "active" ? "bg-lime text-night" : "bg-white/15 text-white"
             } print:bg-white print:text-black`}
             data-ticket-status={view.status}
           >
@@ -195,7 +185,7 @@ export function TicketScreen({ registrationId, initial }: { registrationId: stri
 
         <div className="flex flex-col items-center px-6 pt-6">
           {matrix && view.status === "active" ? (
-            <div className="w-full max-w-72 rounded-2xl border border-line bg-white p-3 shadow-soft-sm">
+            <div className="w-full max-w-72 rounded-field border border-line bg-white p-3">
               <QrSvg matrix={matrix} label={t.qrLabel(who, view.eventName)} />
             </div>
           ) : (

@@ -17,7 +17,8 @@ import { messages } from "../../src/messages/fr";
  */
 
 const OUT = process.env.AUDIT_OUT ?? "audit-out";
-const SHOTS = "docs/design/avant";
+// AUDIT_SHOTS=docs/design/apres replays the same screens after the E4 redesign.
+const SHOTS = process.env.AUDIT_SHOTS ?? "docs/design/avant";
 const KONG = "supabase_kong_event-sport";
 const VIEWPORTS = [
   { label: "390", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },

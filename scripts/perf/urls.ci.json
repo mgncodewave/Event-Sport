@@ -1,0 +1,4 @@
+{
+  "accueil": { "path": "/", "state": null },
+  "liste": { "path": "/evenements", "state": null }
+}

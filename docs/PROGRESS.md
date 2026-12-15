@@ -1,7 +1,7 @@
 # Avancement du MVP Event Sport
 
-Dernière mise à jour : 17 décembre 2026 (lot E1, phase E3).
-Phase en cours : **lot d'évolutions E1, phase E3 Vérification e-mail de l'espace organisateur terminée (ARRÊT : attente du « go » de Richard pour E4 Design)**. Phases du lot : E0 audit, E1 notifications, E2 paiement manuel, E3 vérification e-mail, E4 design, E5 performance, E6 retest.
+Dernière mise à jour : 15 décembre 2026 (lot E1 terminé : E4, E5, E6).
+Phase en cours : **lot d'évolutions E1, terminé (E4 design en deux passes, E5 performance, E6 retest). ARRÊT final : recette manuelle `docs/RECETTE_E1.md` et réglages de mise en ligne par Richard**. Phases du lot : E0 audit, E1 notifications, E2 paiement manuel, E3 vérification e-mail, E4 design, E5 performance, E6 retest.
 
 ## Tableau des phases
 
@@ -19,7 +19,9 @@ Phase en cours : **lot d'évolutions E1, phase E3 Vérification e-mail de l'espa
 | P09 | Accueil hors ligne (S21, S22) | R2 | Codé (ARRÊT) | 08/12/2026 | Test sur vrais téléphones Android à faire par Richard (procédure dans `docs/EXPLOITATION.md` §2) ; e2e sans base exécutés ici, caméra non testable ici |
 | P10 | Notifications SMS et e-mail | R2 | Codé (ARRÊT) | 08/12/2026 | Textes à valider par la communication ; expéditeur SMS et adresse e-mail (D-109) ; planificateur par minute externe (D-111) ; e2e non écrit (mocks vérifiés en unitaire et pgTAP) |
 | P10 | Notifications SMS et e-mail | R2 | À faire | | Nom d'expéditeur SMS, adresse d'envoi |
-| E4 | Refonte design, lot 1 (coque, accueil, fiche événement, formulaires) | R2 | Fait (D-141 à D-143, `docs/DESIGN.md`) | 15/12/2026 | Tuiles du tableau de bord, longueur de l'accueil, cartes d'événements pour plus tard |
+| E4 | Refonte design (deux passes : PR #55 puis `feat/e4-design`) | R2 | Fait (D-141 à D-146, `docs/DESIGN.md`) | 15/12/2026 | Validation visuelle de Richard ; mode sombre non traité |
+| E5 | Performance | R2 | Fait (D-145, `docs/PERF_REPORT.md`) | 15/12/2026 | JS public 171 à 201 Ko pour 150 visés (noyau React/Next 113 Ko) ; LCP de l'accueil de porte 3,0 s à froid |
+| E6 | Retest, revue adverse, recette | R2 | Fait (`docs/TEST_REPORT.md`, `docs/RECETTE_E1.md`) | 15/12/2026 | Recette manuelle sur téléphones et paiements réels à jouer |
 | P11 | Tableau de bord, participants, exports, risques, admin, audit | R2 | À faire | | X1 et X2 périmètre R2 |
 | P12 | Qualité, sécurité, mise en production | — | À faire | | Test d'intrusion externe, relecture juridique |
 
@@ -133,6 +135,15 @@ Phase en cours : **lot d'évolutions E1, phase E3 Vérification e-mail de l'espa
 - E-mails en français (lien de confirmation, changement d'adresse ancienne et nouvelle), même mise en page que les notifications ; 4 nouveaux types de notification.
 - Tests : unitaires 670 verts, pgTAP 27 fichiers verts (dont `0026`, 29 assertions), e2e `email-verification.spec.ts` 5/5 (inscription, blocage, lien sur un autre appareil, lien réutilisé, renvoi limité, énumération, API directe 403).
 - Décisions D-133 à D-140. Réglages du projet hébergé : `docs/EXPLOITATION.md` §4.
+
+### Lot E1, phase E4 Refonte du design (15/12/2026)
+
+- Direction artistique : `docs/DESIGN.md` (charte Events Sporting conservée et rendue plate, D-141 à D-144).
+- Jetons : 3 rayons, 2 profondeurs, `line-strong` pour les bords de champ, titres en casse de phrase, `.scoreboard`, `.bib-label`, motif de couloirs fixe peint en CSS.
+- Retirés : cadre vert, halos, traînées et scènes animées, verre dépoli, dégradés, bandes diagonales, bandeau défilant, tuiles à icône, sections vides de l'accueil, dossard décoratif.
+- Écrans : accueil, connexion, 404, erreur, cartes d'événement (public et personnel) en souche de billet, billet QR, tableau de bord, accueil (app de porte) sans cadre ; le reste suit par les jetons et les coques.
+- Corrigés en route : logo des écrans de connexion (contraste axe), barre d'enregistrement de l'éditeur et en-tête de l'aperçu illisibles en thème nuit, valeur du graphique qui couvrait « Aujourd'hui ».
+- Vérifications : typecheck, lint, 670 tests unitaires, e2e local complet sur build de production (axe inclus) vert ; captures après dans `docs/design/apres/` (390 et 1280 px, base locale débarrassée des événements de test).
 
 ## Reste à faire
 

@@ -21,7 +21,7 @@ export function MobileActionBar() {
   return (
     <nav
       aria-label={t.label}
-      className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-white/15 bg-night/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-white/15 bg-night p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
     >
       <Button asChild variant="light" className="shrink-0 px-4">
         <a href={`tel:${officialContact.phoneE164}`}>

@@ -29,8 +29,8 @@ export default async function DoorEventPage({ params }: PageProps<"/accueil/[eve
     ? await context.supabase.from("events").select("name").eq("id", eventId).maybeSingle()
     : { data: null };
   return (
-    <div className="min-h-dvh bg-forest p-2 sm:p-3">
-      <main id="contenu" className="min-h-[calc(100dvh-1rem)] rounded-[1.75rem] bg-surface text-ink">
+    <div className="min-h-dvh bg-paper">
+      <main id="contenu" className="min-h-dvh text-ink">
         <DoorApp eventId={eventId} eventName={data?.name ?? messages.door.title} />
       </main>
     </div>

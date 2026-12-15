@@ -12,10 +12,7 @@ const messages = { home: sec_home, app: sec_app } as const;
 
 const t = messages.home;
 
-/**
- * Head of a home section (E4): the title in the display face, an optional lead and an optional action on the right.
- * No eyebrow and no numbering: the sections are not a sequence.
- */
+/** Head of a home section: the title in the display face, an optional lead and an optional action on the right. */
 export function SectionHead({
   id,
   title,
@@ -28,7 +25,7 @@ export function SectionHead({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-5 md:mb-10 md:flex-row md:items-end md:justify-between">
+    <div className="mb-6 flex flex-col gap-4 border-t border-white/15 pt-6 md:mb-8 md:flex-row md:items-end md:justify-between">
       <div className="max-w-3xl">
         <h2 id={id} className="h-section">
           {title}
@@ -40,75 +37,49 @@ export function SectionHead({
   );
 }
 
-/** What the platform does, as a lime band across the page: true features only, no figure, no claim. */
-export function FeatureBand() {
-  return (
-    <section data-allow-overflow aria-label={t.bandLabel} className="relative my-4 overflow-hidden py-2 md:my-8">
-      <div className="relative -rotate-1 bg-lime py-4 text-night shadow-glow md:-rotate-2 md:py-5">
-        <ul className="page-wide grid grid-cols-2 gap-x-4 gap-y-2 text-center md:flex md:flex-wrap md:items-center md:justify-center md:gap-x-10">
-          {t.band.map((item, index) => (
-            <li
-              key={item}
-              className="flex items-center justify-center gap-10 font-display text-base font-bold uppercase md:text-2xl"
-            >
-              {index > 0 && <span aria-hidden className="hidden size-2.5 rotate-45 bg-coral md:block" />}
-              {item}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/** Case studies: real events only, as a split board (visual on the left, the challenge and the means on the right). */
+/** Case studies: real events only. One board per event: what was at stake, what the platform did, the result. */
 export function CaseStudies() {
   return (
     <section id="etudes-de-cas" aria-labelledby="cas" className="page-wide scroll-mt-6 pb-14 md:pb-20">
       <SectionHead id="cas" title={t.cases.title} lead={t.cases.lead} />
       <ul className="flex flex-col gap-6">
         {t.cases.items.map((item) => (
-          <li
-            key={item.name}
-            className="reveal grid overflow-hidden rounded-[1.75rem] border border-white/12 bg-ink/70 shadow-soft lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
-          >
-            <div className="relative isolate flex min-h-64 flex-col justify-end overflow-hidden bg-[#13241f] p-6 pt-32 md:p-8">
-              <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
-                <span className="absolute top-10 -right-16 h-10 w-[140%] -rotate-12 bg-lime/80" />
-                <span className="absolute top-24 -right-16 h-4 w-[140%] -rotate-12 bg-coral/80" />
-              </span>
-              <span className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-coral px-3 py-1 text-sm font-bold text-night">
+          <li key={item.name} className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
+            <div>
+              <p className="bib-label inline-flex items-center gap-1.5 rounded-tag bg-coral px-2 py-1 text-night">
                 <Clock aria-hidden className="size-3.5" />
                 {t.cases.current}
-              </span>
-              <h3 className="font-display text-[clamp(2rem,1.2rem+3vw,3.4rem)] leading-none font-bold text-balance uppercase">
+              </p>
+              <h3 className="mt-4 font-display text-[clamp(2rem,1.2rem+3vw,3.25rem)] leading-none font-bold text-balance">
                 {item.name}
               </h3>
               <p className="mt-3 text-white/85">
                 {item.sport} · {item.period}
               </p>
             </div>
-            <div className="grid gap-6 p-6 md:p-8">
+            <dl className="grid gap-5">
               <div>
-                <p className="text-base font-bold text-lime">{t.caseBoard.challenge}</p>
-                <p className="mt-2 text-lg text-white/90">{item.challenge}</p>
+                <dt className="font-semibold text-lime">{t.caseBoard.challenge}</dt>
+                <dd className="mt-1 text-lg text-white/90">{item.challenge}</dd>
               </div>
               <div>
-                <p className="text-base font-bold text-lime">{t.caseBoard.solution}</p>
-                <ul className="mt-3 grid gap-3 sm:grid-cols-3">
-                  {item.solution.map((line) => (
-                    <li key={line} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                      <CheckCircle2 aria-hidden className="mb-2 size-6 text-lime" />
-                      <span className="text-sm leading-snug">{line}</span>
-                    </li>
-                  ))}
-                </ul>
+                <dt className="font-semibold text-lime">{t.caseBoard.solution}</dt>
+                <dd>
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {item.solution.map((line) => (
+                      <li key={line} className="flex gap-3 text-white/90">
+                        <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-lime" />
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
               </div>
-              <p className="flex items-center gap-3 border-t border-white/12 pt-4 text-sm font-medium text-white/90">
-                <span className="text-base font-bold text-coral">{t.caseBoard.result}</span>
-                {item.result}
-              </p>
-            </div>
+              <div className="border-t border-white/15 pt-4">
+                <dt className="font-semibold text-coral">{t.caseBoard.result}</dt>
+                <dd className="mt-1 text-white/90">{item.result}</dd>
+              </div>
+            </dl>
           </li>
         ))}
       </ul>
@@ -116,15 +87,18 @@ export function CaseStudies() {
   );
 }
 
-/** Real reviews from src/config/reviews.ts; an honest notice while there is none. */
+/** Real reviews from src/config/reviews.ts. Nothing is shown while there is none (no empty section). */
 export function Reviews() {
-  if (reviews.length === 0) return null; // no invented opinions, no empty frame
+  if (reviews.length === 0) return null;
   return (
-    <section aria-labelledby="avis" className="flex flex-col">
+    <section aria-labelledby="avis" className="page-wide pb-14 md:pb-20">
       <SectionHead id="avis" title={t.reviews.title} />
       <ul data-elastic className="-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-2">
         {reviews.map((review) => (
-          <li key={`${review.author}-${review.date}`} className="glass w-80 shrink-0 snap-start p-5">
+          <li
+            key={`${review.author}-${review.date}`}
+            className="w-80 shrink-0 snap-start border-l-2 border-lime py-1 pl-5"
+          >
             {review.rating && (
               <p className="flex gap-0.5 text-lime" aria-label={t.reviews.rating(review.rating)}>
                 {Array.from({ length: review.rating }, (_, i) => (
@@ -147,61 +121,46 @@ export function Team() {
   if (!teamPhoto) return null;
   return (
     <section aria-labelledby="equipe" className="page-wide pb-10 md:pb-14">
-      <h2 id="equipe" className="h-section">
-        {t.team.title}
-      </h2>
-      <figure className="glass mt-4 overflow-hidden p-2">
+      <SectionHead id="equipe" title={t.team.title} />
+      <figure>
         <Image
           src={teamPhoto.src}
           alt={teamPhoto.alt}
           width={teamPhoto.width}
           height={teamPhoto.height}
           sizes="(min-width: 1280px) 76rem, 100vw"
-          className="mask-reveal h-auto w-full rounded-card"
+          className="h-auto w-full rounded-card"
         />
-        <figcaption className="px-3 py-3 text-white/85">{teamPhoto.caption}</figcaption>
+        <figcaption className="py-3 text-white/85">{teamPhoto.caption}</figcaption>
       </figure>
     </section>
   );
 }
 
-/** Questions on the right, a sticky aside on the left that leads to the contact form. Also given as FAQPage data. */
+/** Questions on the right, a short aside on the left that leads to the contact form. Also given as FAQPage data. */
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-titre" className="page-wide scroll-mt-6 pb-14 md:pb-20">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
         <div className="lg:sticky lg:top-8 lg:self-start">
           <SectionHead id="faq-titre" title={t.faq.title} />
-          <div className="rounded-[1.75rem] border border-lime/30 bg-lime/10 p-6">
-            <MessageCircle aria-hidden className="size-8 text-lime" />
-            <p className="mt-3 text-white/90">{t.faqAside.lead}</p>
-            <a
-              href="#contact"
-              className="press mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-lime px-5 font-bold text-night"
-            >
-              {t.faqAside.cta}
-              <ArrowRight aria-hidden className="size-4" />
-            </a>
-          </div>
+          <p className="text-white/90">{t.faqAside.lead}</p>
+          <a
+            href="#contact"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-lime underline underline-offset-4"
+          >
+            {t.faqAside.cta}
+            <ArrowRight aria-hidden className="size-4" />
+          </a>
         </div>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col border-t border-white/15 lg:mt-6">
           {t.faq.items.map((item, index) => (
-            <details
-              key={item.q}
-              name="faq"
-              className="expand group rounded-2xl border border-white/12 bg-white/5 open:border-lime/50 open:bg-white/8"
-              open={index === 0}
-            >
-              <summary className="press flex min-h-16 cursor-pointer items-center gap-4 rounded-2xl px-5 py-4 text-lg font-bold">
-                <span aria-hidden className="num-display w-8 shrink-0 text-lime">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="flex-1">{item.q}</span>
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 group-open:bg-lime group-open:text-night">
-                  <Plus aria-hidden className="expand-icon size-5" />
-                </span>
+            <details key={item.q} name="faq" className="expand group border-b border-white/15" open={index === 0}>
+              <summary className="flex min-h-16 cursor-pointer items-center gap-4 py-4 pr-1 text-lg font-semibold">
+                <span className="min-w-0 flex-1 break-words">{item.q}</span>
+                <Plus aria-hidden className="expand-icon size-5 shrink-0 text-lime" />
               </summary>
-              <p className="max-w-3xl px-5 pb-5 text-white/85 md:pl-17">{item.a}</p>
+              <p className="max-w-3xl pb-5 text-white/85">{item.a}</p>
             </details>
           ))}
         </div>
@@ -214,29 +173,20 @@ export function Faq() {
 export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-titre" className="page-wide scroll-mt-6 pb-12 md:pb-16">
-      <div className="grid overflow-hidden rounded-[2rem] border border-white/12 bg-ink/70 shadow-soft lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="relative isolate overflow-hidden bg-[#13241f] p-6 md:p-10">
-          <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
-            <span className="absolute -bottom-6 -left-10 h-8 w-[140%] -rotate-6 bg-lime/70" />
-            <span className="absolute -bottom-12 -left-10 h-3 w-[140%] -rotate-6 bg-coral/70" />
-          </span>
+      <div className="grid gap-8 border-t border-white/15 pt-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
+        <div>
           <h2 id="contact-titre" className="h-section">
             {t.contact.title}
           </h2>
           <p className="mt-4 text-white/90">{t.contact.lead}</p>
-          <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-lime px-4 py-2 font-bold text-night">
+          <p className="mt-5 inline-flex items-center gap-2 font-semibold text-lime">
             <Clock aria-hidden className="size-5" />
             {t.contact.promise(officialContact.responseDelay)}
           </p>
-          <ul className="mt-6 mb-10 flex flex-col gap-2">
+          <ul className="mt-5 flex flex-col gap-1">
             <li>
-              <a
-                href={`tel:${officialContact.phoneE164}`}
-                className="press inline-flex min-h-11 items-center gap-3 rounded-full"
-              >
-                <span className="grid size-10 place-items-center rounded-full bg-white/10">
-                  <Phone aria-hidden className="size-5 text-lime" />
-                </span>
+              <a href={`tel:${officialContact.phoneE164}`} className="inline-flex min-h-11 items-center gap-3">
+                <Phone aria-hidden className="size-5 text-lime" />
                 <span className="underline underline-offset-4">
                   {t.contact.orCall} : {officialContact.phoneDisplay}
                 </span>
@@ -247,17 +197,15 @@ export function Contact() {
                 href={`https://wa.me/${officialContact.whatsappDigits}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="press inline-flex min-h-11 items-center gap-3 rounded-full"
+                className="inline-flex min-h-11 items-center gap-3"
               >
-                <span className="grid size-10 place-items-center rounded-full bg-white/10">
-                  <MessageCircle aria-hidden className="size-5 text-lime" />
-                </span>
+                <MessageCircle aria-hidden className="size-5 text-lime" />
                 <span className="underline underline-offset-4">WhatsApp</span>
               </a>
             </li>
           </ul>
         </div>
-        <div className="p-6 md:p-10">
+        <div className="rounded-card bg-ink-2 p-5 md:p-8">
           <ContactForm />
         </div>
       </div>

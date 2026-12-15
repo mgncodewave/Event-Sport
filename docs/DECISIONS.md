@@ -517,5 +517,19 @@ La connexion par mot de passe renvoie l'étape `email` tant que l'adresse n'est 
 ### D-140 · 17/12/2026 · Réglages du projet Supabase hébergé · À faire (Richard)
 À reproduire sur le projet distant (procédure : `docs/EXPLOITATION.md` §4) : confirmation d'e-mail activée, changement d'adresse en double confirmation, URL du site, crochet « Send Email » vers `/api/hooks/send-email`. Sans le crochet, Supabase envoie ses propres e-mails en anglais.
 
-### D-144 · 15/12/2026 · E5 : textes découpés par section, cloche et menu mobile chargés à la demande · Prise
+### D-141 · 15/12/2026 · E4 : charte Events Sporting conservée, rendue plate · Prise
+Décision de Richard (14/12) : on garde vert nuit, lime et corail, on retire toute trace d'IA. Le prompt E4 citait la charte Sporting 241 (bleu, vert, jaune), qui n'est plus la marque (D-097). Direction écrite dans `docs/DESIGN.md`. Retirés : cadre vert autour des pages, halos et traînées animés, cartes « verre », dégradés, bandes diagonales, bandeau défilant, scènes sportives animées (`SportScene`, `TrackScene`, dossard décoratif), titres en capitales, tuiles à icône, sur-titres numérotés « 01 — ». Ajoutés : tableau d'affichage pour les chiffres (`.scoreboard`), étiquette de dossard (`.bib-label`), cartes en souche de billet (date en grand, ligne pointillée).
+
+### D-142 · 15/12/2026 · E4 : jetons réduits · Prise
+Trois rayons (6, 10, 16 px : `rounded-tag`, `rounded-field`, `rounded-card`) et deux profondeurs (à plat, `shadow-lift` pour fenêtres, menus et billet). `shadow-soft` et `shadow-soft-sm` restent comme alias neutres pour ne pas toucher toutes les pages d'un coup. Nouveau jeton `line-strong` (#7D8A83, 3,6:1 sur blanc) pour le bord des champs, invisible auparavant (1,3:1, critère WCAG 1.4.11).
+
+### D-143 · 15/12/2026 · E4 : polices inchangées (Sora + Inter) · Prise
+Le prompt demande d'éviter Inter sauf justification. Justification : déjà auto-hébergée (aucun octet en plus), très lisible en petit sur les Android d'entrée de gamme, chiffres tabulaires utiles au style tableau d'affichage. Sora reste la police des titres et des chiffres, en casse de phrase. Aucune nouvelle dépendance.
+
+### D-144 · 15/12/2026 · E4 : sections vides retirées de l'accueil · Prise
+Avis et Partenaires ne s'affichent plus tant que `src/config/reviews.ts` et `src/config/partners.ts` sont vides (avant : un encart « seront présentés ici »). L'étude de cas Weekend Cup 2026 reste (événement réel, en cours) mais sans visuel décoratif. Le bandeau lime « ce que fait la plateforme » est supprimé (doublon des étapes).
+### D-145 · 15/12/2026 · E5 : textes découpés par section, cloche et menu mobile chargés à la demande · Prise
 Les textes (`src/messages/fr.ts`, 137 Ko) étaient embarqués en entier par chaque composant client ; ils sont découpés en 31 sections importées une à une. La cloche de notifications et le menu mobile (Radix Dialog) se chargent à la demande. JavaScript des pages publiques : 164–165 Ko (avant 195–280 Ko). Le budget de 150 Ko n'est pas atteint (noyau 113 Ko) ; plafond de non-régression à 175 Ko dans `e2e/js-budget.spec.ts`. Détails : `docs/PERF_REPORT.md`.
+
+### D-146 · 15/12/2026 · E4 : deux passes fusionnées · Prise
+Une session cloud avait déjà fusionné un premier passage E4 (PR #55 : actions de la page événement regroupées, en-têtes de tableau, retrait des étiquettes décoratives) et E5 (PR #57). La seconde passe (branche `feat/e4-design-flat`) est fusionnée par-dessus : en cas de conflit, la version plate et testée l'emporte (rayons 6/10/16 px au lieu de 24/14, plus de dégradé de stade ni de rayures de billet) ; les imports de textes par section d'E5 sont conservés. Raison : Richard a demandé de « terminer » sans choisir ; les deux passes vont dans le même sens, la seconde est un sur-ensemble.
