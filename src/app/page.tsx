@@ -91,6 +91,22 @@ function LiveStatusFallback() {
   return <Skeleton onDark className="mt-6 h-12 w-full max-w-sm" />;
 }
 
+/** Same board while the counters load, so the sections below do not jump when they arrive (CLS, E6). */
+function StatsFallback() {
+  return (
+    <section aria-hidden className="page-wide pb-12 md:pb-16">
+      <ul className="scoreboard">
+        {[t.stats.open, t.stats.sports, t.stats.participants].map((label) => (
+          <li key={label}>
+            <span className="num-display text-5xl text-white/30 md:text-6xl">-</span>
+            <span className="text-white/85">{label}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Counters counted by the database, as a scoreboard. A counter at zero is not shown (nothing invented). */
 async function Stats() {
   const stats = await safely(loadPublicStats);
@@ -241,7 +257,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <Suspense fallback={null}>
+          <Suspense fallback={<StatsFallback />}>
             <Stats />
           </Suspense>
 
