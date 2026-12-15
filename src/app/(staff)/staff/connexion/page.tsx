@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AuthShell } from "@/components/app/auth-shell";
 import { StaffLogin } from "@/features/staff/staff-login";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { totpFactors } from "@/server/auth/mfa";
 import { safeNextPath } from "@/server/auth/staff-paths";
 import { messages } from "@/messages/fr";
 
@@ -20,7 +21,8 @@ export default async function StaffLoginPage({ searchParams }: PageProps<"/staff
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getClaims();
   const { data: isStaff } = data?.claims ? await supabase.rpc("has_staff_grant") : { data: false };
-  const initialStep = data?.claims && isStaff && reason === "second_facteur" ? "verify" : "password";
+  const resume = data?.claims && isStaff && (reason === "second_facteur" || reason === "email_verifie");
+  const initialStep = resume ? ((await totpFactors(supabase)).verified.length ? "verify" : "enroll") : "password";
 
   return (
     <AuthShell
