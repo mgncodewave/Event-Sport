@@ -19,6 +19,9 @@ insert into public.members (organization_id, profile_id, role) values
   ('bbbbbbbb-0000-0000-0000-0000000000b1', '11111111-0000-0000-0000-000000000003', 'event_manager'),
   ('aaaaaaaa-0000-0000-0000-0000000000a1', '11111111-0000-0000-0000-000000000005', 'communication'),
   ('aaaaaaaa-0000-0000-0000-0000000000a1', '11111111-0000-0000-0000-000000000006', 'platform_admin');
+-- E3 (D-133): a staff account acts only with a verified e-mail address; the test staff get one here.
+update auth.users u set email = coalesce(u.email, u.id || '@staff.exemple.test'), email_confirmed_at = coalesce(u.email_confirmed_at, now())
+ where exists (select 1 from public.members m where m.profile_id = u.id and m.role not in ('participant', 'door_agent'));
 
 -- A1 public (with an old and an active rules version), A2 draft, B1 public.
 insert into public.events (id, organization_id, name, slug, sport, venue) values
@@ -38,6 +41,9 @@ insert into public.event_rules (event_id, version, body, is_active) values
 update public.events set status = 'public' where id in ('eeeeeeee-0000-0000-0000-0000000000a1', 'eeeeeeee-0000-0000-0000-0000000000b1');
 insert into public.members (organization_id, profile_id, role, event_id) values
   ('aaaaaaaa-0000-0000-0000-0000000000a1', '11111111-0000-0000-0000-000000000002', 'event_manager', 'eeeeeeee-0000-0000-0000-0000000000a1');
+-- E3 (D-133): a staff account acts only with a verified e-mail address; the test staff get one here.
+update auth.users u set email = coalesce(u.email, u.id || '@staff.exemple.test'), email_confirmed_at = coalesce(u.email_confirmed_at, now())
+ where exists (select 1 from public.members m where m.profile_id = u.id and m.role not in ('participant', 'door_agent'));
 
 select throws_ok($$ insert into public.members (organization_id, profile_id, role, event_id, expires_at)
   values ('bbbbbbbb-0000-0000-0000-0000000000b1', '11111111-0000-0000-0000-000000000004', 'door_agent',

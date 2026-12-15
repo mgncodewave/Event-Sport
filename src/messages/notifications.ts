@@ -44,7 +44,11 @@ export type EmailKind =
   | "security.login"
   | "security.password_changed"
   | "security.mfa_enabled"
-  | "security.mfa_disabled";
+  | "security.mfa_disabled"
+  | "security.email_verification_required"
+  | "security.email_changed"
+  | "organizer.application_approved"
+  | "organizer.application_rejected";
 
 export const emailKinds: readonly EmailKind[] = [
   "registration.rejected",
@@ -64,6 +68,10 @@ export const emailKinds: readonly EmailKind[] = [
   "security.password_changed",
   "security.mfa_enabled",
   "security.mfa_disabled",
+  "security.email_verification_required",
+  "security.email_changed",
+  "organizer.application_approved",
+  "organizer.application_rejected",
 ];
 
 /** Kinds that also leave by SMS (P10): their texts fit one segment. */
@@ -102,6 +110,8 @@ export interface NotificationVars {
   /** Capacity message: the category label and the threshold reached. */
   category?: string | null;
   percent?: number | null;
+  /** E3: organization named in an organizer application. */
+  organization?: string | null;
 }
 
 export interface RenderInput {
@@ -506,6 +516,43 @@ function body({ kind, audience: a, vars, now }: RenderInput, short: boolean): Bo
           "Si ce n'est pas vous, contactez-nous tout de suite.",
         ],
       };
+    case "security.email_verification_required":
+      return {
+        title: "Vérifiez votre adresse e-mail",
+        link: true,
+        lines: [
+          "L'espace organisateur demande désormais une adresse e-mail vérifiée.",
+          `Vérifiez la vôtre avant le ${deadline(vars.until)} : après cette date, l'espace organisateur restera fermé jusqu'à la vérification.`,
+        ],
+      };
+    case "security.email_changed":
+      return {
+        title: "Adresse e-mail modifiée",
+        link: false,
+        lines: [
+          "L'adresse e-mail de votre compte vient d'être modifiée.",
+          "Si ce n'est pas vous, contactez-nous tout de suite.",
+        ],
+      };
+    case "organizer.application_approved":
+      return {
+        title: "Demande d'organisateur acceptée",
+        link: true,
+        lines: [
+          `Votre espace organisateur${vars.organization ? ` pour ${fit(vars.organization, 60)}` : ""} est ouvert.`,
+          "Connectez-vous avec votre adresse e-mail et votre mot de passe, puis activez la double vérification.",
+        ],
+      };
+    case "organizer.application_rejected":
+      return {
+        title: "Demande d'organisateur refusée",
+        link: false,
+        lines: [
+          "Votre demande d'espace organisateur n'a pas été acceptée.",
+          ...(vars.reason ? [`Motif : ${fit(vars.reason, 300)}`] : []),
+          "Pour en parler, répondez à ce message ou contactez-nous.",
+        ],
+      };
   }
 }
 
@@ -521,16 +568,17 @@ const linkify = (text: string, color: string) =>
  * card, one button to the screen concerned, the help lines in small print. Tables and inline styles only (mail clients);
  * every text is escaped.
  */
-function emailHtml(m: {
+export function emailHtml(m: {
   title: string;
   lines: string[];
   link: string | null;
   help: string[];
   signature: string;
+  button?: string;
 }): string {
   const p = (text: string) => `<p style="margin:0 0 14px">${linkify(text, "#14532d")}</p>`;
   const button = m.link
-    ? `<p style="margin:22px 0 6px"><a href="${escapeHtml(m.link)}" style="display:inline-block;background:#b8f23b;color:#0b1714;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px">Voir le détail</a></p>`
+    ? `<p style="margin:22px 0 6px"><a href="${escapeHtml(m.link)}" style="display:inline-block;background:#b8f23b;color:#0b1714;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px">${escapeHtml(m.button ?? "Voir le détail")}</a></p>`
     : "";
   const small = m.help.map((line) => `<p style="margin:0 0 8px">${linkify(line, "#3f5a50")}</p>`).join("");
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(m.title)}</title></head><body style="margin:0;padding:0;background:#eef1ea;font-family:Arial,Helvetica,sans-serif;color:#0b1714"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1ea"><tr><td align="center" style="padding:16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td style="background:#0b1714;color:#ffffff;padding:18px 24px;border-radius:16px 16px 0 0;font-weight:bold;font-size:17px;letter-spacing:.02em">${escapeHtml(notificationSender.name)}</td></tr><tr><td style="height:4px;background:#b8f23b;font-size:0;line-height:0">&nbsp;</td></tr><tr><td style="background:#ffffff;padding:24px;font-size:16px;line-height:1.55;border-radius:0 0 16px 16px"><h1 style="margin:0 0 16px;font-size:22px;line-height:1.25">${escapeHtml(m.title)}</h1>${m.lines.map(p).join("")}${button}<p style="margin:18px 0 0">${escapeHtml(m.signature)}</p></td></tr><tr><td style="padding:16px 8px;font-size:13px;line-height:1.5;color:#3f5a50">${small}</td></tr></table></td></tr></table></body></html>`;
@@ -539,6 +587,8 @@ function emailHtml(m: {
 /** Screen the e-mail opens: the file for a participant, the event (or its documents) in the back-office. */
 function deepLink({ kind, registrationId, eventId }: RenderInput, base: string): string {
   if (kind.startsWith("admin.")) return `${base}/staff/administration`;
+  if (kind === "security.email_verification_required") return `${base}/staff/verifier-email`;
+  if (kind === "organizer.application_approved") return `${base}/staff/connexion`;
   if (kind === "organizer.payment_declared" && eventId)
     return `${base}/staff/paiements/a-verifier?evenement=${eventId}`;
   if (kind.startsWith("organizer.") && eventId) {

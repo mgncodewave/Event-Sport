@@ -88,9 +88,18 @@ export async function requireRole(
     // A staff member at aal1 gets no role from my_roles(): ask for the second factor rather than "forbidden".
     const { data: hasStaff } = await context.supabase.rpc("has_staff_grant");
     if (hasStaff && !context.aal2) throw new AppError("SECOND_FACTEUR_REQUIS");
+    // E3: a staff member without a verified address has no role either (database rule); say why, still a 403.
+    if (hasStaff && !(await emailVerified(context)))
+      throw new AppError("INTERDIT", { fields: { email: "unverified" } });
     throw new AppError("INTERDIT");
   }
   return context;
+}
+
+/** Verified address, or the grace given to the accounts that existed before E3 (same rule as the database). */
+export async function emailVerified(context: Pick<AuthContext, "supabase">): Promise<boolean> {
+  const { data } = await context.supabase.rpc("my_email_status");
+  return Boolean(data?.[0]?.verified || data?.[0]?.grace_until);
 }
 
 /** Critical actions (refund, role change): last authentication less than 5 minutes ago (doc 09 §6.3). */

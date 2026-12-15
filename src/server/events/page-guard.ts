@@ -19,6 +19,7 @@ export async function guardStaffPage(
 ): Promise<AuthContext> {
   return requireRole(roles, scope).catch(async (error: unknown) => {
     if (!(error instanceof AppError)) throw error;
+    if (error.fields?.email === "unverified") redirect("/staff/connexion/verifier-email");
     if (error.code === "INTERDIT" && scope.eventId) {
       const context = await getAuthContext();
       if (context && context.roles.length > 0) notFound();

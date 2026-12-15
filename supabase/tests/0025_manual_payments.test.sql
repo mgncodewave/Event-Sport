@@ -20,6 +20,9 @@ insert into public.members (organization_id, profile_id, role, event_id, expires
   ('aaaaaaaa-0000-0000-0000-0000000000e2', 'e3000000-0000-0000-0000-0000000000e2', 'finance', null, null),
   ('aaaaaaaa-0000-0000-0000-0000000000f2', 'e4000000-0000-0000-0000-0000000000e2', 'finance', null, null),
   ('aaaaaaaa-0000-0000-0000-0000000000e2', 'e5000000-0000-0000-0000-0000000000e2', 'door_agent', 'eeeeeeee-0000-0000-0000-0000000000e2', now() + interval '3 days');
+-- E3 (D-133): a staff account acts only with a verified e-mail address; the test staff get one here.
+update auth.users u set email = coalesce(u.email, u.id || '@staff.exemple.test'), email_confirmed_at = coalesce(u.email_confirmed_at, now())
+ where exists (select 1 from public.members m where m.profile_id = u.id and m.role not in ('participant', 'door_agent'));
 insert into public.categories (id, event_id, label, age_min, age_max, quota, price_fcfa) values
   ('cccccccc-0000-0000-0000-0000000000e2', 'eeeeeeee-0000-0000-0000-0000000000e2', 'Exemple E2 adultes', 18, 40, 50, 5000);
 

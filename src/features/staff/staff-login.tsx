@@ -19,7 +19,7 @@ function message(result: Extract<ApiResult<unknown>, { ok: false }>, fallback: s
 }
 
 /** Staff sign-in: e-mail + password, then TOTP (enrol on first use), recovery codes (doc 09 §6.2). */
-export function StaffLogin({ initialStep, next }: { initialStep: "password" | "verify"; next: string }) {
+export function StaffLogin({ initialStep, next }: { initialStep: "password" | "verify" | "enroll"; next: string }) {
   const [step, setStep] = useState<Step>(initialStep);
   const [error, setError] = useState<string>();
   const [info, setInfo] = useState<string>();
@@ -42,12 +42,13 @@ export function StaffLogin({ initialStep, next }: { initialStep: "password" | "v
     const data = new FormData(event.currentTarget);
     setError(undefined);
     setPending(true);
-    const result = await apiPost<{ step: "enroll" | "verify" }>("/api/auth/staff/password", {
+    const result = await apiPost<{ step: "enroll" | "verify" | "email" }>("/api/auth/staff/password", {
       email: String(data.get("email") ?? ""),
       password: String(data.get("password") ?? ""),
     });
     setPending(false);
     if (!result.ok) return setError(message(result, t.badCredentials));
+    if (result.data.step === "email") return go("/staff/connexion/verifier-email");
     setStep(result.data.step);
   }
 

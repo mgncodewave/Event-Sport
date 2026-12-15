@@ -481,3 +481,29 @@ L'assertion « exactement dix transitions » de `0016_payments.test.sql` porte d
 
 ### D-132 · 16/12/2026 · Documents de conception Word à mettre à jour par l'humain · À faire (Richard)
 Les sources Word ne sont pas modifiées par Claude. À reporter : **fiche technique** (02 : tables `payment_methods`, `payment_proofs`, colonnes de `payments` et `receipts`, machine d'états à 16 transitions, fonctions `start/declare/verify_manual_payment`, `void_receipt`, `verify_receipt`) ; **parcours** (03 / 01 : écran d'instructions et « Déclarer mon paiement », file « Paiements à vérifier », reçu imprimable, page publique de vérification) ; **sécurité** (09 : empreinte de l'expéditeur, URL signée 5 min, anti-IDOR, limitation de la vérification publique, auto-confirmation interdite).
+
+## Décisions du lot E1, phase E3 (vérification e-mail de l'espace organisateur)
+
+### D-133 · 17/12/2026 · Source de vérité : l'état réel de Supabase Auth · Prise
+« E-mail vérifié » = `auth.users.email_confirmed_at` renseigné (aucune copie dans nos tables), plus une grâce temporaire pour les comptes antérieurs (`staff_email_grace`). La garde est dans les 5 fonctions qui donnent les droits du personnel (`current_roles`, `has_org_role`, `is_event_staff`, `is_platform_admin`, `my_roles`) via `private.staff_session_ok()` = TOTP (aal2) **et** e-mail vérifié : RLS, RPC et application refusent ensemble, même en appelant l'API à la main. Les agents d'accueil (connexion par SMS, D-043) en sont exemptés. Les comptes du personnel des tests pgTAP existants reçoivent une adresse confirmée dans leurs données de test (aucune assertion supprimée).
+
+### D-134 · 17/12/2026 · Inscription organisateur = demande validée par l'administrateur · Prise (hypothèse)
+Hypothèse (le prompt E3 ne dit pas qui ouvre l'organisation) : la page publique `/organisateur/inscription` crée un compte et une **demande** ; l'adresse confirmée, les administrateurs de la plateforme sont prévenus (`admin.organizer_pending`, prévu par D-118) ; l'acceptation crée l'organisation et fait du demandeur son `event_manager` ; un refus exige un motif (5 à 500 caractères) envoyé au demandeur. Écran : `/staff/administration/organisateurs`. À confirmer par Richard (alternative : ouverture automatique de l'organisation).
+
+### D-135 · 17/12/2026 · Lien de confirmation valable partout, 1 heure, usage unique · Prise
+Le lien porte seulement l'empreinte à usage unique (`token_hash`), jamais l'adresse ; il est vérifié côté serveur (`/auth/confirm`) et marche sur un autre appareil. Expiré, déjà utilisé ou modifié : retour sur l'écran de vérification avec un message et le bouton « Renvoyer ». Le parcours participant (code à 6 chiffres) est inchangé : le crochet d'envoi choisit lien ou code selon la marque « organisateur » du compte. Redirections construites sur `NEXT_PUBLIC_APP_URL` (adresse publique), pas sur l'adresse d'écoute du serveur.
+
+### D-136 · 17/12/2026 · Comptes existants : 14 jours de grâce et e-mail préalable · Prise
+La migration ne verrouille personne : un compte du personnel dont l'adresse n'est pas confirmée reçoit 14 jours de grâce et la notification `security.email_verification_required` (obligatoire, non désactivable). Script de rattrapage rejouable : `scripts/e3-rattrapage-email.sql` (liste, puis prolongation et nouvel e-mail). En local, 0 compte concerné. Risque : avec la confirmation activée, Supabase refuse la connexion par mot de passe d'une adresse non confirmée ; ces comptes passent par « Renvoyer le lien » sans être connectés.
+
+### D-137 · 17/12/2026 · Changement d'adresse : double confirmation · Prise
+Adresse vérifiée : Supabase (`double_confirm_changes`) envoie un lien à l'ancienne adresse (avertissement de sécurité, « si ce n'est pas vous ») et un à la nouvelle ; le changement n'a lieu qu'avec les deux. Une fois fait : audit `account.email_changed` et notification dans l'application `security.email_changed`. Adresse jamais vérifiée : elle est simplement corrigée et la nouvelle reçoit le lien (elle ne protégeait rien). Connexion récente exigée.
+
+### D-138 · 17/12/2026 · Anti-énumération et limites · Prise
+Inscription et renvoi répondent toujours `{ ok: true }` en au moins 800 ms, que l'adresse existe ou non (test e2e : même contenu, écart de durée < 600 ms). Connexion : message unique « E-mail ou mot de passe incorrect ». Limites : 1 lien par minute et 5 par heure par adresse, 20 par heure par IP (empreintes salées, `private.rate_limits`). Il n'existe pas de parcours « mot de passe oublié » dans l'application : la réinitialisation reste celle de l'administrateur (S24).
+
+### D-139 · 17/12/2026 · Ordre : e-mail vérifié, puis TOTP · Prise
+La connexion par mot de passe renvoie l'étape `email` tant que l'adresse n'est pas vérifiée (ni en grâce), avant l'enrôlement ou la saisie du TOTP. Le TOTP reste obligatoire pour les rôles sensibles.
+
+### D-140 · 17/12/2026 · Réglages du projet Supabase hébergé · À faire (Richard)
+À reproduire sur le projet distant (procédure : `docs/EXPLOITATION.md` §4) : confirmation d'e-mail activée, changement d'adresse en double confirmation, URL du site, crochet « Send Email » vers `/api/hooks/send-email`. Sans le crochet, Supabase envoie ses propres e-mails en anglais.
