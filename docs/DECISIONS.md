@@ -516,3 +516,6 @@ La connexion par mot de passe renvoie l'étape `email` tant que l'adresse n'est 
 
 ### D-140 · 17/12/2026 · Réglages du projet Supabase hébergé · À faire (Richard)
 À reproduire sur le projet distant (procédure : `docs/EXPLOITATION.md` §4) : confirmation d'e-mail activée, changement d'adresse en double confirmation, URL du site, crochet « Send Email » vers `/api/hooks/send-email`. Sans le crochet, Supabase envoie ses propres e-mails en anglais.
+
+### D-144 · 15/12/2026 · E5 : textes découpés par section, cloche et menu mobile chargés à la demande · Prise
+Les textes (`src/messages/fr.ts`, 137 Ko) étaient embarqués en entier par chaque composant client ; ils sont découpés en 31 sections importées une à une. La cloche de notifications et le menu mobile (Radix Dialog) se chargent à la demande. JavaScript des pages publiques : 164–165 Ko (avant 195–280 Ko). Le budget de 150 Ko n'est pas atteint (noyau 113 Ko) ; plafond de non-régression à 175 Ko dans `e2e/js-budget.spec.ts`. Détails : `docs/PERF_REPORT.md`.
