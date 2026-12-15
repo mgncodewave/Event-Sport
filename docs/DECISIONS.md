@@ -468,3 +468,12 @@ Page `/staff/compte` : TOTP et authentification de moins de 5 minutes exigés, 3
 
 ### D-129 · 15/12/2026 · E3 : comptes existants non confirmés automatiquement · Écart assumé, décision pour Richard
 La migration ne confirme aucune adresse (le faire reviendrait à contourner la vérification). Un compte du personnel jamais confirmé reste verrouillé jusqu'à l'ouverture du lien. La requête de contrôle à lancer AVANT d'appliquer la migration en ligne est dans docs/EXPLOITATION.md §3 quater.
+
+### D-130 · 15/12/2026 · E4 : surfaces plates, aucune décoration sans fonction · Prise (choix de Richard : « plus design, sans trace d'IA »)
+Plus de taches floues, de dégradés de fond, de rubans ni de bandes sous les titres. Plus de numérotation « 01 / 02 » ni de petit libellé en capitales au-dessus des titres : seules les vraies séquences (étapes) gardent leurs numéros. Les titres de colonnes des tableaux passent en minuscules avec une graisse semi-grasse. Détail et règles : `docs/DESIGN.md`.
+
+### D-131 · 15/12/2026 · E4 : sur les panneaux sombres, couleurs littérales, jamais les jetons qui s'inversent · Prise
+En thème nuit, `--color-ink`, `--color-paper`, etc. prennent des valeurs claires. Les panneaux toujours sombres utilisent donc `#13241f` / `#0b1714` en dur. Sans cela, le texte blanc devenait illisible (axe l'a signalé dès que les dégradés ont disparu).
+
+### D-132 · 15/12/2026 · E4 : une section vide n'est pas affichée ; actions de l'événement regroupées · Prise
+Avis et partenaires absents = section masquée (pas de faux contenu). La fiche événement du personnel regroupe ses actions en Préparer / Pendant l'événement / Argent, avec une seule action principale.
