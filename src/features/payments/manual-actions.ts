@@ -6,9 +6,11 @@ import { AppError } from "@/lib/errors";
 import { log } from "@/lib/log";
 import { parseGabonNational } from "@/lib/phone";
 import { requireRecentAuthentication, requireRole, type AuthContext } from "@/server/auth/guards";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
 import { methodSchema, verifySchema } from "./manual";
 import type { FinanceResult } from "./finance-schemas";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.manualStaff;
 const f = messages.payments.finance;

@@ -1,7 +1,9 @@
 import { Inbox, QrCode, type LucideIcon } from "lucide-react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_ui } from "@/messages/sections/ui";
+
+const messages = { ui: sec_ui } as const;
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (

@@ -5,8 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Bib } from "@/components/ui/layout";
 import { Stadium } from "@/components/ui/stadium";
 import { TrackScene } from "@/components/ui/track-scene";
-import { messages } from "@/messages/fr";
+import { sec_notFound } from "@/messages/sections/notFound";
+import { sec_home } from "@/messages/sections/home";
 import { PageEnter } from "@/components/app/page-enter";
+
+const messages = { notFound: sec_notFound, home: sec_home } as const;
 
 const t = messages.notFound;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };

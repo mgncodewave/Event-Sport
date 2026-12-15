@@ -2,13 +2,15 @@ import { randomUUID } from "node:crypto";
 import type { DocumentType } from "@/features/documents/constants";
 import { AppError } from "@/lib/errors";
 import { log } from "@/lib/log";
-import { messages } from "@/messages/fr";
+import { sec_documents } from "@/messages/sections/documents";
 import type { DocumentsDb } from "./db";
 import { documentDbError, refusalError } from "./errors";
 import { DocumentRefusal } from "./refusal";
 import { sanitizeDocument } from "./sanitize";
 import type { ScanProvider } from "./scan";
 import type { DocumentStorage } from "./storage";
+
+const messages = { documents: sec_documents } as const;
 
 export interface UploadDeps {
   db: DocumentsDb;

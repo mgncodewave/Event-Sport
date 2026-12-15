@@ -10,7 +10,10 @@ import { eventStatuses, type EventStatus } from "@/features/events/status";
 import { formatDay, isCalendarDate, librevilleDay } from "@/lib/dates";
 import { listEvents, type EventListItem } from "@/server/events/queries";
 import { canCreateEvents, guardStaffPage, READ_ROLES } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
+import { sec_staff } from "@/messages/sections/staff";
+
+const messages = { events: sec_events, staff: sec_staff } as const;
 
 const t = messages.events;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };

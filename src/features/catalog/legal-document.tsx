@@ -1,5 +1,7 @@
 import { AlertTriangle } from "lucide-react";
-import { messages } from "@/messages/fr";
+import { sec_legal } from "@/messages/sections/legal";
+
+const messages = { legal: sec_legal } as const;
 
 type Document = typeof messages.legal.notice | typeof messages.legal.privacy;
 

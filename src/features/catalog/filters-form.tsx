@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input, NativeSelect } from "@/components/ui/form-field";
-import { messages } from "@/messages/fr";
+import { sec_catalog } from "@/messages/sections/catalog";
 import { activeFilterCount, type CatalogFilters } from "./filters";
 import { availabilities } from "./types";
+
+const messages = { catalog: sec_catalog } as const;
 
 const t = messages.catalog.filters;
 

@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, NativeSelect } from "@/components/ui/form-field";
-import { messages } from "@/messages/fr";
+import { sec_door } from "@/messages/sections/door";
 import { CameraScanner } from "./camera";
 import type { ManifestSession } from "./types";
+
+const messages = { door: sec_door } as const;
 
 const t = messages.door;
 

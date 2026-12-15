@@ -1,7 +1,9 @@
 import { CheckCircle2, Clock, TimerOff, Users, type LucideIcon } from "lucide-react";
 import { Badge, type Tone } from "@/components/ui/status-badge";
-import { messages } from "@/messages/fr";
+import { sec_catalog } from "@/messages/sections/catalog";
 import type { Availability } from "./types";
+
+const messages = { catalog: sec_catalog } as const;
 
 const style: Record<Availability, { tone: Tone; icon: LucideIcon }> = {
   open: { tone: "success", icon: CheckCircle2 },

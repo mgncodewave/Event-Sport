@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
-import { messages } from "@/messages/fr";
+import { sec_home } from "@/messages/sections/home";
+
+const messages = { home: sec_home } as const;
 
 /**
  * Web app manifest: lets people add Events Sporting to their home screen (PWA). Public pages only start from here;

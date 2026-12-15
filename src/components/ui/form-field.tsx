@@ -3,7 +3,9 @@
 import { AlertCircle, CheckCircle2, ChevronDown, Eye, EyeOff, type LucideIcon } from "lucide-react";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_form } from "@/messages/sections/form";
+
+const messages = { form: sec_form } as const;
 
 interface FieldRenderProps {
   id: string;

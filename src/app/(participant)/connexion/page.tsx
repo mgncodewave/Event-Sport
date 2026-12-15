@@ -6,7 +6,9 @@ import { PurgeTicketsOnMount } from "@/features/tickets/purge-on-mount";
 import { getAuthContext } from "@/server/auth/guards";
 import { phoneLoginEnabled } from "@/server/auth/phone-login";
 import { safeNextPath } from "@/server/auth/staff-paths";
-import { messages } from "@/messages/fr";
+import { sec_auth } from "@/messages/sections/auth";
+
+const messages = { auth: sec_auth } as const;
 
 export const metadata: Metadata = { title: messages.auth.loginTitle, robots: { index: false } };
 export const instant = false;

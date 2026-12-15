@@ -3,7 +3,9 @@ import { AuthShell } from "@/components/app/auth-shell";
 import { EmailCheck } from "@/features/staff/email-check";
 import { formatDayTime } from "@/lib/dates";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { messages } from "@/messages/fr";
+import { sec_staff } from "@/messages/sections/staff";
+
+const messages = { staff: sec_staff } as const;
 
 const t = messages.staff.emailCheck;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };

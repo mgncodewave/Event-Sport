@@ -1,10 +1,12 @@
 import { AppError } from "@/lib/errors";
 import { log } from "@/lib/log";
-import { messages } from "@/messages/fr";
+import { sec_documents } from "@/messages/sections/documents";
 import type { DocumentsDb } from "./db";
 import { documentDbError } from "./errors";
 import type { DocumentStorage } from "./storage";
 import { watermarkImage, watermarkPdf, watermarkText } from "./watermark";
+
+const messages = { documents: sec_documents } as const;
 
 const t = messages.documents.review.doc;
 

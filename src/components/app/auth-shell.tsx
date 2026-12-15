@@ -7,8 +7,11 @@ import { Bib } from "@/components/ui/layout";
 import { Stadium } from "@/components/ui/stadium";
 import { TrackScene } from "@/components/ui/track-scene";
 import { officialContact } from "@/config/contact";
-import { messages } from "@/messages/fr";
+import { sec_auth } from "@/messages/sections/auth";
+import { sec_home } from "@/messages/sections/home";
 import { PageEnter } from "@/components/app/page-enter";
+
+const messages = { auth: sec_auth, home: sec_home } as const;
 
 const otherSpaces = {
   staff: { href: "/staff/connexion", ...messages.auth.staffLink },

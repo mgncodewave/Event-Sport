@@ -13,7 +13,9 @@ import { serverEnv } from "@/lib/env";
 import { loadManualPayment, loadManualReceived, loadPaymentMethods } from "@/server/payments/manual";
 import { loadCurrentPayment, loadReceiptNumber } from "@/server/payments/queries";
 import { loadHealthNote, loadRegistration } from "@/server/registrations/queries";
-import { messages } from "@/messages/fr";
+import { sec_registration } from "@/messages/sections/registration";
+
+const messages = { registration: sec_registration } as const;
 
 const t = messages.registration;
 

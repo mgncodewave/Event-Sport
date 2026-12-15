@@ -18,7 +18,10 @@ import {
 } from "./finance-actions";
 import { REFUND_REASONS, type FinanceResult } from "./finance-schemas";
 import type { RefundAction } from "./finance-rules";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+import { sec_ui } from "@/messages/sections/ui";
+
+const messages = { payments: sec_payments, ui: sec_ui } as const;
 
 const t = messages.payments.finance;
 

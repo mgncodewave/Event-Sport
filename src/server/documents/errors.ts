@@ -1,8 +1,10 @@
 import { AppError } from "@/lib/errors";
 import { log } from "@/lib/log";
-import { messages } from "@/messages/fr";
+import { sec_documents } from "@/messages/sections/documents";
 import type { DbError } from "./db";
 import type { RefusalReason } from "./refusal";
+
+const messages = { documents: sec_documents } as const;
 
 const t = messages.documents;
 type ErrorKey = keyof typeof t.errors;

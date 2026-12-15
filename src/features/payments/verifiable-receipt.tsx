@@ -1,7 +1,9 @@
 import { formatDayTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
 import { qrMatrix, qrPath } from "@/features/tickets/qr";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.receipt;
 

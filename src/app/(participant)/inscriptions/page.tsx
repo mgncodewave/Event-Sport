@@ -11,7 +11,9 @@ import { formatDayTime } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
 import { getAuthContext } from "@/server/auth/guards";
 import { loadMyRegistrations } from "@/server/registrations/queries";
-import { messages } from "@/messages/fr";
+import { sec_registration } from "@/messages/sections/registration";
+
+const messages = { registration: sec_registration } as const;
 
 const t = messages.registration.list;
 

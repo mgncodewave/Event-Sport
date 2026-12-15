@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, NativeSelect } from "@/components/ui/form-field";
 import { apiPost } from "@/lib/api/client";
-import { messages } from "@/messages/fr";
+import { sec_accountsAdmin } from "@/messages/sections/accountsAdmin";
+
+const messages = { accountsAdmin: sec_accountsAdmin } as const;
 
 const t = messages.accountsAdmin;
 type StaffRole = "event_manager" | "finance" | "document_verifier" | "communication" | "platform_admin";

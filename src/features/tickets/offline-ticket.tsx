@@ -2,9 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
-import { messages } from "@/messages/fr";
+import { sec_tickets } from "@/messages/sections/tickets";
 import { prepareOffline } from "./offline";
 import { TicketScreen } from "./ticket-screen";
+
+const messages = { tickets: sec_tickets } as const;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

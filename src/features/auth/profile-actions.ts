@@ -6,7 +6,12 @@ import { isCalendarDate } from "@/lib/dates";
 import { parseGabonNational } from "@/lib/phone";
 import { requireUser } from "@/server/auth/guards";
 import { log } from "@/lib/log";
-import { messages } from "@/messages/fr";
+import { sec_profile } from "@/messages/sections/profile";
+import { sec_form } from "@/messages/sections/form";
+import { sec_auth } from "@/messages/sections/auth";
+import { sec_errors } from "@/messages/sections/errors";
+
+const messages = { profile: sec_profile, form: sec_form, auth: sec_auth, errors: sec_errors } as const;
 
 export interface FormState {
   status: "idle" | "success" | "error";

@@ -33,7 +33,11 @@ import { EventCard } from "@/features/catalog/event-card";
 import { sortEvents } from "@/features/catalog/filters";
 import { log } from "@/lib/log";
 import { loadCatalog, loadPublicStats } from "@/server/catalog/queries";
-import { messages } from "@/messages/fr";
+import { sec_home } from "@/messages/sections/home";
+import { sec_app } from "@/messages/sections/app";
+import { sec_catalog } from "@/messages/sections/catalog";
+
+const messages = { home: sec_home, app: sec_app, catalog: sec_catalog } as const;
 
 const t = messages.home;
 const stepIcons = [ClipboardCheck, Smartphone, QrCode] as const;

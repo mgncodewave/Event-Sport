@@ -1,4 +1,6 @@
-import { messages } from "@/messages/fr";
+import { sec_event } from "@/messages/sections/event";
+
+const messages = { event: sec_event } as const;
 
 const t = messages.event.countdown;
 

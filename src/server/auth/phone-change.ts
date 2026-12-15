@@ -6,8 +6,10 @@ import { isAllowedCountry, parseAllowedCodes, type E164 } from "@/lib/phone";
 import { rateRules } from "@/lib/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { smsProvider } from "@/server/sms";
-import { messages } from "@/messages/fr";
+import { sec_phoneChange } from "@/messages/sections/phoneChange";
 import { limit } from "./mfa";
+
+const messages = { phoneChange: sec_phoneChange } as const;
 
 const t = messages.phoneChange;
 export const STAFF_PHONE_CHANGE_DELAY = "24 hours";

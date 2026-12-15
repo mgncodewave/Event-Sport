@@ -3,8 +3,11 @@
 import { Loader2, RefreshCw, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { messages } from "@/messages/fr";
+import { sec_documents } from "@/messages/sections/documents";
+import { sec_ui } from "@/messages/sections/ui";
 import { requestViewLink } from "./review-actions";
+
+const messages = { documents: sec_documents, ui: sec_ui } as const;
 
 const t = messages.documents.review;
 

@@ -7,7 +7,9 @@ import { GrantRoleForm, RevokeButton } from "@/features/events/team-forms";
 import { formatDayTime } from "@/lib/dates";
 import { loadEvent, loadTeam, type TeamMember } from "@/server/events/queries";
 import { guardStaffPage, MANAGE_ROLES } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
+
+const messages = { events: sec_events } as const;
 
 const t = messages.events.team;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };

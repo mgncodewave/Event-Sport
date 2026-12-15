@@ -2,8 +2,10 @@
 
 import { Lock, Wifi, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { messages } from "@/messages/fr";
+import { sec_door } from "@/messages/sections/door";
 import { CLOCK_ALERT_MS, type DoorSession } from "./door";
+
+const messages = { door: sec_door } as const;
 
 const t = messages.door.status;
 

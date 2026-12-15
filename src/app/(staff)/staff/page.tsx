@@ -6,7 +6,9 @@ import { requireRole } from "@/server/auth/guards";
 import { loadEventPulse } from "@/server/dashboard/queries";
 import { canCreateEvents, canSeeMoney } from "@/server/events/page-guard";
 import { listEvents, loadEvent } from "@/server/events/queries";
-import { messages } from "@/messages/fr";
+import { sec_staff } from "@/messages/sections/staff";
+
+const messages = { staff: sec_staff } as const;
 
 export const metadata: Metadata = { title: messages.staff.homeTitle, robots: { index: false } };
 export const instant = false;

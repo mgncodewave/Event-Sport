@@ -9,12 +9,14 @@ import { FormField, Input, NativeSelect, Textarea } from "@/components/ui/form-f
 import { Card } from "@/components/ui/layout";
 import { Badge } from "@/components/ui/status-badge";
 import { formatCalendarDate, isCalendarDate } from "@/lib/dates";
-import { messages } from "@/messages/fr";
+import { sec_documents } from "@/messages/sections/documents";
 import { REJECTION_CODES, type DocumentType, type RejectionCode } from "./constants";
 import { decideDocument } from "./review-actions";
 import { CHECKS_BY_TYPE, checklistDone, compareReadDate, type Check } from "./review-rules";
 import type { ReviewDocument, ReviewFile } from "./review-types";
 import { DocumentViewer, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from "./review-viewer";
+
+const messages = { documents: sec_documents } as const;
 
 const t = messages.documents.review;
 const typeLabel = (type: DocumentType) => messages.documents.types[type];

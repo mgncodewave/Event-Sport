@@ -9,7 +9,9 @@ import { formatFcfa } from "@/lib/money";
 import { DatabaseRateLimiter, hashKey } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.verifyReceipt;
 

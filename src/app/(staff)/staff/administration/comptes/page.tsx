@@ -11,7 +11,9 @@ import { formatDayTime } from "@/lib/dates";
 import type { Database } from "@/lib/supabase/database.types";
 import { GrantForm, RoleRowActions, SuspendControl } from "@/features/accounts/forms";
 import { guardStaffPage } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_accountsAdmin } from "@/messages/sections/accountsAdmin";
+
+const messages = { accountsAdmin: sec_accountsAdmin } as const;
 
 const t = messages.accountsAdmin;
 export const metadata: Metadata = { title: t.metaTitle, robots: { index: false } };

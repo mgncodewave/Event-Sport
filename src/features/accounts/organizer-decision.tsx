@@ -5,7 +5,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/form-field";
 import { apiPost } from "@/lib/api/client";
-import { messages } from "@/messages/fr";
+import { sec_staff } from "@/messages/sections/staff";
+import { sec_errors } from "@/messages/sections/errors";
+
+const messages = { staff: sec_staff, errors: sec_errors } as const;
 
 const t = messages.staff.applications;
 type Refusal = keyof typeof t.refusals;

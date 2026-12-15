@@ -1,7 +1,9 @@
 import { Ban, CheckCircle2, Clock, Lock, Pencil, TimerOff, XCircle, type LucideIcon } from "lucide-react";
 import { Badge, type Tone } from "@/components/ui/status-badge";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
 import type { EventStatus, RegistrationState } from "./status";
+
+const messages = { events: sec_events } as const;
 
 const statusStyle: Record<EventStatus, { tone: Tone; icon: LucideIcon }> = {
   draft: { tone: "neutral", icon: Pencil },

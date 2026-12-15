@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { messages } from "@/messages/fr";
+import { sec_notifications } from "@/messages/sections/notifications";
+
+const messages = { notifications: sec_notifications } as const;
 
 const t = messages.notifications;
 

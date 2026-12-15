@@ -4,7 +4,9 @@ import { MobileMenu } from "@/components/app/mobile-menu";
 import { PublicNav, publicNavItems, type PublicSection } from "@/components/app/public-nav";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { messages } from "@/messages/fr";
+import { sec_home } from "@/messages/sections/home";
+
+const messages = { home: sec_home } as const;
 
 const containers = { wide: "page-wide", page: "page", narrow: "page-narrow" } as const;
 

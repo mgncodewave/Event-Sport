@@ -22,7 +22,17 @@ import {
   guardStaffPage,
   READ_ROLES,
 } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_events } from "@/messages/sections/events";
+import { sec_checkinAdmin } from "@/messages/sections/checkinAdmin";
+import { sec_participantsAdmin } from "@/messages/sections/participantsAdmin";
+import { sec_risksAdmin } from "@/messages/sections/risksAdmin";
+
+const messages = {
+  events: sec_events,
+  checkinAdmin: sec_checkinAdmin,
+  participantsAdmin: sec_participantsAdmin,
+  risksAdmin: sec_risksAdmin,
+} as const;
 
 const t = messages.events;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };

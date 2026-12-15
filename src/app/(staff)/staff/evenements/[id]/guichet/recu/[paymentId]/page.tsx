@@ -5,7 +5,9 @@ import { StaffShell } from "@/components/app/staff-shell";
 import { PrintButton } from "@/features/payments/print-button";
 import { ReceiptSheet } from "@/features/payments/receipt-sheet";
 import { guardStaffPage } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.desk;
 export const metadata: Metadata = { title: t.receiptTitle, robots: { index: false } };

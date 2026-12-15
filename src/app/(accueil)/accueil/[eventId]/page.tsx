@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { DoorApp } from "@/features/checkin/door-app";
 import { getAuthContext } from "@/server/auth/guards";
-import { messages } from "@/messages/fr";
+import { sec_door } from "@/messages/sections/door";
+
+const messages = { door: sec_door } as const;
 
 export const metadata: Metadata = {
   title: messages.door.title,

@@ -5,11 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox, RadioGroup } from "@/components/ui/choice";
 import { FormField, Input, Textarea } from "@/components/ui/form-field";
 import { formatFcfa } from "@/lib/money";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
 import { FormDialog, Outcome } from "./finance-forms";
 import type { FinanceResult } from "./finance-schemas";
 import { savePaymentMethod, verifyManualPayment, voidReceipt } from "./manual-actions";
 import type { Operator } from "./manual";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments.manualStaff;
 

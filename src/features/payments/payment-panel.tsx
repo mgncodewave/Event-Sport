@@ -11,10 +11,12 @@ import { apiPost } from "@/lib/api/client";
 import { formatFcfa } from "@/lib/money";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { formatCountdown } from "@/features/registrations/status";
-import { messages } from "@/messages/fr";
+import { sec_payments } from "@/messages/sections/payments";
 import { nextPollDelay } from "./polling";
 import { SANDBOX_SCENARIOS } from "./schemas";
 import type { InitiateResponse, PaymentView } from "./types";
+
+const messages = { payments: sec_payments } as const;
 
 const t = messages.payments;
 

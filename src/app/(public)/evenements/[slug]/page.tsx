@@ -7,7 +7,10 @@ import { eventPath, firstDayLabel, metaDescription } from "@/features/catalog/sh
 import { publicEnv } from "@/lib/env";
 import { findPublicEvent } from "@/server/catalog/find";
 import { loadEventDetail } from "@/server/catalog/queries";
-import { messages } from "@/messages/fr";
+import { sec_event } from "@/messages/sections/event";
+import { sec_app } from "@/messages/sections/app";
+
+const messages = { event: sec_event, app: sec_app } as const;
 
 const t = messages.event;
 

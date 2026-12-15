@@ -8,8 +8,11 @@ import { Card, EmptyState } from "@/components/ui/layout";
 import { formatDayTime } from "@/lib/dates";
 import type { Database } from "@/lib/supabase/database.types";
 import { guardStaffPage } from "@/server/events/page-guard";
-import { messages } from "@/messages/fr";
+import { sec_adminConsole } from "@/messages/sections/adminConsole";
+import { sec_staff } from "@/messages/sections/staff";
 import { z } from "zod";
+
+const messages = { adminConsole: sec_adminConsole, staff: sec_staff } as const;
 
 const t = messages.adminConsole;
 export const metadata: Metadata = { title: t.metaTitle, robots: { index: false } };

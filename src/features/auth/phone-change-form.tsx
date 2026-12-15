@@ -5,7 +5,11 @@ import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/form-field";
 import { apiPost } from "@/lib/api/client";
 import { formatDay } from "@/lib/dates";
-import { messages } from "@/messages/fr";
+import { sec_phoneChange } from "@/messages/sections/phoneChange";
+import { sec_errors } from "@/messages/sections/errors";
+import { sec_auth } from "@/messages/sections/auth";
+
+const messages = { phoneChange: sec_phoneChange, errors: sec_errors, auth: sec_auth } as const;
 
 const t = messages.phoneChange;
 type Step = "new" | "old" | "confirmNew" | "done";

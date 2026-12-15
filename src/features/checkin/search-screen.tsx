@@ -4,10 +4,12 @@ import { ArrowLeft } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Textarea } from "@/components/ui/form-field";
-import { messages } from "@/messages/fr";
+import { sec_door } from "@/messages/sections/door";
 import { recordWaiver, type DoorSession } from "./door";
 import { searchTickets } from "./search";
 import type { ManifestTicket } from "./types";
+
+const messages = { door: sec_door } as const;
 
 const t = messages.door.search;
 

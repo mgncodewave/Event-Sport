@@ -8,7 +8,10 @@ import { FormField, Input } from "@/components/ui/form-field";
 import { apiPost } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { formatGabon, parseGabonNational } from "@/lib/phone";
-import { messages } from "@/messages/fr";
+import { sec_auth } from "@/messages/sections/auth";
+import { sec_errors } from "@/messages/sections/errors";
+
+const messages = { auth: sec_auth, errors: sec_errors } as const;
 
 const t = messages.auth;
 
