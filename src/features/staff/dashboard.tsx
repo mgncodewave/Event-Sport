@@ -128,7 +128,7 @@ export function StaffDashboard({
                   {t.dashboard.daysLeft(Math.max(daysUntil(nextStart, now), 0))}
                 </span>
               </div>
-              <Button asChild size="lg" className="self-start @3xl:self-end">
+              <Button asChild size="lg" className="self-start whitespace-nowrap @3xl:self-end">
                 <Link href={`/staff/evenements/${next.id}`}>{t.dashboard.open}</Link>
               </Button>
             </div>
