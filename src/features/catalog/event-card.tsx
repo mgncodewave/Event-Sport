@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, MapPin, Ticket, Trophy } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin, Ticket } from "lucide-react";
 import Link from "next/link";
 import { dayAndMonth, formatDay } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
@@ -21,8 +21,8 @@ function datesLabel(event: PublicEvent): string {
 }
 
 /**
- * A published event as a rich card (D-107, brand board): a dark visual band with the diagonal brand strips, the sport
- * and the date, then the name, the venue, the price and the seats. The whole card is one link (the name).
+ * A published event as a ticket stub (DESIGN.md §3): the date set big like a scoreboard and the sport as a bib label,
+ * then the name, the venue, the price and the seats. Flat plate, hairline border. The whole card is one link (the name).
  */
 export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {
   const availability = availabilityOf(event, now);
@@ -31,33 +31,22 @@ export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {
   const start = firstStart(event);
   const stub = start ? dayAndMonth(start) : null;
   return (
-    <li className="theme-night reveal group relative flex min-w-0 flex-col overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#0f1f1a] text-white shadow-lift transition-transform duration-300 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral motion-safe:hover:-translate-y-1">
-      <div className="relative h-36 overflow-hidden bg-[radial-gradient(80%_120%_at_90%_0%,rgb(184_242_59/0.28),transparent_60%),linear-gradient(150deg,#1b3a2e,#0b1714)]">
-        {/* The stripes bleed on purpose: clipped by their own layer so the card's box keeps its width. */}
-        <div aria-hidden className="absolute inset-0 overflow-hidden">
-          <span className="absolute top-[62%] -left-10 h-7 w-[130%] -rotate-[14deg] bg-lime/90 transition-transform duration-500 motion-safe:group-hover:translate-x-3" />
-          <span className="absolute top-[82%] -left-10 h-3 w-[130%] -rotate-[14deg] bg-coral" />
-          <Trophy className="absolute -top-3 right-24 size-28 rotate-12 text-white/5" />
-        </div>
-        <span className="absolute top-4 left-4 inline-flex items-center rounded-full bg-white/12 px-3 py-1 text-sm font-bold tracking-wide uppercase backdrop-blur">
-          {event.sport}
-        </span>
-        <span
-          aria-hidden
-          className="absolute top-3 right-3 flex min-w-16 flex-col items-center rounded-2xl border border-white/15 bg-night/80 px-3 py-2 backdrop-blur"
-        >
+    <li className="theme-night relative flex min-w-0 flex-col rounded-card border border-white/12 bg-surface text-white transition-colors hover:border-white/35 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral">
+      <div className="flex items-start justify-between gap-3 border-b border-dashed border-white/20 px-5 pt-4 pb-3">
+        <span aria-hidden className="flex items-baseline gap-2">
           {stub ? (
             <>
-              <span className="num-display text-3xl text-lime">{stub.day}</span>
-              <span className="text-sm font-bold tracking-wide text-coral uppercase">{stub.month}</span>
+              <span className="num-display text-5xl text-lime">{stub.day}</span>
+              <span className="bib-label text-coral">{stub.month}</span>
             </>
           ) : (
-            <CalendarDays className="size-7 text-coral" />
+            <CalendarDays className="size-8 text-coral" />
           )}
         </span>
+        <span className="bib-label rounded-tag bg-white/10 px-2 py-1">{event.sport}</span>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <h2 className="font-display text-xl leading-tight font-bold break-words uppercase">
+        <h2 className="font-display text-xl leading-tight font-bold break-words">
           <Link href={eventPath(event.slug)} className="outline-none after:absolute after:inset-0 after:content-['']">
             {event.name}
           </Link>
@@ -86,7 +75,7 @@ export function EventCard({ event, now }: { event: PublicEvent; now: Date }) {
           <AvailabilityBadge availability={availability} />
           <span aria-hidden className="inline-flex items-center gap-1.5 text-sm font-bold text-lime">
             {t.cta}
-            <ArrowRight className="size-4 transition-transform motion-safe:group-hover:translate-x-1" />
+            <ArrowRight className="size-4" />
           </span>
         </div>
       </div>

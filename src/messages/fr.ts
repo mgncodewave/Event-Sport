@@ -52,16 +52,6 @@ export const messages = {
     stepsLabel: "Comment ça marche",
     stepsTitle: "Trois étapes, depuis ton téléphone",
     stepLabel: (n: number) => `Étape ${n}`,
-    eyebrows: {
-      how: "Comment ça marche",
-      events: "À l’affiche",
-      cases: "Sur le terrain",
-      reviews: "Ils en parlent",
-      partners: "Ils nous soutiennent",
-      faq: "Questions",
-    },
-    band: ["Airtel Money", "Moov Money", "Billet QR", "Accueil même sans réseau", "Mineurs encadrés", "Libreville"],
-    bandLabel: "Ce que fait la plateforme",
     caseBoard: { challenge: "Le défi", solution: "Avec Events Sporting", result: "Résultat" },
     faqAside: {
       lead: "Tu ne trouves pas ta réponse\u00a0? L’équipe répond sur WhatsApp.",
@@ -79,9 +69,6 @@ export const messages = {
     },
     partners: {
       title: "Partenaires",
-      empty: "Nos partenaires seront présentés ici.",
-      cta: "Devenir partenaire",
-      ctaSubject: "Devenir partenaire d’Events Sporting",
     },
     cases: {
       title: "Études de cas",
@@ -105,8 +92,6 @@ export const messages = {
     },
     reviews: {
       title: "Avis des participants",
-      empty:
-        "Les premiers avis seront publiés après la Weekend Cup 2026, avec l’accord de leurs auteurs. Aucun avis n’est inventé.",
       rating: (n: number) => `Note : ${n} sur 5`,
     },
     team: {
