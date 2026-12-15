@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isCalendarDate } from "@/lib/dates";
 import { parseGabonNational } from "@/lib/phone";
+import { AppError } from "@/lib/errors";
 import { requireUser } from "@/server/auth/guards";
 import { log } from "@/lib/log";
 import { sec_profile } from "@/messages/sections/profile";
@@ -20,6 +22,16 @@ export interface FormState {
 }
 
 const t = messages.profile;
+
+/** A session that expired while the page stayed open goes back to sign-in, instead of crashing the profile page. */
+async function userOrSignIn() {
+  try {
+    return await requireUser();
+  } catch (error) {
+    if (error instanceof AppError) redirect("/connexion?raison=session&suite=/profil");
+    throw error;
+  }
+}
 const name = z.string().trim().min(1, messages.form.required).max(80);
 const date = z.string().refine(isCalendarDate, "Date invalide");
 const optionalPhone = z
@@ -61,7 +73,7 @@ const entries = (formData: FormData) =>
 
 /** S05 "Mes informations". The birth date can be set once; afterwards only the organisation corrects it. */
 export async function updateProfile(_prev: FormState, formData: FormData): Promise<FormState> {
-  const { supabase, userId } = await requireUser();
+  const { supabase, userId } = await userOrSignIn();
   const parsed = profileSchema.safeParse(entries(formData));
   if (!parsed.success)
     return { status: "error", message: messages.errors.VALIDATION, fields: fieldErrors(parsed.error) };
@@ -97,7 +109,7 @@ const childSchema = z.object({
 
 /** S05 "Ajouter un enfant" (M01-04). The link is created "pending verification" (doc 09 §6.4). */
 export async function addChild(_prev: FormState, formData: FormData): Promise<FormState> {
-  const { supabase } = await requireUser();
+  const { supabase } = await userOrSignIn();
   const parsed = childSchema.safeParse(entries(formData));
   if (!parsed.success)
     return { status: "error", message: messages.errors.VALIDATION, fields: fieldErrors(parsed.error) };
