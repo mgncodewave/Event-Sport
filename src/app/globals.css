@@ -144,7 +144,7 @@
     hyphens: auto;
   }
   .h-section {
-    @apply font-display font-bold text-balance uppercase;
+    @apply font-display font-bold text-balance;
     font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.75rem);
     line-height: 1.08;
     letter-spacing: -0.015em;

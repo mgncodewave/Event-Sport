@@ -108,7 +108,7 @@ export function NotificationBell({ label = "Notifications" }: { label?: string }
         {unread > 0 && (
           <span
             aria-hidden
-            className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-xs font-bold text-white"
+            className="absolute top-0 right-0 grid min-w-5 place-items-center rounded-full bg-coral px-1 text-xs font-bold text-white"
           >
             {unread > 9 ? "9+" : unread}
           </span>

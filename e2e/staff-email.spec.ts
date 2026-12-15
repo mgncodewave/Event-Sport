@@ -6,6 +6,9 @@ import { createStaff, staffSignIn } from "./helpers/staff";
  * E3 with the real database: a staff account whose address was never confirmed cannot get in (it gets a link and a clear
  * message), opens the console once confirmed, and loses access again if its address stops being verified.
  */
+// Own address for the sign-in rate limit (20 per 15 min per address): the rest of the suite signs in a lot of staff.
+test.use({ extraHTTPHeaders: { "x-forwarded-for": "10.77.3.1" } });
+
 test.describe("E3 e-mail vérifié du personnel avec Supabase @supabase", () => {
   test.beforeEach(({}, info) => {
     test.skip(info.project.name !== "android-360", "Full flows run once, on the phone profile");

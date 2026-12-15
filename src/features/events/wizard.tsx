@@ -212,7 +212,7 @@ export function EventWizard({
 
           <div
             data-allow-overflow
-            className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur sm:bottom-3 sm:mx-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:rounded-[2rem] sm:border sm:px-5 sm:shadow-soft"
+            className="sticky bottom-2 z-10 flex flex-col gap-3 rounded-[1.5rem] border border-line bg-surface/95 px-4 py-3 shadow-soft backdrop-blur sm:bottom-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4 sm:rounded-[2rem] sm:px-5"
           >
             <SaveIndicator state={state} failure={failure} />
             <div className="flex gap-3">
