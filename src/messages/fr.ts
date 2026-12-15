@@ -2440,6 +2440,8 @@ export const messages = {
   notifications: {
     bell: "Notifications",
     unread: (n: number) => (n === 0 ? "aucune non lue" : n === 1 ? "1 non lue" : `${n} non lues`),
+    /** Past nine the badge shows "9+": the accessible name repeats it (label in name, WCAG 2.5.3). */
+    unreadMany: "9+ non lues",
     panelTitle: "Notifications",
     markAll: "Tout marquer comme lu",
     seeAll: "Voir toutes les notifications",
