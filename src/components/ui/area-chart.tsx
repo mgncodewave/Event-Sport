@@ -73,7 +73,7 @@ export function AreaChart({
       {last && (
         <span
           aria-hidden
-          className="absolute -translate-x-full -translate-y-full rounded-full bg-lime px-2.5 py-1 text-sm font-bold whitespace-nowrap text-night shadow-glow"
+          className="absolute -translate-x-full -translate-y-full rounded-full bg-lime px-2.5 py-1 text-sm font-bold whitespace-nowrap text-night"
           style={{ left: `${(last[0] / W) * 100}%`, top: `${(last[1] / H) * 100}%` }}
         >
           {lastLabel}

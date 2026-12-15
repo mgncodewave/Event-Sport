@@ -110,7 +110,7 @@ export function Select({
         aria-describedby={describedBy}
         aria-invalid={invalid}
         className={cn(
-          "flex min-h-12 w-full items-center justify-between rounded-field border border-line bg-surface px-4 text-left aria-invalid:border-danger",
+          "flex min-h-12 w-full items-center justify-between rounded-field border border-line-strong bg-surface px-4 text-left aria-invalid:border-danger",
           className,
         )}
       >
