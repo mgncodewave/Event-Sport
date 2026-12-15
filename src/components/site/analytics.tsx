@@ -63,7 +63,7 @@ export function Analytics({ measurementId }: { measurementId: string }) {
   return (
     <section
       aria-label={t.label}
-      className="fixed inset-x-3 bottom-24 z-40 mx-auto max-w-xl rounded-card border border-white/15 bg-night/95 p-4 text-sm text-white shadow-lift motion-safe:animate-[fade-up_280ms_cubic-bezier(0.2,0.8,0.2,1)_both] md:bottom-4"
+      className="fixed inset-x-3 bottom-24 z-40 mx-auto max-w-xl rounded-card border border-white/15 bg-night/95 p-4 text-sm text-white shadow-lift backdrop-blur-md motion-safe:animate-[fade-up_280ms_cubic-bezier(0.2,0.8,0.2,1)_both] md:bottom-4"
     >
       <p>
         {t.text}{" "}
