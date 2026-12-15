@@ -115,6 +115,14 @@ jobs:
           E2E_SUPABASE: "1"
           E2E_PORT: "3000"
           E2E_HOST: 0.0.0.0
+      # E5/E6: Lighthouse (mobile, Slow 4G, CPU 4x) on the public pages, failing above the budgets. jsKb is set to the
+      # best value reached (framework alone is about 113 Ko, see docs/PERF_REPORT.md); the target stays 150 Ko.
+      - name: Lighthouse budgets (public pages)
+        run: |
+          set -a && . "$RUNNER_TEMP/supabase.env" && set +a
+          pnpm exec next start -p 3000 > "$RUNNER_TEMP/next.log" 2>&1 &
+          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
+          node scripts/perf/lighthouse.mjs --base http://127.0.0.1:3000 --urls scripts/perf/urls.ci.json --runs 3 --out lh-out --budgets scripts/perf/budgets.ci.json
       - name: Screens of the real back-office (phone and desktop), for review
         if: always()
         uses: actions/upload-artifact@v7
