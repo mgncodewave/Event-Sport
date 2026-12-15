@@ -7,6 +7,7 @@ import { Stadium } from "@/components/ui/stadium";
 import { TricolorRule } from "@/components/ui/layout";
 import { cn } from "@/lib/cn";
 import { PageEnter } from "@/components/app/page-enter";
+import { ParticipantHelpLink } from "@/features/help/participant-help-link";
 import { NotificationBellSlot } from "@/features/notifications/bell-slot";
 
 const widths = { wide: "page-wide", page: "page", narrow: "page-narrow" } as const;
@@ -47,6 +48,7 @@ export function PageShell({
       <div className="flex min-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-[1.75rem] bg-surface sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-[2.25rem]">
         {header ?? (
           <SiteHeader width={width}>
+            <ParticipantHelpLink />
             {bell && (
               <Suspense fallback={null}>
                 <NotificationBellSlot />
