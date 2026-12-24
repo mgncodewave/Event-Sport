@@ -120,13 +120,14 @@ test.describe("P02 parcours avec Supabase @supabase", () => {
     await expect(identity.getByRole("status")).toHaveText("Profil enregistré.");
 
     const children = page.locator("section", { has: page.getByRole("heading", { name: "Mes enfants" }) });
+    await children.getByText("Ajouter un enfant", { exact: true }).click();
     await children.getByRole("textbox", { name: /Prénom de l’enfant/ }).fill("Exemple");
     await children.getByRole("textbox", { name: /Nom de l’enfant/ }).fill("Enfant");
     await children.getByLabel(/Date de naissance de l’enfant/).fill("2014-06-01");
     await children.getByRole("radio", { name: "Masculin" }).click();
     await children.getByRole("radio", { name: "Mère" }).click();
     await children.getByRole("checkbox").click();
-    await children.getByRole("button", { name: "Ajouter un enfant" }).click();
+    await children.getByRole("button", { name: "Enregistrer l’enfant" }).click();
     await expect(children.getByRole("status")).toHaveText(/Enfant ajouté/);
     await expect(children.getByText("Lien à vérifier")).toBeVisible();
     await expectNoSeriousA11yViolations(page);
@@ -168,13 +169,14 @@ test.describe("P02 parcours avec Supabase @supabase", () => {
     await expect(identity.getByRole("status")).toHaveText("Profil enregistré.");
 
     const children = page.locator("section", { has: page.getByRole("heading", { name: "Mes enfants" }) });
+    await children.getByText("Ajouter un enfant", { exact: true }).click();
     await children.getByRole("textbox", { name: /Prénom de l’enfant/ }).fill("Exemple");
     await children.getByRole("textbox", { name: /Nom de l’enfant/ }).fill("Majeur");
     await children.getByLabel(/Date de naissance de l’enfant/).fill("2000-01-01");
     await children.getByRole("radio", { name: "Masculin" }).click();
     await children.getByRole("radio", { name: "Père" }).click();
     await children.getByRole("checkbox").click();
-    await children.getByRole("button", { name: "Ajouter un enfant" }).click();
+    await children.getByRole("button", { name: "Enregistrer l’enfant" }).click();
     await expect(children.getByRole("alert").first()).toHaveText(/majeure/);
   });
 });

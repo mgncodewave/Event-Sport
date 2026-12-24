@@ -45,9 +45,11 @@ const sexOptions = [
 /** S05 "Mes informations". */
 export function ProfileForm({ values }: { values: ProfileValues }) {
   const [state, action, pending] = useActionState(updateProfile, idle);
+  // "Profil enregistré." goes away as soon as the person edits again (real input only: the form reset after saving fires events too).
+  const [seen, setSeen] = useState<FormState | null>(null);
   const f = state.fields ?? {};
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate>
+    <form action={action} onChange={(e) => e.nativeEvent.isTrusted && setSeen(state)} className="flex flex-col gap-5" noValidate>
       <FormField label={t.firstName} hint={t.nameHint} error={f.first_name} required>
         {(p) => <Input {...p} name="first_name" autoComplete="given-name" defaultValue={values.first_name ?? ""} />}
       </FormField>
@@ -110,7 +112,7 @@ export function ProfileForm({ values }: { values: ProfileValues }) {
           )}
         </FormField>
       </fieldset>
-      <Status state={state} />
+      {state.status === "success" && seen === state ? null : <Status state={state} />}
       <Button type="submit" loading={pending}>
         {t.save}
       </Button>
@@ -167,7 +169,7 @@ export function AddChildForm() {
       </div>
       <Status state={state} />
       <Button type="submit" variant="secondary" loading={pending}>
-        {t.addChild}
+        {t.childSave}
       </Button>
     </form>
   );

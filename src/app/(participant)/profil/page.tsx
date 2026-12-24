@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { PageShell } from "@/components/app/page-shell";
 import { Button } from "@/components/ui/button";
-import { Card, EmptyState } from "@/components/ui/layout";
+import { Card } from "@/components/ui/layout";
 import { AddChildForm, ProfileForm, SignOutButtons } from "@/features/auth/profile-forms";
 import { formatCalendarDate, toCalendarDate } from "@/lib/dates";
 import { formatGabon, isE164 } from "@/lib/phone";
@@ -127,15 +128,17 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
                   );
                 })}
               </ul>
-            ) : (
-              <div className="mb-4">
-                <EmptyState title={t.noChildren} />
+            ) : null}
+            {/* Optional: folded behind one action so an empty box does not sit on every visit. */}
+            <details className="group rounded-field border border-line bg-surface">
+              <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 font-bold text-forest">
+                <Plus aria-hidden className="size-5 transition-transform group-open:rotate-45" />
+                {t.addChild}
+              </summary>
+              <div className="border-t border-line p-4">
+                <AddChildForm />
               </div>
-            )}
-            <Card>
-              <h3 className="mb-4 font-bold">{t.addChild}</h3>
-              <AddChildForm />
-            </Card>
+            </details>
           </section>
 
           <section aria-labelledby="securite">
