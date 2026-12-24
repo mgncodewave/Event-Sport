@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, RadioGroup } from "@/components/ui/choice";
 import { FormField, Input } from "@/components/ui/form-field";
@@ -15,8 +15,15 @@ const messages = { profile: sec_profile, auth: sec_auth } as const;
 const t = messages.profile;
 const idle: FormState = { status: "idle" };
 
+/** A success message fades after a few seconds so it is never mistaken for a stale state. */
 function Status({ state }: { state: FormState }) {
-  if (!state.message) return null;
+  const [hidden, setHidden] = useState<FormState | null>(null);
+  useEffect(() => {
+    if (state.status !== "success") return;
+    const timer = setTimeout(() => setHidden(state), 6000);
+    return () => clearTimeout(timer);
+  }, [state]);
+  if (!state.message || hidden === state) return null;
   return (
     <p
       role={state.status === "error" ? "alert" : "status"}
@@ -123,7 +130,15 @@ const relationshipOptions = Object.entries(t.relationships).map(([value, label])
 /** S05 "Ajouter un enfant" (M01-04, RG-02). */
 export function AddChildForm() {
   const [state, action, pending] = useActionState(addChild, idle);
+  const [open, setOpen] = useState(false);
   const f = state.fields ?? {};
+  if (!open) {
+    return (
+      <Button variant="secondary" onClick={() => setOpen(true)} aria-expanded="false">
+        {t.addChildOptional}
+      </Button>
+    );
+  }
   return (
     <form
       method="POST"
@@ -132,6 +147,7 @@ export function AddChildForm() {
       noValidate
       key={state.status === "success" ? state.message : "form"}
     >
+      <p className="text-muted">{t.childrenLead}</p>
       <FormField label={t.childFirstName} error={f.first_name} required>
         {(p) => <Input {...p} name="first_name" autoComplete="off" />}
       </FormField>
@@ -166,9 +182,14 @@ export function AddChildForm() {
         )}
       </div>
       <Status state={state} />
-      <Button type="submit" variant="secondary" loading={pending}>
-        {t.addChild}
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" variant="secondary" loading={pending}>
+          {t.addChild}
+        </Button>
+        <Button variant="ghost" onClick={() => setOpen(false)}>
+          {t.close}
+        </Button>
+      </div>
     </form>
   );
 }

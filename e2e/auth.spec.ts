@@ -119,7 +119,8 @@ test.describe("P02 parcours avec Supabase @supabase", () => {
     await identity.getByRole("button", { name: "Enregistrer" }).click();
     await expect(identity.getByRole("status")).toHaveText("Profil enregistré.");
 
-    const children = page.locator("section", { has: page.getByRole("heading", { name: "Mes enfants" }) });
+    const children = page.getByRole("region", { name: "Mes enfants" });
+    await children.getByRole("button", { name: "Ajouter un enfant (facultatif)" }).click();
     await children.getByRole("textbox", { name: /Prénom de l’enfant/ }).fill("Exemple");
     await children.getByRole("textbox", { name: /Nom de l’enfant/ }).fill("Enfant");
     await children.getByLabel(/Date de naissance de l’enfant/).fill("2014-06-01");
@@ -167,7 +168,8 @@ test.describe("P02 parcours avec Supabase @supabase", () => {
     await identity.getByRole("button", { name: "Enregistrer" }).click();
     await expect(identity.getByRole("status")).toHaveText("Profil enregistré.");
 
-    const children = page.locator("section", { has: page.getByRole("heading", { name: "Mes enfants" }) });
+    const children = page.getByRole("region", { name: "Mes enfants" });
+    await children.getByRole("button", { name: "Ajouter un enfant (facultatif)" }).click();
     await children.getByRole("textbox", { name: /Prénom de l’enfant/ }).fill("Exemple");
     await children.getByRole("textbox", { name: /Nom de l’enfant/ }).fill("Majeur");
     await children.getByLabel(/Date de naissance de l’enfant/).fill("2000-01-01");
