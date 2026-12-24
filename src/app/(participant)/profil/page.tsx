@@ -60,7 +60,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
           )}
         </p>
       )}
-      <div className="grid grid-cols-1 gap-(--space-stack) lg:grid-cols-2 lg:items-start lg:gap-10">
+      <div className="flex flex-col gap-(--space-stack) lg:gap-10">
         <section aria-labelledby="identite">
           <h2 id="identite" className="h-sub mb-4">
             {t.identity}
@@ -86,7 +86,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
           </Card>
         </section>
 
-        <div className="flex flex-col gap-(--space-stack)">
+        <div className="grid grid-cols-1 gap-(--space-stack) lg:grid-cols-2 lg:items-start lg:gap-10">
           {doorAgent && (
             <section aria-labelledby="equipe">
               <h2 id="equipe" className="h-sub mb-1">
