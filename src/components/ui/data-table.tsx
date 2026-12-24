@@ -54,11 +54,11 @@ export function DataTable<T>({
       <ul className="flex flex-col gap-3 md:hidden" aria-label={caption}>
         {rows.map((row) => (
           <li key={rowKey(row)} className="rounded-card border border-line bg-surface p-4">
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
               {columns.map((c) => (
                 <div key={c.key} className="contents">
                   <dt className="text-muted">{c.header}</dt>
-                  <dd className={cn(c.numeric && "tabular-nums")}>{c.cell(row)}</dd>
+                  <dd className={cn("min-w-0 break-words", c.numeric && "tabular-nums")}>{c.cell(row)}</dd>
                 </div>
               ))}
             </dl>

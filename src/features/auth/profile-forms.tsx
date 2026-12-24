@@ -54,7 +54,7 @@ export function ProfileForm({ values }: { values: ProfileValues }) {
   const [state, action, pending] = useActionState(updateProfile, idle);
   const f = state.fields ?? {};
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate>
+    <form action={action} className="grid grid-cols-1 gap-5 md:grid-cols-2" noValidate>
       <FormField label={t.firstName} hint={t.nameHint} error={f.first_name} required>
         {(p) => <Input {...p} name="first_name" autoComplete="given-name" defaultValue={values.first_name ?? ""} />}
       </FormField>
@@ -78,7 +78,10 @@ export function ProfileForm({ values }: { values: ProfileValues }) {
           />
         )}
       </FormField>
-      <div>
+      <FormField label={t.city} error={f.city}>
+        {(p) => <Input {...p} name="city" autoComplete="address-level2" defaultValue={values.city ?? ""} />}
+      </FormField>
+      <div className="md:col-span-2">
         <RadioGroup
           name="sex"
           legend={`${t.sex} *`}
@@ -93,11 +96,8 @@ export function ProfileForm({ values }: { values: ProfileValues }) {
           </p>
         )}
       </div>
-      <FormField label={t.city} error={f.city}>
-        {(p) => <Input {...p} name="city" autoComplete="address-level2" defaultValue={values.city ?? ""} />}
-      </FormField>
-      <fieldset className="flex flex-col gap-4">
-        <legend className="mb-1 font-bold">{t.emergency}</legend>
+      <fieldset className="grid grid-cols-1 gap-5 md:col-span-2 md:grid-cols-2">
+        <legend className="mb-3 font-bold">{t.emergency}</legend>
         <FormField label={t.emergencyName} error={f.emergency_contact_name}>
           {(p) => <Input {...p} name="emergency_contact_name" defaultValue={values.emergency_contact_name ?? ""} />}
         </FormField>
@@ -117,10 +117,12 @@ export function ProfileForm({ values }: { values: ProfileValues }) {
           )}
         </FormField>
       </fieldset>
-      <Status state={state} />
-      <Button type="submit" loading={pending}>
-        {t.save}
-      </Button>
+      <div className="flex flex-col gap-3 md:col-span-2">
+        <Status state={state} />
+        <Button type="submit" loading={pending} className="md:self-start">
+          {t.save}
+        </Button>
+      </div>
     </form>
   );
 }

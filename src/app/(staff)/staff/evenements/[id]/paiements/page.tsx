@@ -165,7 +165,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
     {
       key: "date",
       header: t.payments.columns.date,
-      cell: (p) => <span className="whitespace-nowrap">{formatDayTime(new Date(p.createdAt))}</span>,
+      cell: (p) => <span className="md:whitespace-nowrap">{formatDayTime(new Date(p.createdAt))}</span>,
     },
     {
       key: "reference",
@@ -279,7 +279,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
     {
       key: "when",
       header: t.refunds.columns.when,
-      cell: (r) => <span className="whitespace-nowrap">{formatDayTime(new Date(r.createdAt))}</span>,
+      cell: (r) => <span className="md:whitespace-nowrap">{formatDayTime(new Date(r.createdAt))}</span>,
     },
     {
       key: "reference",
@@ -354,7 +354,7 @@ export default async function FinancePage({ params, searchParams }: PageProps<"/
     {
       key: "opened",
       header: t.cash.columns.opened,
-      cell: (s) => <span className="whitespace-nowrap">{formatDayTime(new Date(s.openedAt))}</span>,
+      cell: (s) => <span className="md:whitespace-nowrap">{formatDayTime(new Date(s.openedAt))}</span>,
     },
     {
       key: "state",
