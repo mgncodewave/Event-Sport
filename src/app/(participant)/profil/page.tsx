@@ -86,7 +86,8 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
           </Card>
         </section>
 
-        <div className="flex flex-col gap-(--space-stack)">
+        {/* Sticky on a laptop: the short right column follows the long form instead of leaving a blank area. */}
+        <div className="flex flex-col gap-(--space-stack) lg:sticky lg:top-6">
           {doorAgent && (
             <section aria-labelledby="equipe">
               <h2 id="equipe" className="h-sub mb-1">
